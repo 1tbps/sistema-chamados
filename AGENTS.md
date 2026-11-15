@@ -1,0 +1,41 @@
+# Instruções para o agente (Claude Code)
+
+Sistema de chamados em **PHP / Laravel + Livewire**, banco **MariaDB**, empacotado
+em container **Docker**. Textos e interface em **português do Brasil**. Código
+fechado e proprietário — ver `LICENSE`. Autor: Fernando José Ardezzoni.
+
+As telas aprovadas estão em `design/telas/` (imagens). As decisões do projeto e o
+SLA estão no documento do plano, linkado no `README.md`.
+
+## Acompanhamento do progresso
+
+A fonte única da verdade do progresso é **`progresso/dados.json`**. A partir dele,
+`progresso/gerar.py` gera dois arquivos (não edite estes dois à mão):
+
+- `ROADMAP.md` — checklist legível, na raiz, que abre no GitHub.
+- `progresso/index.html` — painel visual com a porcentagem concluída, que o
+  Fernando abre no navegador para acompanhar.
+
+Cada tarefa em `dados.json` tem um estado: `a_fazer`, `fazendo` ou `feito`.
+
+## Fluxo de trabalho em loop (/loop)
+
+Quando o Fernando acionar **/loop**, trabalhe assim, repetindo o ciclo até acabar
+a fase atual ou ele pedir para parar:
+
+1. Leia `progresso/dados.json` e escolha a próxima tarefa `a_fazer` (respeitando a
+   ordem das fases). Se já houver uma `fazendo`, continue essa.
+2. Marque-a como `fazendo` em `dados.json` e rode `python3 progresso/gerar.py`.
+3. Implemente a tarefa por completo e, quando der, teste.
+4. Só então marque-a como `feito` em `dados.json` e rode `python3 progresso/gerar.py` de novo.
+5. Faça um commit com mensagem curta descrevendo o que foi feito.
+6. Volte ao passo 1.
+
+Regras:
+
+- Só **uma** tarefa `fazendo` por vez.
+- Nunca marque `feito` sem a tarefa realmente pronta. Se travar, deixe como
+  `fazendo`, explique o que faltou e pare — não marque como concluída.
+- Se descobrir uma tarefa nova necessária, acrescente-a em `dados.json` na fase
+  certa como `a_fazer`, em vez de fazer sem registrar.
+- Comece sempre deixando o progresso atualizado, para o Fernando ver de onde parou.

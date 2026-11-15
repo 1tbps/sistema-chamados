@@ -1,0 +1,51 @@
+{
+  "titulo": "Sistema de Chamados",
+  "atualizado": "2026-11-15",
+  "fases": [
+    { "nome": "Fase 1 — Planejamento", "tarefas": [
+      { "t": "Definir escopo e tecnologia (Laravel, MariaDB, Livewire)", "s": "feito" },
+      { "t": "Desenhar as 11 telas no canvas", "s": "feito" },
+      { "t": "Definir login (Google + aprovação da TI)", "s": "feito" },
+      { "t": "Definir perfis e permissões", "s": "feito" },
+      { "t": "Definir SLA, prioridades e horário de atendimento", "s": "feito" },
+      { "t": "Criar repositório privado e documentação", "s": "feito" },
+      { "t": "Levantar tipos de chamado, categorias e campos", "s": "a_fazer" },
+      { "t": "Desenhar o banco de dados (modelo de tabelas)", "s": "a_fazer" }
+    ]},
+    { "nome": "Fase 2 — Essencial", "tarefas": [
+      { "t": "Montar projeto Laravel + container Docker", "s": "a_fazer" },
+      { "t": "Migrations do banco (chamados, usuários, mensagens)", "s": "a_fazer" },
+      { "t": "Autenticação Google + perfis", "s": "a_fazer" },
+      { "t": "Portal: abrir chamado com sugestão da base", "s": "a_fazer" },
+      { "t": "Portal: meus chamados e acompanhamento", "s": "a_fazer" },
+      { "t": "Painel da TI: fila e assumir chamado", "s": "a_fazer" },
+      { "t": "Painel da TI: tela do chamado, responder e notas internas", "s": "a_fazer" },
+      { "t": "Respostas prontas", "s": "a_fazer" },
+      { "t": "Sugerir prioridade pela pergunta 'impede seu trabalho?'", "s": "a_fazer" }
+    ]},
+    { "nome": "Fase 3 — Gestão", "tarefas": [
+      { "t": "Painel administrativo: aparência (nome, logo, cores, tema)", "s": "a_fazer" },
+      { "t": "Tipos de chamado e campos personalizados", "s": "a_fazer" },
+      { "t": "SLA: prazos por prioridade e cronômetro em horário comercial", "s": "a_fazer" },
+      { "t": "Atendentes e permissões (promover técnico, aprovar cadastros)", "s": "a_fazer" },
+      { "t": "Notificações (sininho no sistema + e-mail)", "s": "a_fazer" }
+    ]},
+    { "nome": "Fase 4 — Integrações", "tarefas": [
+      { "t": "Envio de e-mail pela conta da TI", "s": "a_fazer" },
+      { "t": "Anexos (upload, tipos e tamanho)", "s": "a_fazer" },
+      { "t": "Avaliar abertura de chamado por e-mail", "s": "a_fazer" }
+    ]},
+    { "nome": "Fase 5 — Extras", "tarefas": [
+      { "t": "Dashboard da TI com indicadores", "s": "a_fazer" },
+      { "t": "Relatórios e exportação", "s": "a_fazer" },
+      { "t": "Base de conhecimento (artigos público e interno)", "s": "a_fazer" },
+      { "t": "Avaliar ideias extras (SLA ao vivo, CMDB, capacidade, CSAT)", "s": "a_fazer" }
+    ]},
+    { "nome": "Fase 6 — Implantação", "tarefas": [
+      { "t": "Definir hospedagem e domínio", "s": "a_fazer" },
+      { "t": "HTTPS", "s": "a_fazer" },
+      { "t": "Backup automático dos dados", "s": "a_fazer" },
+      { "t": "Piloto com grupo pequeno e treinamento", "s": "a_fazer" }
+    ]}
+  ]
+}

@@ -1,0 +1,50 @@
+# Roteiro e progresso
+
+Atualizado em 2026-11-15. **6 de 33 tarefas concluidas (18%).**
+
+> Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
+
+## Fase 1 — Planejamento  ·  6/8 (75%)
+- [x] Definir escopo e tecnologia (Laravel, MariaDB, Livewire)
+- [x] Desenhar as 11 telas no canvas
+- [x] Definir login (Google + aprovação da TI)
+- [x] Definir perfis e permissões
+- [x] Definir SLA, prioridades e horário de atendimento
+- [x] Criar repositório privado e documentação
+- [ ] Levantar tipos de chamado, categorias e campos
+- [ ] Desenhar o banco de dados (modelo de tabelas)
+
+## Fase 2 — Essencial  ·  0/9 (0%)
+- [ ] Montar projeto Laravel + container Docker
+- [ ] Migrations do banco (chamados, usuários, mensagens)
+- [ ] Autenticação Google + perfis
+- [ ] Portal: abrir chamado com sugestão da base
+- [ ] Portal: meus chamados e acompanhamento
+- [ ] Painel da TI: fila e assumir chamado
+- [ ] Painel da TI: tela do chamado, responder e notas internas
+- [ ] Respostas prontas
+- [ ] Sugerir prioridade pela pergunta 'impede seu trabalho?'
+
+## Fase 3 — Gestão  ·  0/5 (0%)
+- [ ] Painel administrativo: aparência (nome, logo, cores, tema)
+- [ ] Tipos de chamado e campos personalizados
+- [ ] SLA: prazos por prioridade e cronômetro em horário comercial
+- [ ] Atendentes e permissões (promover técnico, aprovar cadastros)
+- [ ] Notificações (sininho no sistema + e-mail)
+
+## Fase 4 — Integrações  ·  0/3 (0%)
+- [ ] Envio de e-mail pela conta da TI
+- [ ] Anexos (upload, tipos e tamanho)
+- [ ] Avaliar abertura de chamado por e-mail
+
+## Fase 5 — Extras  ·  0/4 (0%)
+- [ ] Dashboard da TI com indicadores
+- [ ] Relatórios e exportação
+- [ ] Base de conhecimento (artigos público e interno)
+- [ ] Avaliar ideias extras (SLA ao vivo, CMDB, capacidade, CSAT)
+
+## Fase 6 — Implantação  ·  0/4 (0%)
+- [ ] Definir hospedagem e domínio
+- [ ] HTTPS
+- [ ] Backup automático dos dados
+- [ ] Piloto com grupo pequeno e treinamento
