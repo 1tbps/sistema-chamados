@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel da TI — atendimento do chamado</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1D4ED8}a:hover{opacity:.85}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid #93B4F5;outline-offset:2px}
+@media (max-width: 760px){
+.side{flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;padding:12px!important}
+.side .sec,.side .who{display:none!important}
+.side .brand{width:100%!important;padding:0 4px 8px!important}
+.main{padding:20px 16px 32px!important}
+}
+</style>
+</helmet>
+<div style="min-height: 1100px; display: flex; flex-wrap: wrap; background: {{c.bg}}; font-family: Inter, system-ui, sans-serif; color: {{c.text}}">
+
+<nav class="side" aria-label="Menu da TI" style="flex: 1 1 232px; background: {{c.side}}; padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box">
+<div class="brand" style="display: flex; align-items: center; gap: 12px; padding: 0 8px 22px">
+<div style="width: 40px; height: 40px; border-radius: 11px; background: #1D4ED8; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><rect x="3" y="14" width="4" height="6" rx="1.5"></rect><rect x="17" y="14" width="4" height="6" rx="1.5"></rect></svg>
+</div>
+<div style="display: flex; flex-direction: column">
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 16px; color: #FFFFFF">Central de Chamados</span>
+<span style="font-size: 13px; color: #94A3B8">Painel da TI</span>
+</div>
+</div>
+<span class="sec" style="padding: 8px 12px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8DA2BC">Atendimento</span>
+<a href="Dashboard.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #CBD5E1; font-size: 15px; font-weight: 500; text-decoration: none">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
+<span>Painel</span>
+</a>
+<a href="Fila.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: #1D4ED8; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h4l2 3h4l2-3h4"></path><path d="M5 5h14l2 8v6H3v-6z"></path></svg>
+<span style="flex: 1">Fila de chamados</span>
+<span style="font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #F97316; color: #1C1003">23</span>
+</a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #CBD5E1; font-size: 15px; font-weight: 500; text-decoration: none">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"></path><path d="M4 20h16"></path></svg>
+<span style="flex: 1">Meus atendimentos</span>
+<span style="font-size: 12px; font-weight: 600; color: #94A3B8">6</span>
+</a>
+<span class="sec" style="padding: 18px 12px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8DA2BC">Conhecimento</span>
+<a href="Base.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #CBD5E1; font-size: 15px; font-weight: 500; text-decoration: none">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M4 19V5"></path></svg>
+<span>Base de conhecimento</span>
+</a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #CBD5E1; font-size: 15px; font-weight: 500; text-decoration: none">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"></path></svg>
+<span>Respostas prontas</span>
+</a>
+<span class="sec" style="padding: 18px 12px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8DA2BC">Gestão</span>
+<a href="Relatorios.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #CBD5E1; font-size: 15px; font-weight: 500; text-decoration: none">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path></svg>
+<span>Relatórios</span>
+</a>
+<a href="Admin.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #CBD5E1; font-size: 15px; font-weight: 500; text-decoration: none">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg>
+<span>Configurações</span>
+</a>
+<div class="who" style="margin-top: auto; padding: 18px 8px 0; border-top: 1px solid #1E3A5F; display: flex; align-items: center; gap: 10px">
+<div style="width: 36px; height: 36px; border-radius: 50%; background: #16365C; color: #FFFFFF; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center">CT</div>
+<div style="display: flex; flex-direction: column">
+<span style="font-size: 14px; font-weight: 600; color: #FFFFFF">Carlos Teixeira</span>
+<span style="font-size: 12px; color: #94A3B8">Técnico · TI</span>
+</div>
+</div>
+</nav>
+
+<main class="main" style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 14px; color: {{c.muted}}"><a href="Fila.dc.html" style="color: {{c.muted}}">Fila de chamados</a> / #2026-0157</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.01em">Impressora do 2º andar não imprime</h1>
+<span style="font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: {{c.tint}}; color: {{c.accentText}}">Em atendimento</span>
+<span style="font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: {{c.warnBg}}; color: {{c.alert}}">Alta</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" onClick="{{toggleTheme}}" aria-label="Alternar modo claro e escuro" style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1px solid {{c.line}}; border-radius: 12px; background: {{c.card}}; color: {{c.text2}}; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer">
+<sc-if value="{{dark}}" hint-placeholder-val="{{ false }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+</sc-if>
+<sc-if value="{{light}}" hint-placeholder-val="{{ true }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
+</sc-if>
+{{themeLabel}}
+</button>
+<button type="button" style="height: 44px; padding: 0 16px; border: 1px solid {{c.inputBd}}; border-radius: 12px; background: {{c.card}}; color: {{c.text}}; font-family: Inter, sans-serif; font-size: 15px; font-weight: 500; cursor: pointer">Transferir</button>
+<button type="button" style="height: 44px; padding: 0 16px; border: 1px solid {{c.inputBd}}; border-radius: 12px; background: {{c.card}}; color: {{c.text}}; font-family: Inter, sans-serif; font-size: 15px; font-weight: 500; cursor: pointer">Mesclar</button>
+<button type="button" style="height: 44px; padding: 0 18px; border: none; border-radius: 12px; background: #047857; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer">Resolver e fechar</button>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; background: {{c.card}}; border: 1px solid {{c.line}}; border-radius: 14px">
+<span style="flex: none; width: 32px; height: 32px; border-radius: 50%; background: #1D4ED8; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">CT</span>
+<span style="flex: 1 1 240px; font-size: 14px; color: {{c.text2}}"><strong style="color: {{c.text}}">Você está atendendo</strong> este chamado desde 09:20. Para os outros técnicos, ele aparece como seu na fila.</span>
+<span style="display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: {{c.seg}}; font-size: 13px; color: {{c.text2}}">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: #10B981"></span>
+<span style="flex: none; width: 22px; height: 22px; border-radius: 50%; background: {{c.paulaBg}}; color: {{c.paulaFg}}; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">PR</span>
+Paula Ramos também está vendo agora
+</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<article style="background: {{c.card}}; border: 1px solid {{c.line}}; border-radius: 16px; padding: 20px; display: flex; gap: 14px">
+<div style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: {{c.avatarBg}}; color: {{c.avatarFg}}; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center">MS</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px">
+<strong style="font-size: 15px">Maria Souza</strong>
+<span style="font-size: 13px; color: {{c.muted}}">CAF · abriu o chamado · hoje, 09:12</span>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: {{c.text}}">Bom dia! A impressora do 2º andar não imprime desde cedo. Os documentos ficam parados na fila. Já desliguei e liguei de novo, mas não adiantou.</p>
+<span style="align-self: flex-start; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid {{c.line}}; border-radius: 10px; font-size: 13px; color: {{c.text2}}">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"></path></svg>
+fila-de-impressao.png
+</span>
+</div>
+</article>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: {{c.muted}}">
+<span>Chamado atribuído a Carlos Teixeira · 09:20</span>
+<span>Prioridade alterada de Normal para Alta · 09:21</span>
+</div>
+
+<article style="background: {{c.noteBg}}; border: 1px solid {{c.noteBd}}; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.noteLabel}}">Nota interna · só a equipe de TI vê</span>
+<span style="font-size: 13px; color: {{c.noteMeta}}">Carlos · 09:24</span>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: {{c.noteText}}">O toner dessa impressora foi trocado há dois meses. Verificar se é toner ou driver antes de ir até o andar.</p>
+</article>
+
+<article style="background: {{c.card}}; border: 1px solid {{c.line}}; border-radius: 16px; padding: 20px; display: flex; gap: 14px">
+<div style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #1D4ED8; color: #FFFFFF; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center">CT</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px">
+<strong style="font-size: 15px">Carlos Teixeira</strong>
+<span style="font-size: 13px; color: {{c.muted}}">TI · respondeu · 09:35</span>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: {{c.text}}">Olá, Maria! Já limpei a fila de impressão pelo servidor. Pode tentar imprimir de novo e me dizer se funcionou?</p>
+</div>
+</article>
+
+<section style="background: {{composerBg}}; border: 1px solid {{composerBd}}; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+<div style="display: flex; gap: 4px; padding: 4px; background: {{c.seg}}; border-radius: 12px">
+<button type="button" onClick="{{toReply}}" style="height: 36px; padding: 0 14px; border: none; border-radius: 9px; background: {{tabReplyBg}}; color: {{c.text}}; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer">Responder ao funcionário</button>
+<button type="button" onClick="{{toNote}}" style="height: 36px; padding: 0 14px; border: none; border-radius: 9px; background: {{tabNoteBg}}; color: {{c.text}}; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer">Nota interna</button>
+</div>
+<div style="position: relative">
+<button type="button" onClick="{{toggleCanned}}" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid {{c.tintBd}}; border-radius: 10px; background: {{c.tint}}; color: {{c.accentText}}; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"></path></svg>
+Respostas prontas
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{cannedOpen}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; right: 0; top: 48px; z-index: 5; width: 340px; max-width: calc(100vw - 48px); background: {{c.card}}; border: 1px solid {{c.line}}; border-radius: 14px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14); padding: 8px; display: flex; flex-direction: column; gap: 2px">
+<span style="padding: 8px 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}}">Clique para inserir</span>
+<sc-for list="{{canned}}" as="c" hint-placeholder-count="4">
+<button type="button" onClick="{{c.pick}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px; border: none; border-radius: 10px; background: {{c.card}}; text-align: left; font-family: Inter, sans-serif; cursor: pointer">
+<span style="font-size: 14px; font-weight: 600; color: {{c.text}}">{{c.title}}</span>
+<span style="font-size: 13px; color: {{c.muted}}">{{c.preview}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</div>
+<label for="resposta" style="font-size: 13px; font-weight: 600; color: {{composerLabel}}">{{composerHint}}</label>
+<textarea id="resposta" rows="5" value="{{reply}}" onChange="{{onReply}}" placeholder="Escreva sua resposta ou escolha uma resposta pronta." style="padding: 12px 14px; border: 1px solid {{c.inputBd}}; border-radius: 12px; background: {{c.card}}; font-family: Inter, sans-serif; font-size: 15px; line-height: 1.55; color: {{c.text}}; resize: vertical; box-sizing: border-box"></textarea>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+<button type="button" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid {{c.line}}; border-radius: 10px; background: {{c.card}}; color: {{c.text2}}; font-family: Inter, sans-serif; font-size: 14px; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"></path></svg>
+Anexar
+</button>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<label for="apos" style="font-size: 14px; color: {{c.sub}}">Depois de enviar:</label>
+<select id="apos" style="height: 40px; padding: 0 10px; border: 1px solid {{c.inputBd}}; border-radius: 10px; background: {{c.card}}; font-family: Inter, sans-serif; font-size: 14px; color: {{c.text}}">
+<option>Aguardando funcionário</option>
+<option>Em atendimento</option>
+<option>Resolvido</option>
+</select>
+<button type="button" style="height: 44px; padding: 0 20px; border: none; border-radius: 12px; background: #1D4ED8; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer">{{sendLabel}}</button>
+</div>
+</div>
+</section>
+</div>
+
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section style="background: {{c.card}}; border: 1px solid {{c.line}}; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Prazo de solução</h2>
+<span style="font-size: 13px; font-weight: 600; color: {{c.alert}}">Vence em 45 min</span>
+</div>
+<div style="height: 10px; border-radius: 999px; background: {{c.track}}"><div style="height: 10px; width: 82%; border-radius: 999px; background: #F97316"></div></div>
+<span style="font-size: 13px; color: {{c.muted}}">Prioridade alta: resolver em até 4 horas · até 13:12</span>
+</section>
+
+<section style="background: {{c.card}}; border: 1px solid {{c.line}}; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Detalhes</h2>
+<div style="display: grid; grid-template-columns: 96px minmax(0, 1fr); row-gap: 10px; column-gap: 12px; font-size: 14px">
+<span style="color: {{c.muted}}">Status</span><span style="font-weight: 500">Em atendimento</span>
+<span style="color: {{c.muted}}">Atendente</span><span style="font-weight: 500">Carlos Teixeira (você)</span>
+<span style="color: {{c.muted}}">Tipo</span><span style="font-weight: 500">Impressora</span>
+<span style="color: {{c.muted}}">Equipamento</span><span style="font-weight: 500">Impressora 2º andar · CAF</span>
+<span style="color: {{c.muted}}">Aberto em</span><span style="font-weight: 500">13/11, 09:12</span>
+</div>
+</section>
+
+<section style="background: {{c.card}}; border: 1px solid {{c.line}}; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Solicitante</h2>
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="width: 40px; height: 40px; border-radius: 50%; background: {{c.avatarBg}}; color: {{c.avatarFg}}; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center">MS</div>
+<div style="display: flex; flex-direction: column">
+<strong style="font-size: 15px">Maria Souza</strong>
+<span style="font-size: 13px; color: {{c.muted}}">CAF · ramal 2041</span>
+</div>
+</div>
+<a href="#" style="font-size: 14px; font-weight: 500">Ver 3 chamados anteriores</a>
+</section>
+
+<section style="background: {{c.tint}}; border: 1px solid {{c.tintBd}}; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600; color: {{c.tintText}}">Atendimentos parecidos</h2>
+<span style="font-size: 13px; color: {{c.tintSub}}">O que a equipe já fez em problemas iguais · só a TI vê</span>
+</div>
+<sc-for list="{{similar}}" as="s" hint-placeholder-count="3">
+<div style="background: {{c.card}}; border: 1px solid {{c.tintBd2}}; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: {{c.muted}}">{{s.meta}}</span>
+<strong style="font-size: 14px; color: {{c.text}}">{{s.title}}</strong>
+<span style="font-size: 13px; line-height: 1.5; color: {{c.text2}}"><strong style="color: {{c.okText}}">Solução:</strong> {{s.solution}}</span>
+<button type="button" onClick="{{s.use}}" style="align-self: flex-start; min-height: 36px; padding: 0 12px; border: 1px solid {{c.tintBd}}; border-radius: 9px; background: {{c.tint2}}; color: {{c.accentText}}; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; cursor: pointer">Usar como nota</button>
+</div>
+</sc-for>
+<div style="display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px solid {{c.tintBd}}">
+<span style="font-size: 13px; font-weight: 600; color: {{c.tintText}}">Artigos da base</span>
+<a href="#" style="font-size: 14px; font-weight: 500">Impressora não imprime ou fila travada <span style="font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: {{c.okBg}}; color: {{c.okText}}">Público</span></a>
+<a href="#" style="font-size: 14px; font-weight: 500">Reinstalar driver no servidor de impressão <span style="font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: {{c.avatarBg}}; color: {{c.avatarFg}}">Interno TI</span></a>
+</div>
+<button type="button" style="min-height: 44px; padding: 0 14px; border: 1px solid {{c.tintBd}}; border-radius: 12px; background: {{c.card}}; color: {{c.accentText}}; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer">Salvar esta solução na base</button>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"escuro":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  tema(dark) {
+    return dark ? {
+      bg: '#0E0F11', card: '#17181B', line: '#26282D', line2: '#1E1F23', text: '#EDEDEF', text2: '#C9CACF', sub: '#A8AAB1', muted: '#8B8D94',
+      side: '#0B0C0E', seg: '#121316', inputBd: '#34363C', soft: '#121316', tint: '#1A2233', tintBd: '#2B3A55', tintBd2: '#28344A', tint2: '#1D2536', tintText: '#BFD3FF', tintSub: '#A9B8D6', accentText: '#8AB4FF',
+      warnBg: '#2B1D12', alert: '#FDBA8C', noteBg: '#29261A', noteBd: '#4D4628', noteLabel: '#FDE68A', noteMeta: '#E9D88A', noteText: '#FDF3C4',
+      track: '#26282D', avatarBg: '#2A2C40', avatarFg: '#C7D2FE', okBg: '#10261F', okText: '#86EFAC', tabOn: '#26282D', paulaBg: '#14403A', paulaFg: '#99F6E4'
+    } : {
+      bg: '#F4F6F9', card: '#FFFFFF', line: '#E2E8F0', line2: '#F1F5F9', text: '#0F172A', text2: '#334155', sub: '#475569', muted: '#5B6576',
+      side: '#0B2540', seg: '#F1F5F9', inputBd: '#CBD5E1', soft: '#F8FAFC', tint: '#EEF3FF', tintBd: '#C7D6FB', tintBd2: '#DCE5FB', tint2: '#F5F8FF', tintText: '#1E3A8A', tintSub: '#334E91', accentText: '#1D4ED8',
+      warnBg: '#FFF4EC', alert: '#C2410C', noteBg: '#FEF9C3', noteBd: '#FDE68A', noteLabel: '#713F12', noteMeta: '#854D0E', noteText: '#422006',
+      track: '#EEF2F7', avatarBg: '#E0E7FF', avatarFg: '#3730A3', okBg: '#ECFDF5', okText: '#047857', tabOn: '#FFFFFF', paulaBg: '#CCFBF1', paulaFg: '#115E59'
+    };
+  }
+  renderVals() {
+    var self = this;
+    var st = Object.assign({ open: true, reply: '', tab: 'reply' }, this.state || {});
+    var dark = st.dark !== undefined ? st.dark : !!this.props.escuro;
+    var c = this.tema(dark);
+    var note = st.tab === 'note';
+    var items = [
+      { title: 'Reiniciar e testar', text: 'Olá! Pode reiniciar o computador e testar novamente? Se o problema continuar, responda aqui que seguimos com o atendimento.' },
+      { title: 'Impressora: fila limpa', text: 'Olá! Limpamos a fila de impressão e reiniciamos a impressora. Pode testar uma impressão e nos confirmar se voltou a funcionar?' },
+      { title: 'Visita técnica', text: 'Olá! Um técnico vai passar no seu setor hoje para verificar o equipamento. Se precisar sair, nos avise por aqui.' },
+      { title: 'Encerramento', text: 'Seu chamado foi resolvido e será encerrado. Se o problema voltar, é só responder esta mensagem que ele é reaberto.' }
+    ];
+    var past = [
+      { meta: '#2026-0131 · Paula Ramos · 28/10', title: 'Impressora CAF: documentos parados na fila', solution: 'Driver da impressora reinstalado no servidor de impressão e fila limpa. Voltou na hora.' },
+      { meta: '#2026-0087 · Carlos Teixeira · 02/10', title: 'Impressora 2º andar não imprime', solution: 'Toner no fim, mas a impressora não avisava. Troca do toner resolveu.' },
+      { meta: '#2026-0052 · Paula Ramos · 11/09', title: 'Impressora some da lista no computador', solution: 'IP da impressora mudou. Fixado o IP e reinstalada nas estações do andar.' }
+    ];
+    return {
+      similar: past.map(function (p) {
+        return { meta: p.meta, title: p.title, solution: p.solution, use: function () { self.setState({ tab: 'note', open: false, reply: 'Possível causa (chamado ' + p.meta.split(' · ')[0] + '): ' + p.solution }); } };
+      }),
+      cannedOpen: !!st.open,
+      toggleCanned: function () { self.setState({ open: !st.open }); },
+      canned: items.map(function (c) {
+        return { title: c.title, preview: c.text.slice(0, 52) + '…', pick: function () { self.setState({ reply: c.text, open: false }); } };
+      }),
+      reply: st.reply,
+      onReply: function (e) { self.setState({ reply: e.target.value }); },
+      toReply: function () { self.setState({ tab: 'reply' }); },
+      toNote: function () { self.setState({ tab: 'note' }); },
+      c: c,
+      dark: dark,
+      light: !dark,
+      themeLabel: dark ? 'Claro' : 'Escuro',
+      toggleTheme: function () { self.setState({ dark: !dark }); },
+      tabReplyBg: note ? 'transparent' : c.tabOn,
+      tabNoteBg: note ? c.noteBg : 'transparent',
+      composerBg: note ? c.noteBg : c.card,
+      composerBd: note ? c.noteBd : c.line,
+      composerLabel: note ? c.noteLabel : c.text2,
+      composerHint: note ? 'Nota interna: a Maria não verá este texto' : 'Resposta para Maria Souza (ela recebe na hora)',
+      sendLabel: note ? 'Salvar nota' : 'Enviar resposta'
+    };
+  }
+}
+</script>
+</body>
+</html>
