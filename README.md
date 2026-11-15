@@ -1,6 +1,6 @@
 # Sistema de Chamados
 
-Sistema de chamados (help desk) para a Subprefeitura de São Miguel Paulista. Tem o mesmo funcionamento do osTicket, com código escrito do zero e visual totalmente personalizável. Código fechado, em repositório privado.
+Sistema de chamados (help desk) de TI, com portal para quem abre o chamado, painel para a equipe técnica e painel administrativo. Código escrito do zero, com visual totalmente personalizável. Código fechado, em repositório privado.
 
 **Situação atual:** Fase 1, planejamento. As telas estão desenhadas e ainda não há código do sistema.
 
@@ -14,7 +14,7 @@ Os links abrem na conta do Claude do dono do projeto.
 
 ## O que o sistema faz
 
-- **Portal do funcionário:** abrir chamado, anexar print, acompanhar e responder. Enquanto a pessoa digita o problema, o sistema sugere uma solução conhecida da base de conhecimento.
+- **Portal:** abrir chamado, anexar print, acompanhar e responder. Enquanto a pessoa digita o problema, o sistema sugere uma solução conhecida da base de conhecimento.
 - **Painel da TI:** fila de chamados, quem está atendendo o quê, notas internas, respostas prontas, prazos (SLA), atendimentos parecidos já resolvidos, base de conhecimento e relatórios.
 - **Painel administrativo:** aparência (nome, logo, cores, tema), campos do formulário, tipos de chamado, prazos, equipe e permissões.
 
@@ -44,20 +44,89 @@ Em aberto: hospedagem e domínio, paleta do modo claro.
 ## Estrutura do repositório
 
 ```
-design/telas/   Arquivos-fonte das telas desenhadas (cópia do canvas)
+design/telas/claro/    Imagens das telas no modo claro
+design/telas/escuro/   Imagens das telas no modo escuro
 ```
 
-Os arquivos em `design/telas/` são a cópia de segurança do desenho das telas. Eles dependem do editor do canvas para serem exibidos, então não abrem sozinhos no navegador. Para ver as telas, use o link "Telas" acima.
+## Telas
 
-| Arquivo | Tela |
+Imagens geradas a partir do canvas de design, com dados de exemplo. Cada tela existe nos dois modos.
+
+### 1. Portal: abrir chamado
+
+| Claro | Escuro |
 | --- | --- |
-| `Main.dc.html` | 1. Portal do funcionário: abrir chamado |
-| `Dashboard.dc.html` | 2. Painel da TI: visão geral |
-| `Chamado.dc.html` | 3. Painel da TI: atendimento do chamado |
-| `Admin.dc.html` | 4. Painel administrativo: aparência |
-| `Login.dc.html` | 5. Login |
-| `MeusChamados.dc.html` | 6. Portal do funcionário: meus chamados |
-| `Acompanhar.dc.html` | 7. Portal do funcionário: acompanhar chamado |
-| `Fila.dc.html` | 8. Painel da TI: fila de chamados |
-| `Base.dc.html` | 9. Painel da TI: base de conhecimento |
-| `Relatorios.dc.html` | 10. Painel da TI: relatórios |
+| ![1. Portal: abrir chamado, modo claro](design/telas/claro/01-portal-abrir-chamado.png) | ![1. Portal: abrir chamado, modo escuro](design/telas/escuro/01-portal-abrir-chamado.png) |
+
+### 2. Painel da TI: visão geral
+
+| Claro | Escuro |
+| --- | --- |
+| ![2. Painel da TI: visão geral, modo claro](design/telas/claro/02-painel-ti.png) | ![2. Painel da TI: visão geral, modo escuro](design/telas/escuro/02-painel-ti.png) |
+
+### 3. Painel da TI: atendimento do chamado
+
+| Claro | Escuro |
+| --- | --- |
+| ![3. Painel da TI: atendimento do chamado, modo claro](design/telas/claro/03-atendimento-do-chamado.png) | ![3. Painel da TI: atendimento do chamado, modo escuro](design/telas/escuro/03-atendimento-do-chamado.png) |
+
+### 4. Configurações: aparência
+
+| Claro | Escuro |
+| --- | --- |
+| ![4. Configurações: aparência, modo claro](design/telas/claro/04-configuracoes-aparencia.png) | ![4. Configurações: aparência, modo escuro](design/telas/escuro/04-configuracoes-aparencia.png) |
+
+### 5. Login
+
+| Claro | Escuro |
+| --- | --- |
+| ![5. Login, modo claro](design/telas/claro/05-login.png) | ![5. Login, modo escuro](design/telas/escuro/05-login.png) |
+
+### 5b. Login: cadastro aguardando aprovação
+
+| Claro | Escuro |
+| --- | --- |
+| ![5b. Login: cadastro aguardando aprovação, modo claro](design/telas/claro/05b-login-cadastro-pendente.png) | ![5b. Login: cadastro aguardando aprovação, modo escuro](design/telas/escuro/05b-login-cadastro-pendente.png) |
+
+### 6. Portal: meus chamados
+
+| Claro | Escuro |
+| --- | --- |
+| ![6. Portal: meus chamados, modo claro](design/telas/claro/06-meus-chamados.png) | ![6. Portal: meus chamados, modo escuro](design/telas/escuro/06-meus-chamados.png) |
+
+### 7. Portal: acompanhar chamado
+
+| Claro | Escuro |
+| --- | --- |
+| ![7. Portal: acompanhar chamado, modo claro](design/telas/claro/07-acompanhar-chamado.png) | ![7. Portal: acompanhar chamado, modo escuro](design/telas/escuro/07-acompanhar-chamado.png) |
+
+### 8. Painel da TI: fila de chamados
+
+| Claro | Escuro |
+| --- | --- |
+| ![8. Painel da TI: fila de chamados, modo claro](design/telas/claro/08-fila-de-chamados.png) | ![8. Painel da TI: fila de chamados, modo escuro](design/telas/escuro/08-fila-de-chamados.png) |
+
+### 9. Painel da TI: base de conhecimento
+
+| Claro | Escuro |
+| --- | --- |
+| ![9. Painel da TI: base de conhecimento, modo claro](design/telas/claro/09-base-de-conhecimento.png) | ![9. Painel da TI: base de conhecimento, modo escuro](design/telas/escuro/09-base-de-conhecimento.png) |
+
+### 10. Painel da TI: relatórios
+
+| Claro | Escuro |
+| --- | --- |
+| ![10. Painel da TI: relatórios, modo claro](design/telas/claro/10-relatorios.png) | ![10. Painel da TI: relatórios, modo escuro](design/telas/escuro/10-relatorios.png) |
+
+### 11. Portal sem nenhum chamado
+
+| Claro | Escuro |
+| --- | --- |
+| ![11. Portal sem nenhum chamado, modo claro](design/telas/claro/11-portal-vazio.png) | ![11. Portal sem nenhum chamado, modo escuro](design/telas/escuro/11-portal-vazio.png) |
+
+### 12. Painel da TI sem nenhum chamado
+
+| Claro | Escuro |
+| --- | --- |
+| ![12. Painel da TI sem nenhum chamado, modo claro](design/telas/claro/12-painel-ti-vazio.png) | ![12. Painel da TI sem nenhum chamado, modo escuro](design/telas/escuro/12-painel-ti-vazio.png) |
+
