@@ -2,6 +2,8 @@
 
 Sistema de chamados (help desk) de TI, com portal para quem abre o chamado, painel para a equipe técnica e painel administrativo. Código escrito do zero, com visual totalmente personalizável. Código fechado, em repositório privado.
 
+Autor e proprietário: **Fernando José Ardezzoni** · [1tbps.com.br](https://1tbps.com.br) · fernando@1tbps.com.br. Software proprietário — ver [LICENSE](LICENSE).
+
 **Situação atual:** Fase 1, planejamento. As telas estão desenhadas e ainda não há código do sistema.
 
 ## Documentos do projeto
@@ -118,15 +120,21 @@ Imagens geradas a partir do canvas de design, com dados de exemplo. Cada tela ex
 | --- | --- |
 | ![10. Painel da TI: relatórios, modo claro](design/telas/claro/10-relatorios.png) | ![10. Painel da TI: relatórios, modo escuro](design/telas/escuro/10-relatorios.png) |
 
-### 11. Portal sem nenhum chamado
+### 11. Sobre: autoria e direitos
 
 | Claro | Escuro |
 | --- | --- |
-| ![11. Portal sem nenhum chamado, modo claro](design/telas/claro/11-portal-vazio.png) | ![11. Portal sem nenhum chamado, modo escuro](design/telas/escuro/11-portal-vazio.png) |
+| ![11. Sobre: autoria e direitos, modo claro](design/telas/claro/11-sobre.png) | ![11. Sobre: autoria e direitos, modo escuro](design/telas/escuro/11-sobre.png) |
 
-### 12. Painel da TI sem nenhum chamado
+### 12. Portal sem nenhum chamado
 
 | Claro | Escuro |
 | --- | --- |
-| ![12. Painel da TI sem nenhum chamado, modo claro](design/telas/claro/12-painel-ti-vazio.png) | ![12. Painel da TI sem nenhum chamado, modo escuro](design/telas/escuro/12-painel-ti-vazio.png) |
+| ![12. Portal sem nenhum chamado, modo claro](design/telas/claro/12-portal-vazio.png) | ![12. Portal sem nenhum chamado, modo escuro](design/telas/escuro/12-portal-vazio.png) |
+
+### 13. Painel da TI sem nenhum chamado
+
+| Claro | Escuro |
+| --- | --- |
+| ![13. Painel da TI sem nenhum chamado, modo claro](design/telas/claro/13-painel-ti-vazio.png) | ![13. Painel da TI sem nenhum chamado, modo escuro](design/telas/escuro/13-painel-ti-vazio.png) |
 
