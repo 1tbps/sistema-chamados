@@ -2,8 +2,13 @@
 
 Banco **MariaDB 11.4**, criado pelas migrations do Laravel. Este documento é a
 referência para escrever as migrations (Fase 2) e as telas de gestão (Fase 3).
-Baseado nas decisões do plano (login Google, perfis, SLA, tipos de chamado) e nas
+Implementado em `database/migrations`, com models em `app/Models` e valores
+fixos em `app/Enums`. Baseado nas decisões do plano (login Google, perfis, SLA, tipos de chamado) e nas
 telas em `design/telas/`.
+
+Tipos de chamado, prazos do SLA e configurações iniciais são criados pelas
+próprias migrations. Dados de exemplo (setores, pessoas e chamados) só para
+desenvolvimento: `php artisan migrate:fresh --seed`.
 
 ## Convenções
 

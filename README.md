@@ -28,6 +28,8 @@ Comandos do dia a dia:
 | Ver o que está acontecendo (logs) | `docker compose logs -f app` |
 | Desligar | `docker compose down` |
 | Comando do Laravel | `docker compose exec app php artisan <comando>` |
+| Rodar os testes | `docker compose exec app php artisan test` |
+| Recriar o banco com dados de exemplo (apaga tudo) | `docker compose exec app php artisan migrate:fresh --seed` |
 
 `docker compose down` desliga sem apagar nada. Os chamados ficam guardados no volume `banco` e os anexos no volume `arquivos`. Só `docker compose down -v` apaga os dados.
 

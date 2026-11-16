@@ -15,7 +15,11 @@ Tudo roda em Docker; não é preciso PHP, Composer ou Node instalados na máquin
 - Logs: `docker compose logs -f app`
 - Artisan, Composer e testes: `docker compose exec app php artisan ...`,
   `docker compose exec app composer ...`, `docker compose exec app php artisan test`
+- Dados de exemplo (só desenvolvimento, apaga o banco): `docker compose exec app php artisan migrate:fresh --seed`
 - A página inicial (http://localhost:8080) mostra se o app e o banco estão ok.
+
+O modelo do banco está em `docs/banco-de-dados.md`; ao mudar tabelas, atualize-o
+junto. Valores fixos (status, prioridade, perfil) ficam em `app/Enums`.
 
 O código fica dentro da imagem, então mudanças no código só aparecem depois de
 `docker compose up -d --build`. Ao adicionar pacotes com Composer ou npm, atualize

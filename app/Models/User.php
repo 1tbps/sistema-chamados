@@ -2,31 +2,81 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Perfil;
+use App\Enums\SituacaoCadastro;
+use App\Enums\TipoConta;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+/** Pessoa que usa o sistema: funcionário, técnico, coordenador ou administrador. */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $fillable = [
+        'nome', 'email', 'google_id', 'foto_url', 'password', 'tipo_conta', 'perfil',
+        'situacao', 'setor_id', 'ramal', 'aprovado_por_id', 'aprovado_em', 'motivo_recusa',
+        'tema', 'ultimo_acesso_em',
+    ];
+
+    protected $hidden = ['password', 'remember_token'];
+
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'tipo_conta' => TipoConta::class,
+            'perfil' => Perfil::class,
+            'situacao' => SituacaoCadastro::class,
+            'aprovado_em' => 'datetime',
+            'ultimo_acesso_em' => 'datetime',
         ];
+    }
+
+    public function setor(): BelongsTo
+    {
+        return $this->belongsTo(Setor::class);
+    }
+
+    public function aprovadoPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'aprovado_por_id');
+    }
+
+    /** Chamados que a pessoa abriu (ou que foram abertos para ela). */
+    public function chamadosSolicitados(): HasMany
+    {
+        return $this->hasMany(Chamado::class, 'solicitante_id');
+    }
+
+    /** Chamados que o técnico está atendendo. */
+    public function chamadosAtendidos(): HasMany
+    {
+        return $this->hasMany(Chamado::class, 'atendente_id');
+    }
+
+    public function ehEquipeTi(): bool
+    {
+        return $this->perfil->ehEquipeTi();
+    }
+
+    public function estaAtivo(): bool
+    {
+        return $this->situacao === SituacaoCadastro::Ativo;
+    }
+
+    /** Iniciais para o avatar quando não há foto ("Maria Souza" → "MS"). */
+    public function iniciais(): string
+    {
+        $partes = preg_split('/\s+/', trim($this->nome)) ?: [];
+        $primeira = $partes[0] ?? '';
+        $ultima = count($partes) > 1 ? end($partes) : '';
+
+        return mb_strtoupper(mb_substr($primeira, 0, 1).mb_substr($ultima, 0, 1));
     }
 }
