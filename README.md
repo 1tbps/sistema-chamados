@@ -4,7 +4,34 @@ Sistema de chamados (help desk) de TI, com portal para quem abre o chamado, pain
 
 Autor e proprietário: **Fernando José Ardezzoni** · [1tbps.com.br](https://1tbps.com.br) · fernando@1tbps.com.br. Software proprietário — ver [LICENSE](LICENSE).
 
-**Situação atual:** Fase 1, planejamento. As telas estão desenhadas e ainda não há código do sistema.
+**Situação atual:** Fase 2, início da programação. O acompanhamento detalhado está em [ROADMAP.md](ROADMAP.md) e no painel `progresso/index.html`.
+
+## Como rodar no seu computador
+
+Pré-requisitos: Docker (Docker Desktop, ou Colima com o plugin `docker compose`) e Git.
+
+```bash
+git clone https://github.com/1tbps/sistema-chamados.git
+cd sistema-chamados
+cp .env.example .env
+docker compose up -d --build
+```
+
+A primeira vez demora alguns minutos, porque baixa as imagens e instala as dependências. Depois, abra **http://localhost:8080**. A página inicial mostra se o sistema e o banco de dados estão funcionando.
+
+Comandos do dia a dia:
+
+| O que fazer | Comando |
+| --- | --- |
+| Ligar | `docker compose up -d` |
+| Atualizar depois de mudanças no código | `docker compose up -d --build` |
+| Ver o que está acontecendo (logs) | `docker compose logs -f app` |
+| Desligar | `docker compose down` |
+| Comando do Laravel | `docker compose exec app php artisan <comando>` |
+
+`docker compose down` desliga sem apagar nada. Os chamados ficam guardados no volume `banco` e os anexos no volume `arquivos`. Só `docker compose down -v` apaga os dados.
+
+Antes de usar fora do seu computador, troque as senhas `DB_PASSWORD` e `DB_ROOT_PASSWORD` no `.env`.
 
 ## Documentos do projeto
 
@@ -46,8 +73,14 @@ Em aberto: hospedagem e domínio, paleta do modo claro.
 ## Estrutura do repositório
 
 ```
-design/telas/claro/    Imagens das telas no modo claro
-design/telas/escuro/   Imagens das telas no modo escuro
+app/, config/, database/, resources/, routes/   Código do sistema (Laravel)
+docker/                  Arquivos do container (entrypoint e ajustes do PHP)
+Dockerfile               Receita da imagem da aplicação
+docker-compose.yml       Liga a aplicação e o banco de dados juntos
+progresso/               Acompanhamento: dados.json, gerador e painel index.html
+design/telas/            Imagens das telas aprovadas (claro e escuro)
+ROADMAP.md               Checklist das tarefas por fase (gerado)
+AGENTS.md                Instruções para o agente de programação
 ```
 
 ## Telas

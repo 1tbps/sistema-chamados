@@ -1,6 +1,6 @@
 {
   "titulo": "Sistema de Chamados",
-  "atualizado": "2026-11-15",
+  "atualizado": "2026-11-16",
   "fases": [
     {
       "nome": "Fase 1 — Planejamento",
@@ -44,7 +44,7 @@
       "tarefas": [
         {
           "t": "Montar projeto Laravel + container Docker",
-          "s": "a_fazer"
+          "s": "fazendo"
         },
         {
           "t": "Migrations do banco (chamados, usuários, mensagens)",

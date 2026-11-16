@@ -1,8 +1,10 @@
 # Roteiro e progresso
 
-Atualizado em 2026-11-15. **7 de 33 tarefas concluidas (21%).**
+Atualizado em 2026-11-16. **7 de 33 tarefas concluidas (21%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
+
+Em andamento agora: Montar projeto Laravel + container Docker
 
 ## Fase 1 — Planejamento  ·  7/8 (88%)
 - [x] Definir escopo e tecnologia (Laravel, MariaDB, Livewire)
@@ -15,7 +17,7 @@ Atualizado em 2026-11-15. **7 de 33 tarefas concluidas (21%).**
 - [ ] Desenhar o banco de dados (modelo de tabelas)
 
 ## Fase 2 — Essencial  ·  0/9 (0%)
-- [ ] Montar projeto Laravel + container Docker
+- [~] Montar projeto Laravel + container Docker
 - [ ] Migrations do banco (chamados, usuários, mensagens)
 - [ ] Autenticação Google + perfis
 - [ ] Portal: abrir chamado com sugestão da base

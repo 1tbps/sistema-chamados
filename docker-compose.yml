@@ -1,0 +1,42 @@
+# Central de Chamados — ambiente completo (aplicação + banco de dados)
+# Uso: copie .env.example para .env e rode: docker compose up -d --build
+name: sistema-chamados
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        # Ambiente local: inclui as ferramentas de desenvolvimento
+        COMPOSER_FLAGS: ""
+    image: central-chamados:local
+    ports:
+      - "8080:80"
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - arquivos:/var/www/html/storage
+    restart: unless-stopped
+
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE}
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - banco:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  arquivos:   # anexos, logs e a chave da aplicação
+  banco:      # dados do MariaDB

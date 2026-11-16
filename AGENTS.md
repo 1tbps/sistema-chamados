@@ -7,6 +7,20 @@ fechado e proprietário — ver `LICENSE`. Autor: Fernando José Ardezzoni.
 As telas aprovadas estão em `design/telas/` (imagens). As decisões do projeto e o
 SLA estão no documento do plano, linkado no `README.md`.
 
+## Como rodar e testar
+
+Tudo roda em Docker; não é preciso PHP, Composer ou Node instalados na máquina.
+
+- Subir ou atualizar após mudanças: `docker compose up -d --build`
+- Logs: `docker compose logs -f app`
+- Artisan, Composer e testes: `docker compose exec app php artisan ...`,
+  `docker compose exec app composer ...`, `docker compose exec app php artisan test`
+- A página inicial (http://localhost:8080) mostra se o app e o banco estão ok.
+
+O código fica dentro da imagem, então mudanças no código só aparecem depois de
+`docker compose up -d --build`. Ao adicionar pacotes com Composer ou npm, atualize
+`composer.json`/`package.json` e reconstrua a imagem.
+
 ## Acompanhamento do progresso
 
 A fonte única da verdade do progresso é **`progresso/dados.json`**. A partir dele,
