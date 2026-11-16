@@ -97,7 +97,12 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
-    'key' => env('APP_KEY'),
+    // Se o .env não trouxer a chave, usa a que o container gerou e guardou no
+    // volume (docker/entrypoint.sh). Assim o artisan via "docker compose exec"
+    // também enxerga a mesma chave do servidor web.
+    'key' => env('APP_KEY') ?: (is_file($arquivoChave = storage_path('app/.app_key'))
+        ? trim((string) file_get_contents($arquivoChave))
+        : null),
 
     'previous_keys' => [
         ...array_filter(

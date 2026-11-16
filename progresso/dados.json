@@ -44,7 +44,7 @@
       "tarefas": [
         {
           "t": "Montar projeto Laravel + container Docker",
-          "s": "fazendo"
+          "s": "feito"
         },
         {
           "t": "Migrations do banco (chamados, usuários, mensagens)",

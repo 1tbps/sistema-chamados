@@ -40,7 +40,9 @@ RUN composer install --no-interaction --no-scripts --prefer-dist --no-autoloader
 # Código do sistema + telas já compiladas
 COPY . .
 COPY --from=assets /app/public/build ./public/build
-RUN composer dump-autoload --optimize ${COMPOSER_FLAGS} \
+# .env vazio: as variáveis reais vêm do docker compose (env_file)
+RUN touch .env \
+ && composer dump-autoload --optimize ${COMPOSER_FLAGS} \
  && chown -R www-data:www-data storage bootstrap/cache
 
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint
