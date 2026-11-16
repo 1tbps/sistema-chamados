@@ -1,10 +1,10 @@
 # Roteiro e progresso
 
-Atualizado em 2026-11-16. **8 de 33 tarefas concluidas (24%).**
+Atualizado em 2026-11-16. **9 de 33 tarefas concluidas (27%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
 
-## Fase 1 — Planejamento  ·  7/8 (88%)
+## Fase 1 — Planejamento  ·  8/8 (100%)
 - [x] Definir escopo e tecnologia (Laravel, MariaDB, Livewire)
 - [x] Desenhar as 11 telas no canvas
 - [x] Definir login (Google + aprovação da TI)
@@ -12,7 +12,7 @@ Atualizado em 2026-11-16. **8 de 33 tarefas concluidas (24%).**
 - [x] Definir SLA, prioridades e horário de atendimento
 - [x] Criar repositório privado e documentação
 - [x] Levantar tipos de chamado, categorias e campos
-- [ ] Desenhar o banco de dados (modelo de tabelas)
+- [x] Desenhar o banco de dados (modelo de tabelas)
 
 ## Fase 2 — Essencial  ·  1/9 (11%)
 - [x] Montar projeto Laravel + container Docker
