@@ -133,7 +133,11 @@
       "nome": "Fase 4 — Integrações",
       "tarefas": [
         {
-          "t": "Envio de e-mail pela conta da TI",
+          "t": "Envio de e-mail pela conta da TI (tela de configuração e envio)",
+          "s": "feito"
+        },
+        {
+          "t": "Configurar a conta de e-mail da TI e testar o envio real (Fernando)",
           "s": "a_fazer"
         },
         {
