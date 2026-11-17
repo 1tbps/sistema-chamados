@@ -1,0 +1,153 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\AcaoEvento;
+use App\Enums\ImpedeTrabalho;
+use App\Enums\Origem;
+use App\Enums\Prioridade;
+use App\Enums\StatusChamado;
+use App\Livewire\Portal\AbrirChamado;
+use App\Models\Artigo;
+use App\Models\Chamado;
+use App\Models\Setor;
+use App\Models\TipoChamado;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class PortalAbrirChamadoTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $maria;
+
+    private TipoChamado $impressora;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $setor = Setor::create(['sigla' => 'CAF', 'nome' => 'Coordenadoria de Administração e Finanças']);
+        $this->maria = User::factory()->create(['nome' => 'Maria Souza', 'setor_id' => $setor->id, 'ramal' => '2041']);
+        $this->impressora = TipoChamado::where('nome', 'Impressora')->firstOrFail();
+    }
+
+    private function artigo(array $dados = []): Artigo
+    {
+        return Artigo::create([
+            'titulo' => 'Impressora não imprime ou fila travada',
+            'slug' => 'impressora-nao-imprime-'.uniqid(),
+            'conteudo' => "1. Confira se a impressora está ligada.\n2. Cancele os documentos parados na fila.",
+            'visibilidade' => 'publico',
+            'situacao' => 'publicado',
+            'tipo_chamado_id' => $this->impressora->id,
+            'autor_id' => $this->maria->id,
+            ...$dados,
+        ]);
+    }
+
+    public function test_portal_abre_com_o_formulario_vazio(): void
+    {
+        $this->actingAs($this->maria)->get('/portal')
+            ->assertOk()
+            ->assertSee('Olá, Maria. Como podemos ajudar?')
+            ->assertSee('Abrir novo chamado')
+            ->assertSee('Nenhum chamado por aqui')
+            ->assertSee('Impressora');
+    }
+
+    public function test_abre_chamado_com_numero_prioridade_sugerida_e_historico(): void
+    {
+        Livewire::actingAs($this->maria)->test(AbrirChamado::class)
+            ->assertSet('setorId', $this->maria->setor_id)
+            ->assertSet('ramal', '2041')
+            ->call('escolherTipo', $this->impressora->id)
+            ->set('assunto', 'Impressora não imprime')
+            ->set('descricao', 'Desde hoje cedo a impressora do 2º andar não imprime nada.')
+            ->call('escolherImpede', 'sim')
+            ->call('enviar')
+            ->assertHasNoErrors()
+            ->assertSet('abertoNumero', now()->year.'-0001')
+            ->assertSee('Chamado #'.now()->year.'-0001 aberto')
+            ->assertDispatched('chamado-aberto');
+
+        $chamado = Chamado::firstOrFail();
+        $this->assertSame($this->maria->id, $chamado->solicitante_id);
+        $this->assertSame($this->maria->id, $chamado->aberto_por_id);
+        $this->assertSame(ImpedeTrabalho::Sim, $chamado->impede_trabalho);
+        $this->assertSame(Prioridade::Urgente, $chamado->prioridade_sugerida);
+        $this->assertSame(Prioridade::Urgente, $chamado->prioridade);
+        $this->assertSame(StatusChamado::Aberto, $chamado->status);
+        $this->assertSame(Origem::Portal, $chamado->origem);
+        $this->assertSame(AcaoEvento::Aberto, $chamado->eventos()->first()->acao);
+
+        $this->actingAs($this->maria)->get('/portal')->assertSee('#'.$chamado->numero)->assertSee('Impressora não imprime');
+    }
+
+    public function test_campos_obrigatorios_em_portugues(): void
+    {
+        Livewire::actingAs($this->maria)->test(AbrirChamado::class)
+            ->call('enviar')
+            ->assertHasErrors(['tipoId' => 'required', 'assunto' => 'required', 'descricao' => 'required', 'impede' => 'required'])
+            ->assertSee('Preencha o campo assunto.');
+
+        $this->assertSame(0, Chamado::count());
+    }
+
+    public function test_sugere_artigo_da_base_enquanto_digita(): void
+    {
+        $this->artigo();
+        $this->artigo(['titulo' => 'Rascunho sobre impressora', 'situacao' => 'rascunho']);
+        $this->artigo(['titulo' => 'Impressora: nota interna da TI', 'visibilidade' => 'interno']);
+
+        Livewire::actingAs($this->maria)->test(AbrirChamado::class)
+            ->set('assunto', 'Impressora não imprime')
+            ->assertSee('Solução conhecida da base de conhecimento')
+            ->assertSee('Impressora não imprime ou fila travada')
+            ->assertDontSee('Rascunho sobre impressora')
+            ->assertDontSee('nota interna da TI');
+    }
+
+    public function test_resolveu_pela_base_nao_abre_chamado(): void
+    {
+        $artigo = $this->artigo();
+
+        Livewire::actingAs($this->maria)->test(AbrirChamado::class)
+            ->set('assunto', 'impressora travada')
+            ->call('resolveu', $artigo->id)
+            ->assertSet('resolvidoPelaBase', true)
+            ->assertSee('Que bom que resolveu!');
+
+        $this->assertSame(1, $artigo->fresh()->resolveu_sem_chamado);
+        $this->assertSame(0, Chamado::count());
+    }
+
+    public function test_nao_resolveu_esconde_a_sugestao(): void
+    {
+        $artigo = $this->artigo();
+
+        Livewire::actingAs($this->maria)->test(AbrirChamado::class)
+            ->set('assunto', 'impressora travada')
+            ->assertSee($artigo->titulo)
+            ->call('naoResolveu', $artigo->id)
+            ->assertDontSee($artigo->titulo);
+    }
+
+    public function test_conteudo_do_artigo_nao_executa_html(): void
+    {
+        $this->artigo(['conteudo' => 'Impressora <script>alert(1)</script> **reiniciar**']);
+
+        Livewire::actingAs($this->maria)->test(AbrirChamado::class)
+            ->set('assunto', 'impressora')
+            ->assertDontSeeHtml('<script>alert(1)</script>')
+            ->assertSeeHtml('<strong>reiniciar</strong>');
+    }
+
+    public function test_tema_fica_salvo_na_conta(): void
+    {
+        $this->actingAs($this->maria)->postJson('/tema', ['tema' => 'escuro'])->assertNoContent();
+        $this->assertSame('escuro', $this->maria->fresh()->tema);
+        $this->get('/portal')->assertSee('data-theme="dark"', false);
+    }
+}

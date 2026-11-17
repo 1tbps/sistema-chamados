@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\SituacaoArtigo;
 use App\Enums\VisibilidadeArtigo;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -22,6 +23,18 @@ class Artigo extends Model
         'situacao' => SituacaoArtigo::class,
         'publicado_em' => 'datetime',
     ];
+
+    /** Artigos que qualquer funcionário pode ler. */
+    public function scopePublicosPublicados(Builder $query): void
+    {
+        $query->where('situacao', SituacaoArtigo::Publicado)->where('visibilidade', VisibilidadeArtigo::Publico);
+    }
+
+    /** Conteúdo em Markdown convertido para HTML seguro (sem HTML digitado). */
+    public function conteudoHtml(): string
+    {
+        return (string) \Illuminate\Support\Str::markdown($this->conteudo, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
+    }
 
     public function tipoChamado(): BelongsTo
     {

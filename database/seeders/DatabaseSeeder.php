@@ -34,6 +34,8 @@ class DatabaseSeeder extends Seeder
         $funcionarios = User::factory(8)->sequence(fn ($s) => ['setor_id' => $setores[$s->index % 4]->id])->create();
         User::factory()->pendente()->create(['nome' => 'Cadastro Pendente', 'setor_id' => $setores[0]->id]);
 
+        $this->call(BaseConhecimentoSeeder::class);
+
         foreach (range(1, 12) as $i) {
             $pessoa = $funcionarios->random();
             $dados = Chamado::factory()->make(['solicitante_id' => $pessoa->id])->only([

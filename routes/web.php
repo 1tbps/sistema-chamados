@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Perfil;
+use App\Models\Artigo;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\PrimeiroAcessoController;
 use Illuminate\Http\Request;
@@ -29,6 +30,13 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/sair', [GoogleController::class, 'sair'])->name('sair');
+    // Guarda o tema escolhido no botão Claro/Escuro.
+    Route::post('/tema', function (Request $request) {
+        $tema = $request->validate(['tema' => ['required', 'in:claro,escuro']])['tema'];
+        $request->user()->update(['tema' => $tema]);
+
+        return response()->noContent();
+    })->name('tema');
     Route::get('/primeiro-acesso', [PrimeiroAcessoController::class, 'formulario'])->name('primeiro-acesso');
     Route::post('/primeiro-acesso', [PrimeiroAcessoController::class, 'salvar']);
     Route::get('/cadastro-pendente', [PrimeiroAcessoController::class, 'pendente'])->name('cadastro-pendente');
@@ -41,8 +49,12 @@ Route::middleware(['auth', 'liberado'])->group(function () {
         $request->user()->ehEquipeTi() ? 'painel' : 'portal'
     ))->name('inicio');
 
-    // Telas provisórias; serão substituídas nas próximas tarefas.
-    Route::view('/portal', 'provisorio', ['area' => 'Portal'])->name('portal');
+    // Portal do funcionário: abrir chamado (formulário em App\Livewire\Portal\AbrirChamado).
+    Route::get('/portal', fn () => view('portal.inicio', [
+        'perguntas' => Artigo::publicosPublicados()->orderByDesc('visualizacoes')->limit(4)->get(),
+    ]))->name('portal');
+
+    // Tela provisória; será substituída pelo painel da TI.
 
     Route::view('/painel', 'provisorio', ['area' => 'Painel da TI'])
         ->middleware('perfil:'.implode(',', [Perfil::Tecnico->value, Perfil::Coordenador->value, Perfil::Administrador->value]))
