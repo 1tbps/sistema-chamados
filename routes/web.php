@@ -68,7 +68,10 @@ Route::middleware(['auth', 'liberado'])->group(function () {
         Route::redirect('/', '/painel/fila')->name('painel');
         Route::view('/fila', 'painel.fila')->name('painel.fila');
         Route::view('/respostas-prontas', 'painel.respostas')->name('painel.respostas');
-        Route::view('/configuracoes', 'painel.configuracoes')->middleware('can:administrar')->name('painel.configuracoes');
+        Route::middleware('can:administrar')->group(function () {
+            Route::view('/configuracoes', 'painel.configuracoes')->name('painel.configuracoes');
+            Route::view('/configuracoes/tipos-e-campos', 'painel.configuracoes-tipos')->name('painel.configuracoes.tipos');
+        });
         Route::get('/chamados/{chamado}', fn (Chamado $chamado) => view('painel.chamado', compact('chamado')))->name('painel.chamado');
     });
 });

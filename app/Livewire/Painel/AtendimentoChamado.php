@@ -293,7 +293,7 @@ class AtendimentoChamado extends Component
 
     public function render()
     {
-        $chamado = $this->chamado()->load(['solicitante.setor', 'setor', 'tipoChamado', 'atendente', 'anexos', 'mescladoEm']);
+        $chamado = $this->chamado()->load(['solicitante.setor', 'setor', 'tipoChamado', 'atendente', 'anexos', 'mescladoEm', 'valoresCampos.campo']);
 
         return view('livewire.painel.atendimento-chamado', [
             'chamado' => $chamado,

@@ -6,11 +6,14 @@ use App\Enums\AcaoEvento;
 use App\Enums\ImpedeTrabalho;
 use App\Enums\Origem;
 use App\Enums\StatusChamado;
+use App\Livewire\Painel\Configuracoes\TiposECampos;
 use App\Models\Artigo;
+use App\Models\CampoPersonalizado;
 use App\Models\Chamado;
 use App\Models\EventoChamado;
 use App\Models\Setor;
 use App\Models\TipoChamado;
+use App\Models\ValorCampo;
 use App\Support\BuscaArtigos;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +38,11 @@ class AbrirChamado extends Component
     public string $ramal = '';
 
     public ?string $impede = null;
+
+    public string $equipamento = '';
+
+    /** Respostas dos campos personalizados, por id do campo. */
+    public array $valores = [];
 
     /** Artigos que a pessoa disse que não resolveram. */
     public array $dispensados = [];
@@ -62,6 +70,25 @@ class AbrirChamado extends Component
     public function setores()
     {
         return Setor::where('ativo', true)->orderBy('sigla')->get();
+    }
+
+    /** Campos personalizados do tipo escolhido (e os que valem para todos). */
+    #[Computed]
+    public function campos()
+    {
+        return CampoPersonalizado::paraTipo($this->tipoId)->get();
+    }
+
+    #[Computed]
+    public function pedeRamal(): bool
+    {
+        return TiposECampos::opcionalLigado('formulario.ramal');
+    }
+
+    #[Computed]
+    public function pedeEquipamento(): bool
+    {
+        return TiposECampos::opcionalLigado('formulario.equipamento');
     }
 
     #[Computed]
@@ -98,19 +125,29 @@ class AbrirChamado extends Component
 
     public function enviar(): void
     {
-        $dados = $this->validate([
+        $regras = [
             'tipoId' => ['required', Rule::exists('tipos_chamado', 'id')->where('ativo', true)],
             'assunto' => ['required', 'string', 'min:5', 'max:150'],
             'descricao' => ['required', 'string', 'min:10', 'max:5000'],
             'setorId' => ['required', Rule::exists('setores', 'id')->where('ativo', true)],
             'ramal' => ['nullable', 'string', 'max:20'],
+            'equipamento' => ['nullable', 'string', 'max:150'],
             'impede' => ['required', Rule::enum(ImpedeTrabalho::class)],
-        ]);
+        ];
+        $nomes = [];
+        foreach ($this->campos as $campo) {
+            $regras["valores.{$campo->id}"] = $campo->regras();
+            $nomes["valores.{$campo->id}"] = mb_strtolower($campo->rotulo);
+        }
+        $dados = $this->validate($regras, [], $nomes);
+        $dados['ramal'] = $this->pedeRamal ? ($dados['ramal'] ?? '') : '';
+        $dados['equipamento'] = $this->pedeEquipamento ? trim($dados['equipamento'] ?? '') : '';
+        $campos = $this->campos;
 
         $user = Auth::user();
         $impede = ImpedeTrabalho::from($dados['impede']);
 
-        $chamado = DB::transaction(function () use ($dados, $user, $impede) {
+        $chamado = DB::transaction(function () use ($dados, $user, $impede, $campos) {
             $chamado = Chamado::criarNumerado([
                 'assunto' => trim($dados['assunto']),
                 'descricao' => trim($dados['descricao']),
@@ -119,6 +156,7 @@ class AbrirChamado extends Component
                 'aberto_por_id' => $user->id,
                 'setor_id' => $dados['setorId'],
                 'ramal' => $dados['ramal'] ?: null,
+                'equipamento' => $dados['equipamento'] ?: null,
                 'impede_trabalho' => $impede,
                 'prioridade_sugerida' => $impede->prioridadeSugerida(),
                 'prioridade' => $impede->prioridadeSugerida(),
@@ -131,6 +169,13 @@ class AbrirChamado extends Component
                 'usuario_id' => $user->id,
                 'acao' => AcaoEvento::Aberto,
             ]);
+
+            foreach ($campos as $campo) {
+                $valor = trim((string) ($this->valores[$campo->id] ?? ''));
+                if ($valor !== '') {
+                    ValorCampo::create(['chamado_id' => $chamado->id, 'campo_personalizado_id' => $campo->id, 'valor' => $valor]);
+                }
+            }
 
             // Guarda o ramal informado para já vir preenchido na próxima vez.
             if ($dados['ramal'] && $dados['ramal'] !== $user->ramal) {
@@ -154,7 +199,7 @@ class AbrirChamado extends Component
 
     private function limpar(): void
     {
-        $this->reset(['tipoId', 'assunto', 'descricao', 'impede', 'dispensados', 'abertoNumero', 'resolvidoPelaBase']);
+        $this->reset(['tipoId', 'assunto', 'descricao', 'impede', 'equipamento', 'valores', 'dispensados', 'abertoNumero', 'resolvidoPelaBase']);
         $this->resetValidation();
         $this->mount();
     }

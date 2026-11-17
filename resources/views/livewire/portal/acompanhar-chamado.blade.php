@@ -147,6 +147,12 @@
                     <dt class="text-slate-500 dark:text-zinc-400">Número</dt><dd>#{{ $chamado->numero }}</dd>
                     <dt class="text-slate-500 dark:text-zinc-400">Tipo</dt><dd>{{ $chamado->tipoChamado?->nome }}</dd>
                     <dt class="text-slate-500 dark:text-zinc-400">Setor</dt><dd>{{ $chamado->setor?->sigla }}{{ $chamado->ramal ? ' · ramal '.$chamado->ramal : '' }}</dd>
+                    @if ($chamado->equipamento)
+                        <dt class="text-slate-500 dark:text-zinc-400">Equipamento</dt><dd class="break-words">{{ $chamado->equipamento }}</dd>
+                    @endif
+                    @foreach ($chamado->valoresCampos as $v)
+                        <dt class="text-slate-500 dark:text-zinc-400">{{ $v->campo->rotulo }}</dt><dd class="break-words">{{ $v->campo->formatar($v->valor) }}</dd>
+                    @endforeach
                     <dt class="text-slate-500 dark:text-zinc-400">Aberto em</dt><dd>{{ $chamado->created_at->format('d/m, H:i') }}</dd>
                     @if ($chamado->anexos->isNotEmpty())
                         <dt class="text-slate-500 dark:text-zinc-400">{{ $chamado->anexos->count() > 1 ? 'Anexos' : 'Anexo' }}</dt>

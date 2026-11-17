@@ -86,13 +86,54 @@
                 </select>
                 @error('setorId') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
             </div>
+            @if ($this->pedeRamal)
             <div>
                 <label for="ramal" class="text-sm font-semibold">Ramal para contato</label>
                 <input id="ramal" type="text" wire:model="ramal" value="{{ $ramal }}" inputmode="numeric" maxlength="20" placeholder="Ex.: 2041"
                     class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 placeholder:text-slate-400 dark:border-grafite-800 dark:bg-grafite-950 dark:placeholder:text-zinc-500">
                 @error('ramal') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
             </div>
+            @endif
         </div>
+
+        @if ($this->pedeEquipamento)
+            <div class="mt-6">
+                <label for="equipamento" class="text-sm font-semibold">Nº de patrimônio ou equipamento <span class="font-normal text-slate-500 dark:text-zinc-400">(se souber)</span></label>
+                <input id="equipamento" type="text" wire:model="equipamento" maxlength="150" placeholder="Ex.: 001.052234223-9 ou SUBMPC001"
+                    class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 placeholder:text-slate-400 dark:border-grafite-800 dark:bg-grafite-950 dark:placeholder:text-zinc-500">
+                @error('equipamento') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
+            </div>
+        @endif
+
+        {{-- Campos personalizados (Configurações > Tipos e campos) --}}
+        @foreach ($this->campos as $campo)
+            @php($id = 'campo-'.$campo->id)
+            @php($classe = 'mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-grafite-800 dark:bg-grafite-950')
+            <div class="mt-6" wire:key="{{ $id }}">
+                <label for="{{ $id }}" class="text-sm font-semibold">{{ $campo->rotulo }}@unless ($campo->obrigatorio) <span class="font-normal text-slate-500 dark:text-zinc-400">(opcional)</span>@endunless</label>
+                @switch($campo->tipo)
+                    @case(\App\Enums\TipoCampo::TextoLongo)
+                        <textarea id="{{ $id }}" wire:model="valores.{{ $campo->id }}" rows="3" class="{{ $classe }}"></textarea>
+                        @break
+                    @case(\App\Enums\TipoCampo::Lista)
+                        <select id="{{ $id }}" wire:model="valores.{{ $campo->id }}" class="{{ $classe }}">
+                            <option value="">Escolha</option>
+                            @foreach ($campo->opcoes ?? [] as $opcao)<option value="{{ $opcao }}">{{ $opcao }}</option>@endforeach
+                        </select>
+                        @break
+                    @case(\App\Enums\TipoCampo::SimNao)
+                        <select id="{{ $id }}" wire:model="valores.{{ $campo->id }}" class="{{ $classe }}">
+                            <option value="">Escolha</option><option value="sim">Sim</option><option value="nao">Não</option>
+                        </select>
+                        @break
+                    @default
+                        <input id="{{ $id }}" wire:model="valores.{{ $campo->id }}" class="{{ $classe }}"
+                            type="{{ match ($campo->tipo) { \App\Enums\TipoCampo::Numero => 'number', \App\Enums\TipoCampo::Data => 'date', default => 'text' } }}">
+                @endswitch
+                @if ($campo->ajuda) <p class="mt-1.5 text-xs text-slate-500 dark:text-zinc-400">{{ $campo->ajuda }}</p> @endif
+                @error('valores.'.$campo->id) <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
+            </div>
+        @endforeach
 
         {{-- Impede o trabalho? (sugere a prioridade) --}}
         <fieldset class="mt-6">

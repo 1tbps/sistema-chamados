@@ -252,6 +252,9 @@
                     @if ($chamado->equipamento)
                         <dt class="text-slate-500 dark:text-zinc-400">Equipamento</dt><dd>{{ $chamado->equipamento }}</dd>
                     @endif
+                    @foreach ($chamado->valoresCampos as $v)
+                        <dt class="text-slate-500 dark:text-zinc-400">{{ $v->campo->rotulo }}</dt><dd class="break-words">{{ $v->campo->formatar($v->valor) }}</dd>
+                    @endforeach
                     <dt class="text-slate-500 dark:text-zinc-400">Impede?</dt><dd>{{ $chamado->impede_trabalho?->rotulo() }}</dd>
                     <dt class="text-slate-500 dark:text-zinc-400">Aberto em</dt><dd>{{ $chamado->created_at->format('d/m, H:i') }}</dd>
                     <dt class="text-slate-500 dark:text-zinc-400">Origem</dt><dd>{{ $chamado->origem?->rotulo() }}</dd>
