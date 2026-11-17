@@ -8,6 +8,7 @@
     $abertos = [StatusChamado::Aberto, StatusChamado::EmAtendimento, StatusChamado::AguardandoFuncionario];
     $totalFila = \App\Models\Chamado::whereIn('status', $abertos)->count();
     $totalMeus = \App\Models\Chamado::whereIn('status', $abertos)->where('atendente_id', $user->id)->count();
+    $totalPendentes = \App\Models\User::where('situacao', \App\Enums\SituacaoCadastro::Pendente)->whereNotNull('setor_id')->count();
     $item = fn (bool $ativo) => 'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] '
         .($ativo ? 'bg-blue-700 font-semibold text-white' : 'text-slate-200 hover:bg-white/10');
     $naFila = request()->routeIs('painel.fila') && request()->query('aba') !== 'meus';
@@ -34,6 +35,11 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
                 <span class="flex-1">Meus atendimentos</span>
                 @if ($totalMeus) <span class="text-xs text-slate-300">{{ $totalMeus }}</span> @endif
+            </a>
+            <a href="{{ route('painel.cadastros') }}" class="{{ $item(request()->routeIs('painel.cadastros')) }} shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>
+                <span class="flex-1">Cadastros pendentes</span>
+                @if ($totalPendentes) <span class="rounded-full bg-orange-500 px-2 py-0.5 text-xs font-bold text-white">{{ $totalPendentes }}</span> @endif
             </a>
             <p class="hidden px-3 pt-4 pb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase lg:block">Conhecimento</p>
             <a href="{{ route('painel.respostas') }}" class="{{ $item(request()->routeIs('painel.respostas')) }} shrink-0">

@@ -1,0 +1,109 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\Perfil;
+use App\Enums\SituacaoCadastro;
+use App\Livewire\Painel\Cadastros;
+use App\Livewire\Painel\Configuracoes\Pessoas;
+use App\Models\Configuracao;
+use App\Models\Setor;
+use App\Models\User;
+use App\Support\DominiosCorporativos;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class PessoasECadastrosTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    private User $tecnico;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $ti = Setor::where('sigla', 'NGTI')->value('id');
+        $this->admin = User::factory()->administrador()->create(['nome' => 'Fernando', 'setor_id' => $ti]);
+        $this->tecnico = User::factory()->tecnico()->create(['nome' => 'Carlos Teixeira', 'setor_id' => $ti]);
+    }
+
+    public function test_tecnico_aprova_e_recusa_cadastros_pendentes(): void
+    {
+        $caf = Setor::where('sigla', 'CAF')->value('id');
+        $maria = User::factory()->pendente()->create(['nome' => 'Maria Souza', 'setor_id' => $caf]);
+        $joao = User::factory()->pendente()->create(['nome' => 'João Lima', 'setor_id' => $caf]);
+
+        $this->actingAs($this->tecnico)->get('/painel/fila')->assertSee('Cadastros pendentes');
+        $this->actingAs($this->tecnico)->get('/painel/cadastros')->assertOk()->assertSee('Maria Souza')->assertSee('João Lima');
+
+        Livewire::actingAs($this->tecnico)->test(Cadastros::class)
+            ->call('aprovar', $maria->id)->assertSee('Acesso de Maria Souza liberado.')
+            ->set('recusando', $joao->id)->call('recusar')->assertHasErrors('motivo')
+            ->set('motivo', 'Sem vínculo com a Subprefeitura')->call('recusar')->assertSee('Cadastro de João Lima recusado.');
+
+        $maria->refresh();
+        $this->assertSame(SituacaoCadastro::Ativo, $maria->situacao);
+        $this->assertSame($this->tecnico->id, $maria->aprovado_por_id);
+        $this->assertSame(SituacaoCadastro::Recusado, $joao->fresh()->situacao);
+
+        // Maria entra no portal; João recebe o motivo e é desconectado.
+        $this->actingAs($maria)->get('/portal')->assertOk();
+        $this->actingAs($joao->fresh())->get('/portal')->assertRedirect('/login')->assertSessionHas('erro', fn ($m) => str_contains($m, 'Sem vínculo'));
+    }
+
+    public function test_funcionario_nao_ve_cadastros(): void
+    {
+        $func = User::factory()->create(['setor_id' => Setor::where('sigla', 'CAF')->value('id')]);
+        $this->actingAs($func)->get('/painel/cadastros')->assertForbidden();
+    }
+
+    public function test_promover_a_tecnico_e_proteger_o_ultimo_admin(): void
+    {
+        $maria = User::factory()->create(['nome' => 'Maria Souza', 'setor_id' => Setor::where('sigla', 'CAF')->value('id')]);
+
+        $this->actingAs($this->tecnico)->get('/painel/configuracoes/pessoas')->assertForbidden();
+        $this->actingAs($this->admin)->get('/painel/configuracoes/pessoas')->assertOk()->assertSee('Carlos Teixeira');
+
+        Livewire::actingAs($this->admin)->test(Pessoas::class)
+            ->set('filtro', 'todos')->set('busca', 'maria')->assertSee('Maria Souza')
+            ->call('mudarPerfil', $maria->id, 'tecnico')->assertSee('Maria Souza agora é Técnico.')
+            ->call('mudarPerfil', $this->admin->id, 'tecnico')->assertSee('Você não pode mudar o seu próprio perfil')
+            ->call('alternarAtivo', $this->admin->id)->assertSee('Você não pode desativar a sua própria conta');
+
+        $this->assertSame(Perfil::Tecnico, $maria->fresh()->perfil);
+        $this->assertSame(Perfil::Administrador, $this->admin->fresh()->perfil);
+        $this->actingAs($maria->fresh())->get('/painel/fila')->assertOk();
+    }
+
+    public function test_desativar_e_reativar(): void
+    {
+        Livewire::actingAs($this->admin)->test(Pessoas::class)
+            ->call('alternarAtivo', $this->tecnico->id)->assertSee('desativado');
+        $this->assertSame(SituacaoCadastro::Desativado, $this->tecnico->fresh()->situacao);
+        $this->actingAs($this->tecnico->fresh())->get('/painel/fila')->assertRedirect('/login');
+
+        Livewire::actingAs($this->admin)->test(Pessoas::class)->call('alternarAtivo', $this->tecnico->id);
+        $this->assertSame(SituacaoCadastro::Ativo, $this->tecnico->fresh()->situacao);
+    }
+
+    public function test_dominios_e_ramal_da_ti(): void
+    {
+        Livewire::actingAs($this->admin)->test(Pessoas::class)
+            ->set('novoDominio', '@SMSUB.prefeitura.sp.gov.br')->call('adicionarDominio')->assertHasNoErrors()
+            ->set('novoDominio', 'gmail.com')->call('adicionarDominio')->assertHasErrors('novoDominio')
+            ->set('novoDominio', 'não é domínio')->call('adicionarDominio')->assertHasErrors('novoDominio')
+            ->set('ramalTi', '2050')->call('salvarRamal');
+
+        $this->assertSame(['smsub.prefeitura.sp.gov.br'], DominiosCorporativos::todos());
+        $this->assertSame('2050', Configuracao::valor('contato.ramal_ti'));
+        $this->get('/sair');
+        auth()->logout();
+        $this->get('/login')->assertSee('ramal 2050');
+
+        Livewire::actingAs($this->admin)->test(Pessoas::class)->call('removerDominio', 'smsub.prefeitura.sp.gov.br');
+        $this->assertSame([], DominiosCorporativos::todos());
+    }
+}

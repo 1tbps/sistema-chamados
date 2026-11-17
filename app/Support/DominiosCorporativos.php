@@ -35,4 +35,10 @@ class DominiosCorporativos
         $lista = array_values(array_unique([...self::todos(), $dominio]));
         Configuracao::definir(self::CHAVE, $lista);
     }
+
+    public static function remover(string $dominio): void
+    {
+        $dominio = Str::lower(trim($dominio));
+        Configuracao::definir(self::CHAVE, array_values(array_diff(self::todos(), [$dominio])));
+    }
 }
