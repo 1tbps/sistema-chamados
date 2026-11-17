@@ -1,6 +1,6 @@
 # Roteiro e progresso
 
-Atualizado em 2026-11-16. **16 de 38 tarefas concluidas (42%).**
+Atualizado em 2026-11-16. **17 de 38 tarefas concluidas (45%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
 
@@ -14,7 +14,7 @@ Atualizado em 2026-11-16. **16 de 38 tarefas concluidas (42%).**
 - [x] Levantar tipos de chamado, categorias e campos
 - [x] Desenhar o banco de dados (modelo de tabelas)
 
-## Fase 2 — Essencial  ·  8/11 (73%)
+## Fase 2 — Essencial  ·  9/11 (82%)
 - [x] Montar projeto Laravel + container Docker
 - [x] Migrations do banco (chamados, usuários, mensagens)
 - [x] Autenticação Google + perfis
@@ -23,7 +23,7 @@ Atualizado em 2026-11-16. **16 de 38 tarefas concluidas (42%).**
 - [x] Cadastrar as unidades administrativas oficiais como setores
 - [x] Painel da TI: fila e assumir chamado
 - [x] Painel da TI: tela do chamado, responder e notas internas
-- [ ] Respostas prontas
+- [x] Respostas prontas
 - [ ] Atendimentos parecidos e artigos da base na tela do chamado
 - [ ] Sugerir prioridade pela pergunta 'impede seu trabalho?'
 

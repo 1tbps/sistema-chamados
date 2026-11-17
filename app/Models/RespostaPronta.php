@@ -13,6 +13,27 @@ class RespostaPronta extends Model
 
     protected $casts = ['ativo' => 'boolean'];
 
+    /** Marcadores que podem ser usados no texto. */
+    public const MARCADORES = [
+        '{nome}' => 'primeiro nome de quem abriu',
+        '{numero}' => 'número do chamado',
+        '{tecnico}' => 'seu primeiro nome',
+        '{setor}' => 'sigla do setor',
+    ];
+
+    /** Texto pronto para o chamado, com os marcadores trocados. */
+    public function aplicar(Chamado $chamado, User $tecnico): string
+    {
+        $primeiro = fn (?string $nome) => \Illuminate\Support\Str::before(trim((string) $nome), ' ');
+
+        return strtr($this->corpo, [
+            '{nome}' => $primeiro($chamado->solicitante?->nome),
+            '{numero}' => $chamado->numero,
+            '{tecnico}' => $primeiro($tecnico->nome),
+            '{setor}' => (string) $chamado->setor?->sigla,
+        ]);
+    }
+
     public function tipoChamado(): BelongsTo
     {
         return $this->belongsTo(TipoChamado::class);

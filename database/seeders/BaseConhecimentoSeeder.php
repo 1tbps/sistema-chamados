@@ -3,13 +3,14 @@
 namespace Database\Seeders;
 
 use App\Models\Artigo;
+use App\Models\RespostaPronta;
 use App\Models\TipoChamado;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**
- * Artigos de exemplo da base de conhecimento (desenvolvimento).
+ * Artigos de exemplo da base de conhecimento e respostas prontas (desenvolvimento).
  * Pode rodar sozinho sem apagar nada: php artisan db:seed --class=BaseConhecimentoSeeder
  * Precisa de pelo menos um administrador cadastrado (autor dos artigos).
  */
@@ -37,6 +38,20 @@ class BaseConhecimentoSeeder extends Seeder
                 'titulo' => $titulo, 'conteudo' => $conteudo, 'visibilidade' => 'publico', 'situacao' => 'publicado',
                 'tipo_chamado_id' => $tipo($tipoNome), 'autor_id' => $autor->id, 'publicado_em' => now(),
                 'visualizacoes' => $visualizacoes,
+            ]);
+        }
+
+        // Respostas prontas (as do design da tela de atendimento).
+        $respostas = [
+            ['Reiniciar e testar', null, "Olá, {nome}! Pode reiniciar o computador e testar novamente? Se o problema continuar, responda aqui que eu sigo com o atendimento.\n\n{tecnico}, da TI"],
+            ['Impressora: fila limpa', 'Impressora', "Olá, {nome}! Limpamos a fila de impressão e reiniciamos a impressora. Pode tentar imprimir de novo e me dizer se funcionou?\n\n{tecnico}, da TI"],
+            ['Visita técnica', null, "Olá, {nome}! Um técnico vai passar no seu setor ({setor}) hoje para verificar o problema do chamado #{numero}.\n\n{tecnico}, da TI"],
+            ['Encerramento', null, "Olá, {nome}! Seu chamado #{numero} foi resolvido e será encerrado. Se o problema voltar, é só responder aqui.\n\n{tecnico}, da TI"],
+        ];
+        foreach ($respostas as $i => [$titulo, $tipoNome, $corpo]) {
+            RespostaPronta::firstOrCreate(['titulo' => $titulo], [
+                'corpo' => $corpo, 'tipo_chamado_id' => $tipoNome ? $tipo($tipoNome) : null,
+                'criado_por_id' => $autor->id, 'ordem' => $i, 'ativo' => true,
             ]);
         }
     }

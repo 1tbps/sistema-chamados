@@ -155,11 +155,35 @@
                 <div class="{{ $cartao }} p-5 text-center text-slate-600 dark:text-zinc-400">Chamado encerrado. Para continuar, use "Reabrir".</div>
             @else
                 <form wire:submit="enviar" class="{{ $cartao }} p-4">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
                     <div class="flex w-fit gap-1 rounded-xl bg-slate-100 p-1 dark:bg-grafite-950" role="tablist">
                         <button type="button" role="tab" wire:click="$set('modo', 'resposta')" aria-selected="{{ $modo === 'resposta' ? 'true' : 'false' }}"
                             class="rounded-lg px-3.5 py-2 text-sm font-semibold {{ $modo === 'resposta' ? 'bg-white shadow-sm dark:bg-grafite-800' : 'text-slate-600 dark:text-zinc-400' }}">Responder ao funcionário</button>
                         <button type="button" role="tab" wire:click="$set('modo', 'nota')" aria-selected="{{ $modo === 'nota' ? 'true' : 'false' }}"
                             class="rounded-lg px-3.5 py-2 text-sm font-semibold {{ $modo === 'nota' ? 'bg-yellow-100 text-yellow-900 shadow-sm dark:bg-yellow-950/50 dark:text-yellow-200' : 'text-slate-600 dark:text-zinc-400' }}">Nota interna</button>
+                    </div>
+                    @if ($respostasProntas->isNotEmpty())
+                        <div class="relative" x-data="{ aberto: false }" @click.outside="aberto = false" @keydown.escape.window="aberto = false">
+                            <button type="button" @click="aberto = ! aberto" :aria-expanded="aberto"
+                                class="flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-300">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                Respostas prontas
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <div x-show="aberto" x-cloak x-transition.opacity
+                                class="absolute right-0 z-20 mt-2 max-h-96 w-[22rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-grafite-800 dark:bg-grafite-850">
+                                <p class="px-2 py-1.5 text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-zinc-400">Clique para inserir</p>
+                                @foreach ($respostasProntas as $pronta)
+                                    <button type="button" wire:click="usarResposta({{ $pronta->id }})" @click="aberto = false"
+                                        class="mt-1 block w-full rounded-lg bg-slate-50 px-3 py-2 text-left hover:bg-slate-100 dark:bg-grafite-900 dark:hover:bg-grafite-800">
+                                        <span class="block text-sm font-semibold">{{ $pronta->titulo }}</span>
+                                        <span class="block truncate text-xs text-slate-500 dark:text-zinc-400">{{ Str::limit($pronta->corpo, 80) }}</span>
+                                    </button>
+                                @endforeach
+                                <a href="{{ route('painel.respostas') }}" class="mt-1 block px-3 py-2 text-xs text-blue-700 underline dark:text-blue-400">Gerenciar respostas prontas</a>
+                            </div>
+                        </div>
+                    @endif
                     </div>
                     <label for="texto" class="mt-4 block text-sm font-semibold">
                         @if ($modo === 'nota')

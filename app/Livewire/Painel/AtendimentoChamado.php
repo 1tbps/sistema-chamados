@@ -11,6 +11,7 @@ use App\Enums\TipoMensagem;
 use App\Models\Chamado;
 use App\Models\EventoChamado;
 use App\Models\Mensagem;
+use App\Models\RespostaPronta;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -107,6 +108,15 @@ class AtendimentoChamado extends Component
             $this->assumirSeLivre($chamado);
             $this->aviso = null;
         });
+    }
+
+    /** Insere uma resposta pronta no texto (com nome, número etc. já trocados). */
+    public function usarResposta(int $id): void
+    {
+        $resposta = RespostaPronta::where('ativo', true)->findOrFail($id);
+        $texto = $resposta->aplicar($this->chamado()->load(['solicitante', 'setor']), Auth::user());
+        $this->modo = 'resposta';
+        $this->texto = trim($this->texto) === '' ? $texto : rtrim($this->texto)."\n\n".$texto;
     }
 
     public function enviar(): void
@@ -278,6 +288,9 @@ class AtendimentoChamado extends Component
             'vendo' => $this->quemEstaVendo(),
             'tecnicos' => User::whereIn('perfil', [Perfil::Tecnico, Perfil::Coordenador, Perfil::Administrador])
                 ->where('situacao', 'ativo')->orderBy('nome')->get(),
+            'respostasProntas' => RespostaPronta::where('ativo', true)
+                ->orderByRaw('CASE WHEN tipo_chamado_id = ? THEN 0 WHEN tipo_chamado_id IS NULL THEN 1 ELSE 2 END', [$chamado->tipo_chamado_id])
+                ->orderBy('ordem')->orderBy('titulo')->get(),
             'anteriores' => Chamado::where('solicitante_id', $chamado->solicitante_id)->whereKeyNot($chamado->id)->count(),
         ]);
     }

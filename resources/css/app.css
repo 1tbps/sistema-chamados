@@ -24,3 +24,6 @@
 .artigo :where(li, p) { margin-block: 0.35rem; line-height: 1.6; }
 .artigo :where(a) { color: var(--color-blue-700); text-decoration: underline; }
 .artigo :where(strong) { font-weight: 600; }
+
+/* Alpine: esconde até carregar */
+[x-cloak] { display: none !important; }

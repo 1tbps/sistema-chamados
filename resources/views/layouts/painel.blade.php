@@ -37,6 +37,11 @@
                 <span class="flex-1">Meus atendimentos</span>
                 @if ($totalMeus) <span class="text-xs text-slate-300">{{ $totalMeus }}</span> @endif
             </a>
+            <p class="hidden px-3 pt-4 pb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase lg:block">Conhecimento</p>
+            <a href="{{ route('painel.respostas') }}" class="{{ $item(request()->routeIs('painel.respostas')) }} shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Respostas prontas</span>
+            </a>
             <p class="hidden px-3 pt-4 pb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase lg:block">Portal</p>
             <a href="{{ route('portal') }}" class="{{ $item(false) }} shrink-0">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
