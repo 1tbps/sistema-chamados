@@ -58,7 +58,7 @@ class BancoDeDadosTest extends TestCase
 
     public function test_relacionamentos_do_chamado(): void
     {
-        $setor = Setor::create(['nome' => 'Coordenadoria de Administração e Finanças', 'sigla' => 'CAF']);
+        $setor = Setor::where('sigla', 'CAF')->firstOrFail();
         $pessoa = User::factory()->create(['nome' => 'Maria Souza', 'setor_id' => $setor->id]);
         $tecnico = User::factory()->tecnico()->create();
         $chamado = Chamado::factory()->create([
@@ -84,5 +84,17 @@ class BancoDeDadosTest extends TestCase
         $this->assertSame(Prioridade::Urgente, ImpedeTrabalho::Sim->prioridadeSugerida());
         $this->assertSame(Prioridade::Alta, ImpedeTrabalho::EmParte->prioridadeSugerida());
         $this->assertSame(Prioridade::Normal, ImpedeTrabalho::Nao->prioridadeSugerida());
+    }
+
+    public function test_unidades_oficiais_e_seeder_de_exemplo(): void
+    {
+        $this->assertSame(98, Setor::where('ativo', true)->count());
+        $this->assertSame('COORD. DE ADMINISTRACAO E FINANCAS', Setor::where('sigla', 'CAF')->value('nome'));
+        $this->assertTrue(Setor::where('sigla', 'EXP-CPDU')->exists());
+
+        $this->seed();
+
+        $this->assertSame(12, Chamado::count());
+        $this->assertSame('NGTI', User::where('email', 'admin@exemplo.test')->first()->setor->sigla);
     }
 }

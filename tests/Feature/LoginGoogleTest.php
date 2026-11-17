@@ -31,7 +31,7 @@ class LoginGoogleTest extends TestCase
 
     private function setor(): Setor
     {
-        return Setor::create(['sigla' => 'CAF', 'nome' => 'Coordenadoria de Administração e Finanças']);
+        return Setor::where('sigla', 'CAF')->firstOrFail();
     }
 
     public function test_tela_de_login_abre(): void

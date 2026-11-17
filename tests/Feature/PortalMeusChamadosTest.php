@@ -28,7 +28,7 @@ class PortalMeusChamadosTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $setor = Setor::create(['sigla' => 'CAF', 'nome' => 'Coordenadoria de Administração e Finanças']);
+        $setor = Setor::where('sigla', 'CAF')->firstOrFail();
         $this->maria = User::factory()->create(['nome' => 'Maria Souza', 'setor_id' => $setor->id]);
         $this->carlos = User::factory()->tecnico()->create(['nome' => 'Carlos Teixeira', 'setor_id' => $setor->id]);
     }

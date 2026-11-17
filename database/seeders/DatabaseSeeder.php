@@ -17,15 +17,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $setores = collect([
-            ['CAF', 'Coordenadoria de Administração e Finanças', '2º andar'],
-            ['CGL', 'Coordenadoria de Governo Local', '3º andar'],
-            ['GAB', 'Gabinete', '4º andar'],
-            ['PROT', 'Protocolo', 'Térreo'],
-            ['TI', 'Tecnologia da Informação', '1º andar'],
-        ])->map(fn ($s) => Setor::firstOrCreate(['sigla' => $s[0]], ['nome' => $s[1], 'andar' => $s[2]]));
+        // Setores oficiais vêm da migration (unidades administrativas); aqui só escolhemos alguns.
+        $setores = Setor::whereIn('sigla', ['CAF', 'CPDU', 'G', 'AUTPRO', 'NGTI'])->get()->keyBy('sigla');
+        $setores = collect(['CAF', 'CPDU', 'G', 'AUTPRO', 'NGTI'])->map(fn ($sigla) => $setores[$sigla]);
 
-        $ti = $setores->firstWhere('sigla', 'TI');
+        $ti = $setores->firstWhere('sigla', 'NGTI');
 
         User::factory()->administrador()->create(['nome' => 'Administrador', 'email' => 'admin@exemplo.test', 'setor_id' => $ti->id]);
         $tecnicos = collect(['Carlos Teixeira', 'Paula Ramos', 'Diego Nunes'])

@@ -53,13 +53,16 @@ erDiagram
 ## Tabelas
 
 ### `setores`
-Setores da Subprefeitura (CAF, CGL, Gabinete, Protocolo...). Cadastrados pelo
-administrador; a pessoa escolhe o seu no primeiro acesso.
+Unidades administrativas oficiais da Subprefeitura (98, da planilha "Unidades
+Administrativas"), cadastradas pela migration `cadastra_unidades_administrativas`.
+O administrador pode ajustar depois; a pessoa escolhe a sua no primeiro acesso.
+Siglas repetidas na planilha ganharam a coordenadoria: `EXP-CPDU` e `SC-UTI`.
 
 | Coluna | Tipo | Observação |
 | --- | --- | --- |
 | id | bigint | |
-| nome | string(120) | "Coordenadoria de Administração e Finanças" |
+| codigo | smallint, único, nulo | código da unidade na lista oficial |
+| nome | string(120) | "COORD. DE ADMINISTRACAO E FINANCAS" |
 | sigla | string(20), único | "CAF" — é o que aparece nas listas |
 | andar | string(40), nulo | ajuda o técnico a achar o local |
 | ativo | boolean | padrão `true` |

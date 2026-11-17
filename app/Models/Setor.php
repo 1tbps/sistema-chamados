@@ -9,7 +9,7 @@ class Setor extends Model
 {
     protected $table = 'setores';
 
-    protected $fillable = ['nome', 'sigla', 'andar', 'ativo'];
+    protected $fillable = ['codigo', 'nome', 'sigla', 'andar', 'ativo'];
 
     protected $casts = ['ativo' => 'boolean'];
 

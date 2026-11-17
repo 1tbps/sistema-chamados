@@ -28,7 +28,7 @@ class PortalAbrirChamadoTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $setor = Setor::create(['sigla' => 'CAF', 'nome' => 'Coordenadoria de Administração e Finanças']);
+        $setor = Setor::where('sigla', 'CAF')->firstOrFail();
         $this->maria = User::factory()->create(['nome' => 'Maria Souza', 'setor_id' => $setor->id, 'ramal' => '2041']);
         $this->impressora = TipoChamado::where('nome', 'Impressora')->firstOrFail();
     }
