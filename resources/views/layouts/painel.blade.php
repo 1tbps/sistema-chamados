@@ -106,7 +106,7 @@
                     @isset($subtitulo) <p class="mt-1 text-slate-600 dark:text-zinc-400">{{ $subtitulo }}</p> @endisset
                 @endunless
             </div>
-            <div class="flex items-center gap-2 print:hidden">
+            <div class="flex flex-wrap items-center gap-2 print:hidden">
                 <livewire:sininho />
                 <button type="button" data-alternar-tema data-salvar-tema="{{ route('tema') }}"
                     class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-grafite-800 dark:bg-grafite-850 dark:text-zinc-200 dark:hover:bg-grafite-800">
@@ -115,10 +115,28 @@
                     <span class="dark:hidden">Escuro</span><span class="hidden dark:inline">Claro</span>
                 </button>
                 @include('partials.escolher-cor', ['classeBotao' => 'rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-grafite-800 dark:bg-grafite-850 dark:text-zinc-200 dark:hover:bg-grafite-800'])
-                <form method="POST" action="{{ route('sair') }}" class="lg:hidden">
-                    @csrf
-                    <button type="submit" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold dark:border-grafite-800 dark:bg-grafite-850">Sair</button>
-                </form>
+                {{-- No celular o rodapé do menu lateral não aparece: a conta fica num menu aqui. --}}
+                <details class="relative lg:hidden">
+                    <summary aria-label="Minha conta" title="{{ $user->nome }}"
+                        class="flex cursor-pointer list-none items-center rounded-xl border border-slate-200 bg-white p-1.5 dark:border-grafite-800 dark:bg-grafite-850 [&::-webkit-details-marker]:hidden">
+                        @if ($user->foto_url)
+                            <img src="{{ $user->foto_url }}" alt="" class="size-8 rounded-full" referrerpolicy="no-referrer">
+                        @else
+                            <span class="flex size-8 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-800 dark:bg-blue-950 dark:text-blue-300">{{ $user->iniciais() }}</span>
+                        @endif
+                    </summary>
+                    <div class="absolute right-0 z-30 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-grafite-800 dark:bg-grafite-850">
+                        <p class="truncate px-3 py-2 text-sm font-semibold">{{ Str::before(trim($user->nome), ' ') }}</p>
+                        <a href="{{ route('meus-dados') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-grafite-800">Meus dados</a>
+                        @if ($user->tipo_conta === \App\Enums\TipoConta::Local)
+                            <a href="{{ route('senha') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-grafite-800">Trocar senha</a>
+                        @endif
+                        <form method="POST" action="{{ route('sair') }}">
+                            @csrf
+                            <button type="submit" class="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-grafite-800">Sair</button>
+                        </form>
+                    </div>
+                </details>
             </div>
         </div>
         <div class="mt-6">
