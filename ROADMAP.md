@@ -1,6 +1,6 @@
 # Roteiro e progresso
 
-Atualizado em 2026-11-16. **10 de 33 tarefas concluidas (30%).**
+Atualizado em 2026-11-16. **11 de 34 tarefas concluidas (32%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
 
@@ -14,10 +14,10 @@ Atualizado em 2026-11-16. **10 de 33 tarefas concluidas (30%).**
 - [x] Levantar tipos de chamado, categorias e campos
 - [x] Desenhar o banco de dados (modelo de tabelas)
 
-## Fase 2 — Essencial  ·  2/9 (22%)
+## Fase 2 — Essencial  ·  3/9 (33%)
 - [x] Montar projeto Laravel + container Docker
 - [x] Migrations do banco (chamados, usuários, mensagens)
-- [ ] Autenticação Google + perfis
+- [x] Autenticação Google + perfis
 - [ ] Portal: abrir chamado com sugestão da base
 - [ ] Portal: meus chamados e acompanhamento
 - [ ] Painel da TI: fila e assumir chamado
@@ -25,12 +25,13 @@ Atualizado em 2026-11-16. **10 de 33 tarefas concluidas (30%).**
 - [ ] Respostas prontas
 - [ ] Sugerir prioridade pela pergunta 'impede seu trabalho?'
 
-## Fase 3 — Gestão  ·  0/5 (0%)
+## Fase 3 — Gestão  ·  0/6 (0%)
 - [ ] Painel administrativo: aparência (nome, logo, cores, tema)
 - [ ] Tipos de chamado e campos personalizados
 - [ ] SLA: prazos por prioridade e cronômetro em horário comercial
 - [ ] Atendentes e permissões (promover técnico, aprovar cadastros)
 - [ ] Notificações (sininho no sistema + e-mail)
+- [ ] Conta de emergência (login local com senha, se o Google falhar)
 
 ## Fase 4 — Integrações  ·  0/3 (0%)
 - [ ] Envio de e-mail pela conta da TI

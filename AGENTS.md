@@ -17,6 +17,13 @@ Tudo roda em Docker; não é preciso PHP, Composer ou Node instalados na máquin
   `docker compose exec app composer ...`, `docker compose exec app php artisan test`
 - Dados de exemplo (só desenvolvimento, apaga o banco): `docker compose exec app php artisan migrate:fresh --seed`
 - A página inicial (http://localhost:8080) mostra se o app e o banco estão ok.
+- Login: http://localhost:8080/login (Google; credenciais `GOOGLE_*` no `.env`).
+  - Tornar alguém administrador (antes ou depois do 1º login):
+    `docker compose exec app php artisan chamados:admin email@exemplo.com`
+  - Domínios corporativos (entram sem aprovação): `docker compose exec app php artisan chamados:dominio dominio.gov.br`
+- Os testes usam SQLite em memória; o `phpunit.xml` força isso com `force="true"` e
+  `<server>`, porque o container já define `DB_*` do banco real. Não remova, ou os
+  testes apagam o banco de desenvolvimento.
 
 O modelo do banco está em `docs/banco-de-dados.md`; ao mudar tabelas, atualize-o
 junto. Valores fixos (status, prioridade, perfil) ficam em `app/Enums`.

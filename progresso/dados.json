@@ -52,7 +52,7 @@
         },
         {
           "t": "Autenticação Google + perfis",
-          "s": "a_fazer"
+          "s": "feito"
         },
         {
           "t": "Portal: abrir chamado com sugestão da base",
@@ -101,6 +101,10 @@
         },
         {
           "t": "Notificações (sininho no sistema + e-mail)",
+          "s": "a_fazer"
+        },
+        {
+          "t": "Conta de emergência (login local com senha, se o Google falhar)",
           "s": "a_fazer"
         }
       ]
