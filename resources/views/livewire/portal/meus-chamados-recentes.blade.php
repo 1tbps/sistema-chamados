@@ -1,15 +1,20 @@
 <section class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-grafite-800 dark:bg-grafite-900">
-    <h2 class="font-display text-lg font-semibold">Meus chamados</h2>
+    <div class="flex items-center justify-between gap-2">
+        <h2 class="font-display text-lg font-semibold">Meus chamados</h2>
+        @if ($chamados->isNotEmpty())
+            <a href="{{ route('portal.chamados') }}" class="text-sm text-blue-700 underline dark:text-blue-400">Ver todos</a>
+        @endif
+    </div>
 
     @forelse ($chamados as $chamado)
-        <article wire:key="recente-{{ $chamado->id }}" class="mt-3 rounded-xl border border-slate-200 p-3.5 dark:border-grafite-800">
+        <a wire:key="recente-{{ $chamado->id }}" href="{{ route('portal.chamado', $chamado) }}" class="mt-3 block rounded-xl border border-slate-200 p-3.5 hover:border-slate-300 hover:bg-slate-50 dark:border-grafite-800 dark:hover:bg-grafite-850">
             <div class="flex items-center justify-between gap-2">
                 <span class="text-sm text-slate-500 dark:text-zinc-400">#{{ $chamado->numero }}</span>
                 @include('partials.selo-status', ['status' => $chamado->status, 'portal' => true])
             </div>
             <h3 class="mt-1.5 font-semibold leading-snug">{{ $chamado->assunto }}</h3>
             <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">{{ \App\Livewire\Portal\MeusChamadosRecentes::legenda($chamado) }}</p>
-        </article>
+        </a>
     @empty
         <div class="mt-3 rounded-xl border border-dashed border-slate-300 px-4 py-7 text-center dark:border-grafite-800">
             <span class="mx-auto flex size-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300" aria-hidden="true">

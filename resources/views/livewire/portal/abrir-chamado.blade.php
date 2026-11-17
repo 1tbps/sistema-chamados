@@ -7,7 +7,10 @@
             </div>
             <h2 class="mt-4 font-display text-2xl font-bold">Chamado #{{ $abertoNumero }} aberto</h2>
             <p class="mt-2 text-slate-600 dark:text-zinc-400">A TI já recebeu o seu pedido. Você acompanha o andamento em "Meus chamados".</p>
-            <button type="button" wire:click="novo" class="mt-6 rounded-xl border border-slate-300 px-5 py-2.5 font-medium hover:bg-slate-50 dark:border-grafite-800 dark:hover:bg-grafite-800">Abrir outro chamado</button>
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+                <a href="{{ route('portal.chamado', $abertoNumero) }}" class="rounded-xl bg-blue-700 px-5 py-2.5 font-semibold text-white hover:bg-blue-800">Acompanhar o chamado</a>
+                <button type="button" wire:click="novo" class="rounded-xl border border-slate-300 px-5 py-2.5 font-medium hover:bg-slate-50 dark:border-grafite-800 dark:hover:bg-grafite-800">Abrir outro chamado</button>
+            </div>
         </div>
     @elseif ($resolvidoPelaBase)
         <div class="py-6 text-center" role="status">

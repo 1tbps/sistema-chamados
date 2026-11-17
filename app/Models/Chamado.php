@@ -6,11 +6,13 @@ use App\Enums\ImpedeTrabalho;
 use App\Enums\Origem;
 use App\Enums\Prioridade;
 use App\Enums\StatusChamado;
+use App\Enums\TipoMensagem;
 use Database\Factories\ChamadoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
 
 class Chamado extends Model
@@ -99,6 +101,18 @@ class Chamado extends Model
     public function mensagens(): HasMany
     {
         return $this->hasMany(Mensagem::class)->orderBy('created_at');
+    }
+
+    /** Última resposta visível ao funcionário (sem notas internas). */
+    public function ultimaResposta(): HasOne
+    {
+        return $this->hasOne(Mensagem::class)->ofMany(['id' => 'max'], fn ($q) => $q->where('tipo', TipoMensagem::Resposta));
+    }
+
+    /** Endereço do chamado no portal: /meus-chamados/2026-0157 */
+    public function getRouteKeyName(): string
+    {
+        return 'numero';
     }
 
     public function eventos(): HasMany

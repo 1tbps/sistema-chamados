@@ -16,6 +16,9 @@ class Mensagem extends Model
 
     protected $fillable = ['chamado_id', 'autor_id', 'tipo', 'corpo', 'origem'];
 
+    /** Nova mensagem atualiza o "atualizado em" do chamado. */
+    protected $touches = ['chamado'];
+
     protected $casts = [
         'tipo' => TipoMensagem::class,
         'origem' => Origem::class,

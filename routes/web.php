@@ -2,6 +2,7 @@
 
 use App\Enums\Perfil;
 use App\Models\Artigo;
+use App\Models\Chamado;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\PrimeiroAcessoController;
 use Illuminate\Http\Request;
@@ -53,6 +54,14 @@ Route::middleware(['auth', 'liberado'])->group(function () {
     Route::get('/portal', fn () => view('portal.inicio', [
         'perguntas' => Artigo::publicosPublicados()->orderByDesc('visualizacoes')->limit(4)->get(),
     ]))->name('portal');
+
+    Route::view('/meus-chamados', 'portal.chamados')->name('portal.chamados');
+    Route::get('/meus-chamados/{chamado}', function (Chamado $chamado) {
+        // Funcionário só abre os próprios chamados (a TI usa o painel).
+        abort_unless($chamado->solicitante_id === auth()->id(), 404);
+
+        return view('portal.chamado', compact('chamado'));
+    })->name('portal.chamado');
 
     // Tela provisória; será substituída pelo painel da TI.
 

@@ -5,10 +5,11 @@
 @php
     $user = auth()->user();
     $menu = [
-        ['rota' => 'portal', 'rotulo' => 'Abrir chamado'],
+        ['rota' => 'portal', 'rotulo' => 'Abrir chamado', 'ativo' => ['portal']],
+        ['rota' => 'portal.chamados', 'rotulo' => 'Meus chamados', 'ativo' => ['portal.chamados', 'portal.chamado']],
     ];
     if ($user->can('equipe-ti')) {
-        $menu[] = ['rota' => 'painel', 'rotulo' => 'Painel da TI'];
+        $menu[] = ['rota' => 'painel', 'rotulo' => 'Painel da TI', 'ativo' => ['painel']];
     }
 @endphp
 <header class="border-b border-slate-200 bg-white dark:border-grafite-800 dark:bg-grafite-900">
@@ -25,7 +26,7 @@
 
         <nav class="flex flex-wrap items-center gap-1 sm:gap-2" aria-label="Menu principal">
             @foreach ($menu as $item)
-                @php($ativo = request()->routeIs($item['rota']))
+                @php($ativo = request()->routeIs(...$item['ativo']))
                 <a href="{{ route($item['rota']) }}" @if ($ativo) aria-current="page" @endif
                     class="rounded-lg px-3 py-2 text-sm font-medium {{ $ativo ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300' : 'text-slate-700 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-grafite-800' }}">
                     {{ $item['rotulo'] }}

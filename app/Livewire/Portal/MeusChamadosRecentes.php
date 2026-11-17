@@ -31,8 +31,8 @@ class MeusChamadosRecentes extends Component
         return match ($chamado->status) {
             StatusChamado::Resolvido => 'Resolvido em '.($chamado->resolvido_em ?? $chamado->updated_at)->format('d/m'),
             StatusChamado::Fechado => 'Fechado em '.($chamado->fechado_em ?? $chamado->updated_at)->format('d/m'),
-            StatusChamado::AguardandoFuncionario => 'A TI respondeu '.$chamado->updated_at->diffForHumans(),
-            default => 'Atualizado '.$chamado->updated_at->diffForHumans(),
+            StatusChamado::AguardandoFuncionario => 'A TI respondeu '.\App\Support\Datas::relativa($chamado->updated_at),
+            default => 'Atualizado '.\App\Support\Datas::relativa($chamado->updated_at),
         };
     }
 }
