@@ -145,6 +145,8 @@ O centro do sistema.
 | setor_id | FK setores | cópia do setor na abertura (a pessoa pode mudar depois) |
 | ramal | string(20), nulo | ramal informado na abertura |
 | equipamento | string(150), nulo | "Impressora 2º andar · CAF"; vira vínculo com CMDB se essa ideia entrar |
+| ip_origem | string(45), nulo | IP de quem abriu pelo portal (só a TI vê; dado pessoal, LGPD) |
+| maquina | string, nulo | nome do computador pelo DNS reverso do IP, quando a rede tiver o registro |
 | impede_trabalho | string(10) | `nao`, `em_parte`, `sim` |
 | prioridade_sugerida | string(10) | calculada da pergunta acima |
 | prioridade | string(10) | `baixa`, `normal`, `alta`, `urgente`; o técnico pode alterar |

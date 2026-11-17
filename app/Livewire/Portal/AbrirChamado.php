@@ -157,6 +157,7 @@ class AbrirChamado extends Component
                 'setor_id' => $dados['setorId'],
                 'ramal' => $dados['ramal'] ?: null,
                 'equipamento' => $dados['equipamento'] ?: null,
+                'ip_origem' => request()->ip(),
                 'impede_trabalho' => $impede,
                 'prioridade_sugerida' => $impede->prioridadeSugerida(),
                 'prioridade' => $impede->prioridadeSugerida(),
@@ -185,6 +186,7 @@ class AbrirChamado extends Component
             return $chamado;
         });
 
+        \App\Jobs\DescobrirNomeDaMaquina::dispatch($chamado->id);
         \App\Support\Avisos::chamadoAberto($chamado);
 
         $this->limpar();

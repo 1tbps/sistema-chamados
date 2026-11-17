@@ -306,6 +306,17 @@
                     @foreach ($chamado->valoresCampos as $v)
                         <dt class="text-slate-500 dark:text-zinc-400">{{ $v->campo->rotulo }}</dt><dd class="break-words">{{ $v->campo->formatar($v->valor) }}</dd>
                     @endforeach
+                    @if ($chamado->ip_origem)
+                        <dt class="text-slate-500 dark:text-zinc-400">Computador</dt>
+                        <dd class="break-all" title="Computador de onde o chamado foi aberto (só a TI vê)">
+                            @if ($chamado->maquina)
+                                <strong class="font-semibold">{{ Str::before($chamado->maquina, '.') }}</strong>
+                                <span class="block text-xs text-slate-500 dark:text-zinc-400">{{ $chamado->maquina }} · {{ $chamado->ip_origem }}</span>
+                            @else
+                                {{ $chamado->ip_origem }}
+                            @endif
+                        </dd>
+                    @endif
                     <dt class="text-slate-500 dark:text-zinc-400">Impede?</dt><dd>{{ $chamado->impede_trabalho?->rotulo() }}</dd>
                     <dt class="text-slate-500 dark:text-zinc-400">Aberto em</dt><dd>{{ $chamado->created_at->format('d/m, H:i') }}</dd>
                     <dt class="text-slate-500 dark:text-zinc-400">Origem</dt><dd>{{ $chamado->origem?->rotulo() }}</dd>
