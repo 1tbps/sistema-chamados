@@ -1,6 +1,6 @@
 # Roteiro e progresso
 
-Atualizado em 2026-11-16. **35 de 41 tarefas concluidas (85%).**
+Atualizado em 2026-11-16. **36 de 41 tarefas concluidas (88%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
 
@@ -45,11 +45,11 @@ Atualizado em 2026-11-16. **35 de 41 tarefas concluidas (85%).**
 - [x] Avaliar abertura de chamado por e-mail
 - [ ] Receber respostas (e chamados) por e-mail — depende das decisões em docs/avaliacao-chamado-por-email.md
 
-## Fase 5 — Extras  ·  3/4 (75%)
+## Fase 5 — Extras  ·  4/4 (100%)
 - [x] Dashboard da TI com indicadores
 - [x] Relatórios e exportação
 - [x] Base de conhecimento (artigos público e interno)
-- [ ] Avaliar ideias extras (SLA ao vivo, CMDB, capacidade, CSAT)
+- [x] Avaliar ideias extras (SLA ao vivo, CMDB, capacidade, CSAT)
 
 ## Fase 6 — Implantação  ·  0/4 (0%)
 - [ ] Definir hospedagem e domínio
