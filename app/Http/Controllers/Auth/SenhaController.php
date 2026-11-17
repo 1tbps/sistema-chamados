@@ -21,8 +21,7 @@ use Illuminate\View\View;
 
 /**
  * Login com usuário e senha, alternativa ao Google:
- * - contas locais (e-mail + senha): as criadas pela TI em Configurações > Pessoas
- *   e a conta de emergência;
+ * - contas locais (usuário ou e-mail + senha): as criadas pela TI em Configurações > Pessoas;
  * - usuário da rede (Active Directory), quando AD_ATIVO=true: "d692509" ou
  *   "d692509@rede.sp" com a senha do Windows.
  */

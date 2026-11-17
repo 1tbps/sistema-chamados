@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Pessoas. Todos entram com a conta Google; só a conta de emergência
-        // (tipo_conta = local) tem senha. Ver docs/banco-de-dados.md.
+        // Pessoas. Só as contas criadas pela TI (tipo_conta = local) têm senha
+        // no sistema. Ver docs/banco-de-dados.md.
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('nome', 150);

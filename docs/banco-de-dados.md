@@ -71,8 +71,7 @@ Siglas repetidas na planilha ganharam a coordenadoria: `EXP-CPDU` e `SC-UTI`.
 ### `users` (pessoas)
 Todas as pessoas: funcionários, técnicos, coordenadores e administradores. Quem entra
 pelo Google não tem senha no sistema. As contas `tipo_conta = local` entram com
-usuário (e-mail) e senha: as criadas pela TI em Configurações › Pessoas e a **conta
-de emergência**.
+usuário (ou e-mail) e senha: as criadas pela TI em Configurações › Pessoas.
 
 | Coluna | Tipo | Observação |
 | --- | --- | --- |

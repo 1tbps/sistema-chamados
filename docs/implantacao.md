@@ -78,8 +78,6 @@ Na primeira vez:
 ```bash
 # Seu acesso de administrador (entre depois com essa conta Google)
 docker compose exec app php artisan chamados:admin seu-email@dominio
-# Conta de emergência (anote a senha mostrada)
-docker compose exec app php artisan chamados:emergencia
 ```
 
 Depois, pelo sistema: Configurações › E-mails (conta que envia), Pessoas e acesso (domínios

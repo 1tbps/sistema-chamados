@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** Origem da conta: Google corporativo, Gmail pessoal, rede (Active Directory) ou local (usuário e senha, inclui a de emergência). */
+/** Origem da conta: Google corporativo, Gmail pessoal, rede (Active Directory) ou local (usuário e senha, criada pela TI). */
 enum TipoConta: string
 {
     case Corporativa = 'corporativa';

@@ -72,5 +72,4 @@
         <strong class="font-semibold text-slate-900 dark:text-zinc-100">Não consegue entrar?</strong>
         Fale com a TI{{ $ramalTi ? ' no ramal '.$ramalTi : '' }}.
     </p>
-    <p class="mt-2 text-xs"><a href="{{ route('emergencia') }}" class="text-slate-500 underline hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-300">Acesso de emergência da TI</a></p>
 @endsection
