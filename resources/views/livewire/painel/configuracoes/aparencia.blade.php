@@ -2,6 +2,7 @@
     $cartao = 'rounded-2xl border border-slate-200 bg-white dark:border-grafite-800 dark:bg-grafite-900';
     $campo = 'mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-grafite-800 dark:bg-grafite-950';
     $previaLogo = $logo && method_exists($logo, 'isPreviewable') && $logo->isPreviewable() ? $logo->temporaryUrl() : $logoAtual;
+    $previaMarca = $marcaDagua && method_exists($marcaDagua, 'isPreviewable') && $marcaDagua->isPreviewable() ? $marcaDagua->temporaryUrl() : $marcaDaguaAtual;
 @endphp
 <div class="grid items-start gap-6 xl:grid-cols-[1fr_24rem]">
     <form wire:submit="salvar" class="space-y-6">
@@ -38,6 +39,29 @@
                 @error('logo') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror
                 @if ($logoAtual || $logo)
                     <button type="button" wire:click="$set('removerLogo', true); $set('logo', null)" class="mt-2 text-sm text-slate-600 underline dark:text-zinc-400">Voltar ao ícone padrão</button>
+                @endif
+            </div>
+
+            <div>
+                <span class="text-sm font-semibold">Imagem de marca d'água da tela de login</span>
+                <label class="mt-2 flex cursor-pointer items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 hover:bg-slate-100 dark:border-grafite-800 dark:bg-grafite-950 dark:hover:bg-grafite-850">
+                    <span class="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-marinho" aria-hidden="true">
+                        @if ($previaMarca)
+                            <img src="{{ $previaMarca }}" alt="" class="size-full object-contain opacity-60 grayscale">
+                        @else
+                            @include('partials.marca-dagua-padrao', ['classe' => 'size-9 text-white/50'])
+                        @endif
+                    </span>
+                    <span>
+                        <span class="block font-semibold">{{ $previaMarca ? 'Trocar imagem' : 'Enviar imagem' }}</span>
+                        <span class="block text-sm text-slate-500 dark:text-zinc-400">Aparece bem clarinha no lado azul do login (ex.: brasão). PNG, JPG ou WebP, até 2 MB; fundo transparente fica melhor. Sem imagem, usa o desenho padrão.</span>
+                    </span>
+                    <input type="file" wire:model="marcaDagua" accept="image/png,image/jpeg,image/webp" class="sr-only">
+                </label>
+                <div wire:loading wire:target="marcaDagua" class="mt-1 hidden text-sm text-slate-500">Enviando imagem…</div>
+                @error('marcaDagua') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror
+                @if ($marcaDaguaAtual || $marcaDagua)
+                    <button type="button" wire:click="$set('removerMarcaDagua', true); $set('marcaDagua', null)" class="mt-2 text-sm text-slate-600 underline dark:text-zinc-400">Voltar ao desenho padrão</button>
                 @endif
             </div>
 

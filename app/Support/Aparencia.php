@@ -74,6 +74,21 @@ class Aparencia
         return is_string($caminho) && $caminho !== '' ? $caminho : null;
     }
 
+    /** Imagem de marca d'água da tela de entrada, ou null para o desenho padrão. */
+    public static function marcaDagua(): ?string
+    {
+        $caminho = self::ler('aparencia.marca_dagua', null);
+
+        return is_string($caminho) && $caminho !== '' ? $caminho : null;
+    }
+
+    public static function marcaDaguaUrl(): ?string
+    {
+        $img = self::marcaDagua();
+
+        return $img ? Storage::disk('public')->url($img).'?v='.substr(md5($img), 0, 8) : null;
+    }
+
     public static function logoUrl(): ?string
     {
         $logo = self::logo();

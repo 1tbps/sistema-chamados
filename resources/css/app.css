@@ -12,10 +12,15 @@
     --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
     --color-marinho: #0c2340;
-    --color-grafite-950: #0b0c0e;
-    --color-grafite-900: #111214;
-    --color-grafite-850: #17181b;
-    --color-grafite-800: #26282d;
+    /* Marinho do tema escuro (menu do painel e lado do login): a identidade continua azul. */
+    --color-marinho-escuro: #0d1b30;
+    /* Tema escuro, em camadas: 950 fundo da página e campos, 900 cartões e menu,
+       850 botões e áreas elevadas, 800 bordas e hover. Degraus bem separados e um
+       leve tom azulado para os cartões se destacarem do fundo. */
+    --color-grafite-950: #0b0d12;
+    --color-grafite-900: #171b23;
+    --color-grafite-850: #212631;
+    --color-grafite-800: #343b49;
 }
 
 /* Texto dos artigos da base de conhecimento (Markdown convertido) */

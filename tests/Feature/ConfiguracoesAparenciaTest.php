@@ -66,6 +66,25 @@ class ConfiguracoesAparenciaTest extends TestCase
             ->assertHasErrors(['cor', 'logo']);
     }
 
+    public function test_marca_dagua_do_login(): void
+    {
+        Storage::fake('public');
+        $this->get('/login')->assertOk()->assertDontSee('marca-dagua-', false);
+
+        Livewire::actingAs($this->admin)->test(Aparencia::class)
+            ->set('marcaDagua', UploadedFile::fake()->image('brasao.png', 300, 300))
+            ->call('salvar')->assertHasNoErrors();
+        $caminho = Configuracao::valor('aparencia.marca_dagua');
+        Storage::disk('public')->assertExists($caminho);
+        auth()->forgetGuards();
+        $this->get('/login')->assertSee($caminho, false);
+
+        Livewire::actingAs($this->admin)->test(Aparencia::class)
+            ->set('removerMarcaDagua', true)->call('salvar');
+        $this->assertNull(Configuracao::valor('aparencia.marca_dagua'));
+        Storage::disk('public')->assertMissing($caminho);
+    }
+
     public function test_enviar_e_remover_logotipo(): void
     {
         Storage::fake('public');

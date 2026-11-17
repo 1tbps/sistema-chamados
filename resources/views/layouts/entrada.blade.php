@@ -4,7 +4,16 @@
 @section('conteudo')
 <div class="flex min-h-screen flex-col lg:flex-row">
     {{-- Lado esquerdo: apresentação --}}
-    <aside class="flex flex-col justify-between gap-10 bg-marinho px-6 py-8 text-white sm:px-14 sm:py-14 lg:w-1/2 dark:border-r dark:border-grafite-800 dark:bg-grafite-950">
+    <aside class="relative isolate flex flex-col justify-between gap-10 overflow-hidden bg-marinho px-6 py-8 text-white sm:px-14 sm:py-14 lg:w-1/2 dark:border-r dark:border-grafite-800 dark:bg-marinho-escuro">
+        {{-- Marca d'água: imagem enviada em Configurações › Aparência ou o desenho padrão. --}}
+        <div class="pointer-events-none absolute -right-24 -bottom-24 -z-10 hidden w-[75%] max-w-2xl lg:block" aria-hidden="true">
+            @if ($marcaUrl = \App\Support\Aparencia::marcaDaguaUrl())
+                <img src="{{ $marcaUrl }}" alt="" class="aspect-square w-full object-contain opacity-[0.09] grayscale brightness-200">
+            @else
+                @include('partials.marca-dagua-padrao', ['classe' => 'w-full -rotate-12 text-white/[0.06]'])
+            @endif
+        </div>
+
         <div class="flex items-center gap-3">
             @include('partials.logo', ['tamanho' => 'size-11'])
             <span class="font-display text-lg font-semibold">{{ \App\Support\Aparencia::nome() }}</span>

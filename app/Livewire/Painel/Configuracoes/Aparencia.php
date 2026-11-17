@@ -29,6 +29,11 @@ class Aparencia extends Component
 
     public bool $removerLogo = false;
 
+    /** @var TemporaryUploadedFile|null Imagem de marca d'água da tela de login. */
+    public $marcaDagua = null;
+
+    public bool $removerMarcaDagua = false;
+
     public bool $salvo = false;
 
     public function mount(): void
@@ -43,7 +48,7 @@ class Aparencia extends Component
         $this->cor = AparenciaAtual::cor();
         $this->tema = AparenciaAtual::temaPadrao();
         $this->boasVindas = AparenciaAtual::boasVindas();
-        $this->reset('logo', 'removerLogo');
+        $this->reset('logo', 'removerLogo', 'marcaDagua', 'removerMarcaDagua');
     }
 
     public function updated(): void
@@ -60,6 +65,8 @@ class Aparencia extends Component
         $this->boasVindas = AparenciaAtual::BOAS_VINDAS_PADRAO;
         $this->logo = null;
         $this->removerLogo = AparenciaAtual::logo() !== null;
+        $this->marcaDagua = null;
+        $this->removerMarcaDagua = AparenciaAtual::marcaDagua() !== null;
         $this->salvo = false;
     }
 
@@ -73,7 +80,8 @@ class Aparencia extends Component
             'boasVindas' => ['required', 'string', 'max:300'],
             // Só imagens rasterizadas: SVG pode carregar script.
             'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
-        ], [], ['nome' => 'nome do sistema', 'cor' => 'cor principal', 'tema' => 'tema padrão', 'boasVindas' => 'mensagem de boas-vindas', 'logo' => 'logotipo']);
+            'marcaDagua' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+        ], [], ['marcaDagua' => "imagem de marca d'água", 'nome' => 'nome do sistema', 'cor' => 'cor principal', 'tema' => 'tema padrão', 'boasVindas' => 'mensagem de boas-vindas', 'logo' => 'logotipo']);
 
         Configuracao::definir('aparencia.nome', trim($this->nome));
         Configuracao::definir('aparencia.cor_principal', $this->cor);
@@ -90,6 +98,16 @@ class Aparencia extends Component
             Storage::disk('public')->delete($antigo);
         }
 
+        $antiga = AparenciaAtual::marcaDagua();
+        if ($this->marcaDagua) {
+            $nova = $this->marcaDagua->storePubliclyAs('aparencia', 'marca-dagua-'.now()->format('YmdHis').'.'.$this->marcaDagua->extension(), 'public');
+            Configuracao::definir('aparencia.marca_dagua', $nova);
+            $antiga && Storage::disk('public')->delete($antiga);
+        } elseif ($this->removerMarcaDagua && $antiga) {
+            Configuracao::definir('aparencia.marca_dagua', null);
+            Storage::disk('public')->delete($antiga);
+        }
+
         // Recarrega a página para o menu e as cores refletirem a mudança.
         session()->flash('configuracoes-salvas', true);
         $this->redirectRoute('painel.configuracoes');
@@ -99,6 +117,7 @@ class Aparencia extends Component
     {
         return view('livewire.painel.configuracoes.aparencia', [
             'logoAtual' => $this->removerLogo ? null : AparenciaAtual::logoUrl(),
+            'marcaDaguaAtual' => $this->removerMarcaDagua ? null : AparenciaAtual::marcaDaguaUrl(),
         ]);
     }
 }

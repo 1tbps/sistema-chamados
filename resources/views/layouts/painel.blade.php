@@ -15,7 +15,7 @@
     $nosMeus = request()->routeIs('painel.fila') && request()->query('aba') === 'meus';
 @endphp
 <div class="lg:flex lg:min-h-screen">
-    <aside class="flex flex-col bg-marinho print:hidden text-white lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 dark:border-r dark:border-grafite-800 dark:bg-grafite-900">
+    <aside class="flex flex-col bg-marinho print:hidden text-white lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 dark:border-r dark:border-grafite-800 dark:bg-marinho-escuro">
         <a href="{{ route('painel') }}" class="flex items-center gap-3 px-5 py-5">
             @include('partials.logo', ['tamanho' => 'size-10'])
             <span class="leading-tight">
@@ -75,21 +75,24 @@
         <div class="hidden border-t border-white/10 px-4 py-4 lg:block">
             <div class="flex items-center gap-3">
                 @if ($user->foto_url)
-                    <img src="{{ $user->foto_url }}" alt="" class="size-9 rounded-full" referrerpolicy="no-referrer">
+                    <img src="{{ $user->foto_url }}" alt="" class="size-9 shrink-0 rounded-full" referrerpolicy="no-referrer">
                 @else
-                    <span class="flex size-9 items-center justify-center rounded-full bg-white/10 text-sm font-bold">{{ $user->iniciais() }}</span>
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-sm font-bold">{{ $user->iniciais() }}</span>
                 @endif
                 <div class="min-w-0 flex-1 leading-tight">
-                    <p class="truncate text-sm font-semibold">{{ $user->nome }}</p>
-                    <p class="text-xs text-slate-300">{{ $user->perfil->rotulo() }} · TI</p>
+                    <p class="truncate text-sm font-semibold" title="{{ $user->nome }}">{{ Str::before(trim($user->nome), ' ') }}</p>
+                    <p class="truncate text-xs text-slate-300">{{ $user->perfil->rotulo() }} · TI</p>
                 </div>
-                <a href="{{ route('meus-dados') }}" class="rounded-lg px-2 py-1 text-xs text-slate-300 hover:bg-white/10 hover:text-white">Dados</a>
+            </div>
+            {{-- Ações da conta numa linha própria, para não espremer o nome. --}}
+            <div class="mt-2 flex flex-wrap items-center gap-1 pl-10 text-xs">
+                <a href="{{ route('meus-dados') }}" class="rounded-lg px-2 py-1 text-slate-300 hover:bg-white/10 hover:text-white">Meus dados</a>
                 @if ($user->tipo_conta === \App\Enums\TipoConta::Local)
-                    <a href="{{ route('senha') }}" class="rounded-lg px-2 py-1 text-xs text-slate-300 hover:bg-white/10 hover:text-white">Senha</a>
+                    <a href="{{ route('senha') }}" class="rounded-lg px-2 py-1 text-slate-300 hover:bg-white/10 hover:text-white">Senha</a>
                 @endif
                 <form method="POST" action="{{ route('sair') }}">
                     @csrf
-                    <button type="submit" class="rounded-lg px-2 py-1 text-xs text-slate-300 hover:bg-white/10 hover:text-white">Sair</button>
+                    <button type="submit" class="rounded-lg px-2 py-1 text-slate-300 hover:bg-white/10 hover:text-white">Sair</button>
                 </form>
             </div>
         </div>
