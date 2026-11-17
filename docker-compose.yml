@@ -23,6 +23,7 @@ services:
   # Tarefas agendadas (verificar prazos do SLA a cada minuto e, depois, e-mails)
   agendador:
     image: central-chamados:local
+    pull_policy: never   # usa a imagem construída pelo serviço app
     # Roda como www-data para os arquivos de log continuarem graváveis pelo app
     command: ["runuser", "-u", "www-data", "--", "php", "artisan", "schedule:work"]
     env_file: .env
@@ -40,6 +41,7 @@ services:
   # Fila: envia os e-mails dos avisos sem atrasar as telas
   fila:
     image: central-chamados:local
+    pull_policy: never
     command: ["runuser", "-u", "www-data", "--", "php", "artisan", "queue:work", "--tries=3", "--backoff=60", "--max-time=3600"]
     env_file: .env
     environment:

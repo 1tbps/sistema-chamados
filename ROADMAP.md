@@ -1,6 +1,6 @@
 # Roteiro e progresso
 
-Atualizado em 2026-11-16. **37 de 41 tarefas concluidas (90%).**
+Atualizado em 2026-11-17. **39 de 43 tarefas concluidas (91%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
 
@@ -51,8 +51,10 @@ Atualizado em 2026-11-16. **37 de 41 tarefas concluidas (90%).**
 - [x] Base de conhecimento (artigos público e interno)
 - [x] Avaliar ideias extras (SLA ao vivo, CMDB, capacidade, CSAT)
 
-## Fase 6 — Implantação  ·  1/4 (25%)
-- [ ] Definir hospedagem e domínio
-- [ ] HTTPS
+## Fase 6 — Implantação  ·  3/6 (50%)
+- [x] Definir hospedagem (Proxmox no início; portável para o site do Fernando)
+- [x] Pacote de implantação: produção com HTTPS (Caddy) e modo sem Docker
+- [ ] Definir o endereço (domínio) e cadastrar no Google
+- [ ] Ativar HTTPS no endereço definitivo
 - [x] Backup automático dos dados
 - [ ] Piloto com grupo pequeno e treinamento

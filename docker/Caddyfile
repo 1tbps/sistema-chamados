@@ -1,0 +1,16 @@
+# HTTPS com certificado público (Let's Encrypt), renovado sozinho.
+# Requisitos: DOMINIO aponta (DNS) para este servidor e as portas 80/443 chegam até ele.
+{$DOMINIO} {
+	encode zstd gzip
+	reverse_proxy app:80
+	request_body {
+		max_size 25MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

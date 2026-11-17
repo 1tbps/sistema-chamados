@@ -60,8 +60,9 @@ Os links abrem na conta do Claude do dono do projeto.
 | Empacotamento | Container Docker, montado a partir deste repositório |
 | Visual | Responsivo, com modo claro e modo escuro grafite |
 | Origem do código | Escrito do zero, sem copiar o osTicket |
+| Hospedagem | Container no Proxmox no início; portável para o site do Fernando (com ou sem Docker). Ver `docs/implantacao.md` |
 
-Em aberto: hospedagem e domínio, paleta do modo claro.
+Em aberto: endereço (domínio) definitivo, paleta do modo claro.
 
 ## Fases
 

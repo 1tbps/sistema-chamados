@@ -135,3 +135,9 @@ Artisan::command('chamados:backup {--listar : Só mostra os backups existentes}'
 })->purpose('Faz o backup do banco e dos arquivos');
 
 Schedule::command('chamados:backup')->dailyAt('02:00')->withoutOverlapping();
+
+// Sem Docker (hospedagem compartilhada): o cron chama o agendador a cada minuto e
+// ele esvazia a fila de e-mails. Com Docker quem faz isso é o serviço "fila".
+Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')
+    ->everyMinute()->withoutOverlapping()
+    ->when(fn () => config('chamados.fila_pelo_agendador'));

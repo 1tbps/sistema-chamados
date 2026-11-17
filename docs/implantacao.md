@@ -1,0 +1,144 @@
+# Implantação
+
+O sistema roda em qualquer máquina com Docker (Proxmox, servidor do site) e, se preciso, também
+sem Docker, numa hospedagem com PHP e MySQL/MariaDB. Os dados passam de um lugar para o outro
+pelo backup (`docs/backup.md`).
+
+| Onde | Como | HTTPS |
+| --- | --- | --- |
+| **Proxmox** (início) | Docker numa VM ou num container LXC | Caddy automático (público ou só interno) |
+| **Servidor do site com Docker** (VPS) | Igual ao Proxmox | Caddy automático |
+| **Hospedagem compartilhada** (sem Docker) | PHP 8.4 + cron | O da própria hospedagem |
+
+## 1. Proxmox
+
+### A máquina
+
+- **Recomendado: uma VM** Debian 12 ou Ubuntu 24.04 com 2 vCPU, 4 GB de RAM e 30 GB de disco.
+  Docker em VM é o caminho que o próprio Proxmox recomenda.
+- **Ou um container LXC** (mais leve): Debian 12, **não privilegiado**, com as opções
+  `nesting=1` e `keyctl=1` ligadas (Opções › Recursos/Features). Sem elas o Docker não roda
+  dentro do LXC.
+- Dê à máquina um **IP fixo** na rede (reserva no DHCP ou IP estático).
+
+### Instalar o Docker
+
+```bash
+apt update && apt install -y docker.io docker-compose-v2 git
+```
+
+### Copiar o sistema
+
+O repositório é privado. Na máquina nova, crie uma chave e cadastre-a como *deploy key* (só
+leitura) no GitHub, ou copie a pasta do projeto pronta:
+
+```bash
+git clone git@github.com:SEU-USUARIO/sistema-chamados.git /opt/central-chamados
+cd /opt/central-chamados
+cp .env.producao.example .env
+nano .env   # preencha: APP_URL, DOMINIO, senhas do banco, Google
+```
+
+### Escolher o tipo de endereço
+
+**A) Endereço público** (ex.: `chamados.seudominio.com.br`), acessível de fora:
+1. No DNS do domínio, crie um registro **A** apontando para o IP público que chega até a VM.
+2. No roteador/firewall, encaminhe as portas **80 e 443** para a VM.
+3. No `.env`: `DOMINIO=chamados.seudominio.com.br` e `CADDYFILE=Caddyfile`.
+   O certificado do Let's Encrypt é obtido e renovado sozinho.
+
+**B) Só na rede interna:**
+1. Crie um nome no DNS interno (ou use o IP) apontando para a VM.
+2. No `.env`: `DOMINIO=<nome ou IP>` e `CADDYFILE=Caddyfile.interno`.
+3. O Caddy gera um certificado próprio. Para os navegadores não avisarem, instale a raiz nos
+   computadores (por política de grupo, se houver):
+   ```bash
+   docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt ./raiz-central-chamados.crt
+   ```
+
+**Atenção ao IP e ao nome da máquina** dos chamados: só funcionam se os computadores acessarem o
+sistema **pela rede interna**. Pela internet, todos aparecem com o IP público da rede.
+
+### Google (login)
+
+No Google Cloud › Credenciais › o ID do cliente OAuth do sistema:
+- **Origens JavaScript autorizadas:** `https://<seu endereço>`
+- **URIs de redirecionamento autorizados:** `https://<seu endereço>/auth/google/callback`
+
+Pode manter os de `localhost` para o desenvolvimento junto.
+
+### Subir
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+Na primeira vez:
+
+```bash
+# Seu acesso de administrador (entre depois com essa conta Google)
+docker compose exec app php artisan chamados:admin seu-email@dominio
+# Conta de emergência (anote a senha mostrada)
+docker compose exec app php artisan chamados:emergencia
+```
+
+Depois, pelo sistema: Configurações › E-mails (conta que envia), Pessoas e acesso (domínios
+corporativos, ramal da TI), Aparência, Prazos (SLA) e feriados.
+
+**Não rode** `migrate:fresh --seed` em produção: ele apaga o banco e coloca dados de exemplo.
+
+### Backup
+
+Automático todo dia às 2h em `backups/`. Copie essa pasta para fora da máquina com frequência
+(veja `docs/backup.md`). Guarde também o `.env` num lugar seguro.
+
+### Atualizar para uma versão nova
+
+```bash
+cd /opt/central-chamados
+docker compose exec -u www-data agendador php artisan chamados:backup   # antes de tudo
+git pull
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+As migrations rodam sozinhas ao subir.
+
+## 2. Servidor do site com Docker (VPS)
+
+Mesmos passos do Proxmox, com o endereço público (opção A). Para **mudar do Proxmox para o
+site**: faça um backup no Proxmox, suba o sistema no servidor novo com o mesmo `.env` (a
+`APP_KEY` precisa ser a mesma) e restaure o backup (`docs/backup.md`). Depois aponte o DNS para o
+servidor novo e atualize o endereço no Google.
+
+## 3. Hospedagem compartilhada (sem Docker)
+
+Funciona, com algumas limitações. A hospedagem precisa ter:
+
+- PHP **8.4** com as extensões `pdo_mysql`, `intl`, `gd`, `zip`, `bcmath`, `exif`, `mbstring`;
+- MariaDB 10.6+ ou MySQL 8 (a busca usa índice FULLTEXT);
+- acesso por SSH com Composer, ou envio da pasta `vendor` pronta;
+- **cron a cada minuto**;
+- poder apontar o domínio (ou subdomínio) para a pasta `public/`.
+
+Passos:
+
+1. Envie o projeto para fora da pasta pública (ex.: `~/central-chamados`) e aponte o
+   (sub)domínio para `~/central-chamados/public`.
+2. `composer install --no-dev --optimize-autoloader`
+3. Os arquivos de tela já compilados (`public/build`) precisam ir junto: gere com
+   `npm ci && npm run build` no seu computador e envie a pasta.
+4. `.env` a partir do `.env.producao.example`, com `DB_HOST` da hospedagem,
+   `FILA_PELO_AGENDADOR=true` e `BACKUP_DIR` numa pasta sua fora do `public`. Depois
+   `php artisan key:generate`.
+5. `php artisan migrate --force` e `php artisan storage:link`
+6. Cron (painel da hospedagem):
+   ```
+   * * * * * cd ~/central-chamados && php artisan schedule:run >> /dev/null 2>&1
+   ```
+   Ele cuida do SLA, dos e-mails (fila) e do backup das 2h.
+7. Use o HTTPS da própria hospedagem. Se ela tiver um proxy na frente, informe os IPs dele em
+   `TRUSTED_PROXIES`.
+
+Limitações: o backup depende de a hospedagem ter `mysqldump` e `tar` (se não tiver, use o backup
+da própria hospedagem); os e-mails saem com até 1 minuto de atraso; o IP/nome da máquina de quem
+abre o chamado não serve para nada fora da rede interna.

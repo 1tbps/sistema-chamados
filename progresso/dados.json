@@ -1,6 +1,6 @@
 {
   "titulo": "Sistema de Chamados",
-  "atualizado": "2026-11-16",
+  "atualizado": "2026-11-17",
   "fases": [
     {
       "nome": "Fase 1 — Planejamento",
@@ -179,11 +179,19 @@
       "nome": "Fase 6 — Implantação",
       "tarefas": [
         {
-          "t": "Definir hospedagem e domínio",
+          "t": "Definir hospedagem (Proxmox no início; portável para o site do Fernando)",
+          "s": "feito"
+        },
+        {
+          "t": "Pacote de implantação: produção com HTTPS (Caddy) e modo sem Docker",
+          "s": "feito"
+        },
+        {
+          "t": "Definir o endereço (domínio) e cadastrar no Google",
           "s": "a_fazer"
         },
         {
-          "t": "HTTPS",
+          "t": "Ativar HTTPS no endereço definitivo",
           "s": "a_fazer"
         },
         {

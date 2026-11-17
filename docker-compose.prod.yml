@@ -1,0 +1,54 @@
+# Central de Chamados — produção (Proxmox, servidor do site ou qualquer máquina com Docker)
+# Uso:  docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Passo a passo completo: docs/implantacao.md
+#
+# Diferenças para o desenvolvimento:
+# - imagem sem as ferramentas de desenvolvimento (Composer --no-dev)
+# - o app não fica exposto direto: o Caddy atende nas portas 80/443 com HTTPS
+#   automático e repassa para o app pela rede interna do Docker
+
+services:
+  app:
+    build:
+      args:
+        COMPOSER_FLAGS: "--no-dev"
+    image: central-chamados:prod
+    ports: !reset []
+    environment:
+      # Só confia no X-Forwarded-For vindo do Caddy (rede interna abaixo),
+      # assim o IP de quem abre o chamado é o real e não pode ser falsificado.
+      TRUSTED_PROXIES: "172.30.0.0/24"
+
+  agendador:
+    image: central-chamados:prod
+
+  fila:
+    image: central-chamados:prod
+
+  caddy:
+    image: caddy:2.8
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMINIO: "${DOMINIO:?Defina DOMINIO no .env, por exemplo chamados.seudominio.com.br}"
+    volumes:
+      # Caddyfile = certificado público (Let's Encrypt); Caddyfile.interno = rede interna
+      - ./docker/${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
+      - caddy_dados:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_started
+    restart: unless-stopped
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  caddy_dados:    # certificados HTTPS
+  caddy_config:
