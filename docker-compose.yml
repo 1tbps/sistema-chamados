@@ -35,6 +35,20 @@ services:
       - arquivos:/var/www/html/storage
     restart: unless-stopped
 
+  # Fila: envia os e-mails dos avisos sem atrasar as telas
+  fila:
+    image: central-chamados:local
+    command: ["runuser", "-u", "www-data", "--", "php", "artisan", "queue:work", "--tries=3", "--backoff=60", "--max-time=3600"]
+    env_file: .env
+    environment:
+      PULAR_MIGRATIONS: "1"
+    depends_on:
+      app:
+        condition: service_started
+    volumes:
+      - arquivos:/var/www/html/storage
+    restart: unless-stopped
+
   db:
     image: mariadb:11.4
     environment:

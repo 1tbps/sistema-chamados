@@ -12,6 +12,7 @@ use App\Models\Chamado;
 use App\Models\EventoChamado;
 use App\Models\Mensagem;
 use App\Models\RespostaPronta;
+use App\Support\Avisos;
 use App\Support\BuscaArtigos;
 use App\Support\BuscaParecidos;
 use App\Models\User;
@@ -169,6 +170,12 @@ class AtendimentoChamado extends Component
             };
         });
 
+        if ($this->modo === 'resposta') {
+            $chamado->refresh();
+            $chamado->status === StatusChamado::Resolvido
+                ? Avisos::chamadoResolvido($chamado)
+                : Avisos::respostaDaTi($chamado, $this->texto);
+        }
         $this->reset('texto', 'depois');
     }
 
@@ -182,6 +189,7 @@ class AtendimentoChamado extends Component
             $this->assumirSeLivre($chamado);
             $this->resolverCom($chamado, trim($this->solucao));
         });
+        Avisos::chamadoResolvido($chamado);
 
         $this->reset('resolvendo', 'solucao');
     }
@@ -217,6 +225,7 @@ class AtendimentoChamado extends Component
         }
         $chamado->save();
         $this->registrar($chamado, AcaoEvento::Transferido, $de?->nome, $para->nome);
+        Avisos::atribuido($chamado, $para);
 
         $this->reset('transferindo', 'transferirPara');
     }

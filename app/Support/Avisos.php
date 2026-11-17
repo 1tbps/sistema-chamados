@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\Perfil;
+use App\Enums\SituacaoCadastro;
+use App\Models\Chamado;
+use App\Models\User;
+use App\Notifications\Aviso;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
+
+/**
+ * Quem recebe cada aviso. Quem fez a ação nunca é avisado dela mesma.
+ * E-mail só para o funcionário (respostas da TI, solução, acesso liberado);
+ * a equipe da TI acompanha pelo sininho.
+ */
+class Avisos
+{
+    /** Equipe da TI ativa, menos quem fez a ação. */
+    private static function equipe(): Collection
+    {
+        return User::where('perfil', '!=', Perfil::Funcionario)
+            ->where('situacao', SituacaoCadastro::Ativo)
+            ->whereKeyNot(Auth::id() ?? 0)
+            ->get();
+    }
+
+    private static function enviar(iterable|User|null $para, Aviso $aviso): void
+    {
+        $destinatarios = collect($para instanceof User ? [$para] : ($para ?? []))
+            ->filter(fn ($u) => $u && $u->id !== Auth::id() && $u->situacao === SituacaoCadastro::Ativo);
+        if ($destinatarios->isNotEmpty()) {
+            Notification::send($destinatarios, $aviso);
+        }
+    }
+
+    private static function resumo(string $texto, int $limite = 140): string
+    {
+        return Str::limit(preg_replace('/\s+/', ' ', trim($texto)), $limite);
+    }
+
+    // ---- Para a equipe da TI (sininho) ----
+
+    public static function chamadoAberto(Chamado $chamado): void
+    {
+        $chamado->loadMissing(['solicitante', 'setor']);
+        self::enviar(self::equipe(), new Aviso(
+            "Novo chamado #{$chamado->numero}",
+            "{$chamado->solicitante?->nome} ({$chamado->setor?->sigla}): {$chamado->assunto} · prioridade ".mb_strtolower($chamado->prioridade->rotulo()),
+            route('painel.chamado', $chamado), tipo: 'chamado_aberto',
+        ));
+    }
+
+    /** O funcionário respondeu ou reabriu: avisa o atendente (ou a equipe, se ninguém atende). */
+    public static function respostaDoFuncionario(Chamado $chamado, string $texto, bool $reaberto = false): void
+    {
+        $chamado->loadMissing(['solicitante', 'atendente']);
+        $para = $chamado->atendente ?? self::equipe();
+        self::enviar($para, new Aviso(
+            ($reaberto ? 'Chamado reaberto' : 'Nova resposta')." #{$chamado->numero}",
+            "{$chamado->solicitante?->nome}: ".self::resumo($texto),
+            route('painel.chamado', $chamado), tipo: 'resposta_funcionario',
+        ));
+    }
+
+    public static function atribuido(Chamado $chamado, User $tecnico): void
+    {
+        self::enviar($tecnico, new Aviso(
+            "Chamado #{$chamado->numero} passado para você",
+            (Auth::user()?->nome ?? 'A equipe')." transferiu: {$chamado->assunto}",
+            route('painel.chamado', $chamado), tipo: 'atribuido',
+        ));
+    }
+
+    public static function slaEstourado(Chamado $chamado): void
+    {
+        $chamado->loadMissing('atendente');
+        self::enviar($chamado->atendente ?? self::equipe(), new Aviso(
+            "Prazo estourado #{$chamado->numero}",
+            "O prazo de solução de “{$chamado->assunto}” estourou.",
+            route('painel.chamado', $chamado), tipo: 'sla_estourado',
+        ));
+    }
+
+    public static function cadastroPendente(User $pessoa): void
+    {
+        $pessoa->loadMissing('setor');
+        self::enviar(self::equipe(), new Aviso(
+            'Cadastro aguardando aprovação',
+            "{$pessoa->nome} ({$pessoa->email}, {$pessoa->setor?->sigla}) pediu acesso.",
+            route('painel.cadastros'), tipo: 'cadastro_pendente',
+        ));
+    }
+
+    // ---- Para o funcionário (sininho + e-mail) ----
+
+    public static function respostaDaTi(Chamado $chamado, string $texto): void
+    {
+        $chamado->loadMissing('solicitante');
+        self::enviar($chamado->solicitante, new Aviso(
+            "A TI respondeu o chamado #{$chamado->numero}",
+            (Auth::user()?->nome ?? 'A TI').': '.self::resumo($texto, 400),
+            route('portal.chamado', $chamado), email: true, tipo: 'resposta_ti',
+        ));
+    }
+
+    public static function chamadoResolvido(Chamado $chamado): void
+    {
+        $chamado->loadMissing('solicitante');
+        self::enviar($chamado->solicitante, new Aviso(
+            "Chamado #{$chamado->numero} resolvido",
+            "A TI marcou “{$chamado->assunto}” como resolvido. Confira se funcionou e confirme para encerrar, ou responda se ainda não resolveu.",
+            route('portal.chamado', $chamado), email: true, tipo: 'resolvido',
+        ));
+    }
+
+    public static function cadastroAprovado(User $pessoa): void
+    {
+        self::enviar($pessoa, new Aviso(
+            'Seu acesso foi liberado',
+            'A TI confirmou o seu cadastro. Você já pode abrir e acompanhar chamados.',
+            route('portal'), email: true, tipo: 'cadastro_aprovado',
+        ));
+    }
+}

@@ -40,6 +40,7 @@ class Cadastros extends Component
             'aprovado_em' => now(),
             'motivo_recusa' => null,
         ]);
+        \App\Support\Avisos::cadastroAprovado($user);
         $this->aviso = "Acesso de {$user->nome} liberado.";
     }
 

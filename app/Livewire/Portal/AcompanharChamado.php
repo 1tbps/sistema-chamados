@@ -42,6 +42,7 @@ class AcompanharChamado extends Component
         $this->validate(['resposta' => ['required', 'string', 'min:2', 'max:5000']], [], ['resposta' => 'resposta']);
         $chamado = $this->chamado();
         abort_if($chamado->status === StatusChamado::Fechado, 403, 'Chamado fechado.');
+        $reaberto = $chamado->status === StatusChamado::Resolvido;
 
         DB::transaction(function () use ($chamado) {
             Mensagem::create([
@@ -60,6 +61,7 @@ class AcompanharChamado extends Component
             }
         });
 
+        \App\Support\Avisos::respostaDoFuncionario($chamado, $this->resposta, $reaberto);
         $this->reset('resposta');
     }
 
@@ -82,6 +84,7 @@ class AcompanharChamado extends Component
         $chamado = $this->chamado();
         if ($chamado->status === StatusChamado::Resolvido) {
             $this->reabrir($chamado);
+            \App\Support\Avisos::respostaDoFuncionario($chamado, 'Disse que o problema ainda não foi resolvido.', reaberto: true);
         }
     }
 

@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Notifications;
+
+use App\Support\Aparencia;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
+
+/**
+ * Aviso do sistema: aparece no sininho e, quando $email = true, também vai por
+ * e-mail. Quem decide quem recebe o quê é App\Support\Avisos.
+ */
+class Aviso extends Notification implements ShouldQueue
+{
+    use Queueable;
+
+    public function __construct(
+        public string $titulo,
+        public string $texto,
+        public string $url,
+        public bool $email = false,
+        public string $tipo = 'geral',
+    ) {}
+
+    public function via(object $notifiable): array
+    {
+        return $this->email && $notifiable->email ? ['database', 'mail'] : ['database'];
+    }
+
+    public function toArray(object $notifiable): array
+    {
+        return ['titulo' => $this->titulo, 'texto' => $this->texto, 'url' => $this->url, 'tipo' => $this->tipo];
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        $primeiroNome = \Illuminate\Support\Str::before(trim((string) $notifiable->nome), ' ');
+
+        return (new MailMessage)
+            ->subject($this->titulo.' · '.Aparencia::nome())
+            ->greeting("Olá, $primeiroNome!")
+            ->line($this->texto)
+            ->action('Abrir no sistema', $this->url)
+            ->salutation('Equipe de TI');
+    }
+}

@@ -54,6 +54,7 @@ Artisan::command('chamados:verificar-sla', function () {
             'chamado_id' => $chamado->id, 'usuario_id' => null, 'acao' => AcaoEvento::SlaEstourado,
             'dados' => ['prazo' => $chamado->solucao_ate->toIso8601String()],
         ]);
+        \App\Support\Avisos::slaEstourado($chamado);
     }
 
     $this->info(count($estourados).' chamado(s) com prazo estourado registrados.');

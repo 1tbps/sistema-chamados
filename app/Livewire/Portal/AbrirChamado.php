@@ -185,6 +185,8 @@ class AbrirChamado extends Component
             return $chamado;
         });
 
+        \App\Support\Avisos::chamadoAberto($chamado);
+
         $this->limpar();
         $this->abertoNumero = $chamado->numero;
         $this->dispatch('chamado-aberto');

@@ -30,6 +30,14 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/sair', [GoogleController::class, 'sair'])->name('sair');
+    // Clique num aviso do sininho: marca como lido e abre o destino (só endereços do próprio sistema).
+    Route::get('/avisos/{id}', function (Request $request, string $id) {
+        $aviso = $request->user()->notifications()->findOrFail($id);
+        $aviso->markAsRead();
+        $url = (string) ($aviso->data['url'] ?? '');
+
+        return redirect()->to(str_starts_with($url, url('/')) ? $url : route('inicio'));
+    })->name('avisos.abrir');
     // Guarda o tema escolhido no botão Claro/Escuro.
     Route::post('/tema', function (Request $request) {
         $tema = $request->validate(['tema' => ['required', 'in:claro,escuro']])['tema'];

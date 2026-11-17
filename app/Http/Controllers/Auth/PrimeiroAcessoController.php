@@ -31,7 +31,12 @@ class PrimeiroAcessoController extends Controller
             'ramal' => ['nullable', 'string', 'max:20'],
         ], [], ['setor_id' => 'setor', 'ramal' => 'ramal']);
 
-        $request->user()->update($dados);
+        $user = $request->user();
+        $eraPrimeiroAcesso = ! $user->setor_id;
+        $user->update($dados);
+        if ($eraPrimeiroAcesso && $user->situacao === SituacaoCadastro::Pendente) {
+            \App\Support\Avisos::cadastroPendente($user);
+        }
 
         return redirect()->route('inicio');
     }
