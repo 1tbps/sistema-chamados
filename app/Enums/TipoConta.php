@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** Origem da conta: Google corporativo, Gmail pessoal ou conta local de emergência. */
+/** Origem da conta: Google corporativo, Gmail pessoal ou local (usuário e senha, inclui a de emergência). */
 enum TipoConta: string
 {
     case Corporativa = 'corporativa';
@@ -15,7 +15,7 @@ enum TipoConta: string
         return match ($this) {
             self::Corporativa => 'Corporativa',
             self::Pessoal => 'Pessoal',
-            self::Local => 'Local (emergência)',
+            self::Local => 'Usuário e senha',
         };
     }
 }

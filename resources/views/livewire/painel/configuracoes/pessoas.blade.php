@@ -8,9 +8,42 @@
         <div role="status" class="rounded-xl border px-4 py-3 text-sm {{ $avisoErro ? 'border-orange-200 bg-orange-50 text-orange-900 dark:border-orange-900/60 dark:bg-orange-950/30 dark:text-orange-200' : 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200' }}">{{ $aviso }}</div>
     @endif
 
+    @if ($senhaGerada)
+        <div role="status" class="rounded-xl border border-blue-200 bg-blue-50 px-4 py-4 text-blue-950 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-100">
+            <p class="font-semibold">{{ $senhaGerada['titulo'] }} para {{ $senhaGerada['nome'] }}</p>
+            <p class="mt-1 text-sm">Passe estes dados para a pessoa. A senha não será mostrada de novo e precisa ser trocada no primeiro acesso.</p>
+            <dl class="mt-3 grid gap-1 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-4">
+                <dt class="font-semibold">Endereço</dt><dd>{{ route('login') }}</dd>
+                <dt class="font-semibold">E-mail</dt><dd>{{ $senhaGerada['email'] }}</dd>
+                <dt class="font-semibold">Senha provisória</dt><dd class="font-mono text-base tracking-wide select-all">{{ $senhaGerada['senha'] }}</dd>
+            </dl>
+            <button type="button" wire:click="fecharSenha" class="mt-3 rounded-lg border border-blue-300 px-3 py-1.5 text-sm font-semibold hover:bg-blue-100 dark:border-blue-800 dark:hover:bg-blue-900/40">Já anotei</button>
+        </div>
+    @endif
+
+    <section class="{{ $cartao }} p-6">
+        <h2 class="font-display text-xl font-semibold">Criar acesso com usuário e senha</h2>
+        <p class="text-slate-600 dark:text-zinc-400">Para quem não usa o Google. O sistema gera uma senha provisória, que a pessoa troca no primeiro acesso. Se ela esquecer, use “Nova senha” na lista abaixo.</p>
+        <form wire:submit="criarAcesso" class="mt-4 grid gap-3 sm:grid-cols-3">
+            <label class="block"><span class="text-sm font-semibold">Nome</span>
+                <input type="text" wire:model="novoNome" maxlength="150" class="{{ $campo }} mt-1 w-full">
+                @error('novoNome') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
+            <label class="block"><span class="text-sm font-semibold">E-mail (será o usuário)</span>
+                <input type="email" wire:model="novoEmail" class="{{ $campo }} mt-1 w-full">
+                @error('novoEmail') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
+            <label class="block"><span class="text-sm font-semibold">Setor</span>
+                <select wire:model="novoSetor" class="{{ $campo }} mt-1 w-full">
+                    <option value="">Escolha</option>
+                    @foreach ($setores as $s)<option value="{{ $s->id }}">{{ $s->sigla }} — {{ $s->nome }}</option>@endforeach
+                </select>
+                @error('novoSetor') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
+            <div class="sm:col-span-3"><button type="submit" class="rounded-xl bg-blue-700 px-4 py-2.5 font-semibold text-white hover:bg-blue-800">Criar acesso</button></div>
+        </form>
+    </section>
+
     <section class="{{ $cartao }} p-6">
         <h2 class="font-display text-xl font-semibold">Pessoas e perfis</h2>
-        <p class="text-slate-600 dark:text-zinc-400">Para pôr alguém na equipe, encontre a pessoa (ela precisa ter entrado uma vez) e mude o perfil. Técnico e coordenador atendem chamados no painel; administrador também mexe nas configurações.</p>
+        <p class="text-slate-600 dark:text-zinc-400">Para pôr alguém na equipe, encontre a pessoa (com Google, ela precisa ter entrado uma vez) e mude o perfil. Técnico e coordenador atendem chamados no painel; administrador também mexe nas configurações.</p>
         <div class="mt-4 flex flex-col gap-3 sm:flex-row">
             <select wire:model.live="filtro" class="{{ $campo }}" aria-label="Filtro">
                 @foreach ($filtros as $valor => $rotulo)<option value="{{ $valor }}">{{ $rotulo }}</option>@endforeach
@@ -38,7 +71,11 @@
                                 </select>
                             </td>
                             <td class="py-3 pr-3 text-sm">{{ $p->situacao->rotulo() }}</td>
-                            <td class="py-3 text-right">
+                            <td class="space-x-1 py-3 text-right whitespace-nowrap">
+                                @if (! $souEu && $p->tipo_conta === \App\Enums\TipoConta::Local && $p->situacao === \App\Enums\SituacaoCadastro::Ativo)
+                                    <button type="button" wire:click="novaSenha({{ $p->id }})" wire:confirm="Gerar uma nova senha para {{ $p->nome }}? A senha atual deixa de valer."
+                                        class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50 dark:border-grafite-800 dark:hover:bg-grafite-800">Nova senha</button>
+                                @endif
                                 @unless ($souEu || $p->situacao === \App\Enums\SituacaoCadastro::Pendente)
                                     <button type="button" wire:click="alternarAtivo({{ $p->id }})"
                                         @if ($p->situacao !== \App\Enums\SituacaoCadastro::Desativado) wire:confirm="Desativar o acesso de {{ $p->nome }}?" @endif

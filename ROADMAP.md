@@ -1,6 +1,6 @@
 # Roteiro e progresso
 
-Atualizado em 2026-11-17. **39 de 43 tarefas concluidas (91%).**
+Atualizado em 2026-11-17. **40 de 46 tarefas concluidas (87%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
 
@@ -14,7 +14,7 @@ Atualizado em 2026-11-17. **39 de 43 tarefas concluidas (91%).**
 - [x] Levantar tipos de chamado, categorias e campos
 - [x] Desenhar o banco de dados (modelo de tabelas)
 
-## Fase 2 — Essencial  ·  11/11 (100%)
+## Fase 2 — Essencial  ·  11/12 (92%)
 - [x] Montar projeto Laravel + container Docker
 - [x] Migrations do banco (chamados, usuários, mensagens)
 - [x] Autenticação Google + perfis
@@ -26,8 +26,9 @@ Atualizado em 2026-11-17. **39 de 43 tarefas concluidas (91%).**
 - [x] Respostas prontas
 - [x] Atendimentos parecidos e artigos da base na tela do chamado
 - [x] Sugerir prioridade pela pergunta 'impede seu trabalho?'
+- [ ] Corrigir teste 'campos obrigatórios em português' do portal (mensagem não aparece)
 
-## Fase 3 — Gestão  ·  9/9 (100%)
+## Fase 3 — Gestão  ·  10/10 (100%)
 - [x] Painel administrativo: aparência (nome, logo, cores, tema)
 - [x] Tipos de chamado e campos personalizados
 - [x] SLA: prazos por prioridade e cronômetro em horário comercial
@@ -37,13 +38,15 @@ Atualizado em 2026-11-17. **39 de 43 tarefas concluidas (91%).**
 - [x] Mesclar chamados repetidos
 - [x] TI abrir chamado em nome de alguém (botão Novo chamado)
 - [x] Guardar IP e nome da máquina de quem abre o chamado (só a TI vê)
+- [x] Login com usuário e senha (contas criadas pela TI, troca de senha no 1º acesso)
 
-## Fase 4 — Integrações  ·  4/5 (80%)
+## Fase 4 — Integrações  ·  4/6 (67%)
 - [x] Envio de e-mail pela conta da TI (tela de configuração e envio)
 - [x] Configurar a conta de e-mail da TI e testar o envio real (Fernando)
 - [x] Anexos (upload, tipos e tamanho)
 - [x] Avaliar abertura de chamado por e-mail
 - [ ] Receber respostas (e chamados) por e-mail — depende das decisões em docs/avaliacao-chamado-por-email.md
+- [ ] Login pelo Active Directory (rede.sp) com StartTLS, junto do login com senha local
 
 ## Fase 5 — Extras  ·  4/4 (100%)
 - [x] Dashboard da TI com indicadores

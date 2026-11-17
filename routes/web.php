@@ -6,6 +6,7 @@ use App\Models\Chamado;
 use App\Http\Controllers\Auth\EmergenciaController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\PrimeiroAcessoController;
+use App\Http\Controllers\Auth\SenhaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -23,14 +24,15 @@ Route::get('/', function () {
     return view('welcome', ['banco' => $banco]);
 });
 
-// Login com Google
+// Login com Google ou com usuário e senha (contas criadas pela TI)
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'auth.login')->name('login');
+    Route::post('/login', [SenhaController::class, 'entrar'])->name('login.senha');
     Route::get('/auth/google', [GoogleController::class, 'redirecionar'])->name('login.google');
     Route::get('/auth/google/callback', [GoogleController::class, 'retorno'])->name('login.google.retorno');
     // Acesso de emergência (conta local com senha), para quando o Google falhar
     Route::get('/login/emergencia', [EmergenciaController::class, 'formulario'])->name('emergencia');
-    Route::post('/login/emergencia', [EmergenciaController::class, 'entrar']);
+    Route::post('/login/emergencia', [SenhaController::class, 'entrar']);
 });
 
 Route::middleware('auth')->group(function () {
@@ -69,6 +71,9 @@ Route::middleware('auth')->group(function () {
 
         return response()->noContent();
     })->name('tema');
+    // Trocar a própria senha (contas com usuário e senha); obrigatório com senha provisória.
+    Route::get('/senha', [SenhaController::class, 'formulario'])->name('senha');
+    Route::post('/senha', [SenhaController::class, 'salvar']);
     Route::get('/primeiro-acesso', [PrimeiroAcessoController::class, 'formulario'])->name('primeiro-acesso');
     Route::post('/primeiro-acesso', [PrimeiroAcessoController::class, 'salvar']);
     Route::get('/cadastro-pendente', [PrimeiroAcessoController::class, 'pendente'])->name('cadastro-pendente');

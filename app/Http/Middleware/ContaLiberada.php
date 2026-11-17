@@ -29,6 +29,10 @@ class ContaLiberada
             return redirect()->route('login')->with('erro', $mensagem);
         }
 
+        if ($user->trocar_senha) {
+            return redirect()->route('senha');
+        }
+
         if (! $user->setor_id && $user->tipo_conta !== TipoConta::Local) {
             return redirect()->route('primeiro-acesso');
         }

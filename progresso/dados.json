@@ -85,6 +85,10 @@
         {
           "t": "Sugerir prioridade pela pergunta 'impede seu trabalho?'",
           "s": "feito"
+        },
+        {
+          "t": "Corrigir teste 'campos obrigatórios em português' do portal (mensagem não aparece)",
+          "s": "a_fazer"
         }
       ]
     },
@@ -126,6 +130,10 @@
         {
           "t": "Guardar IP e nome da máquina de quem abre o chamado (só a TI vê)",
           "s": "feito"
+        },
+        {
+          "t": "Login com usuário e senha (contas criadas pela TI, troca de senha no 1º acesso)",
+          "s": "feito"
         }
       ]
     },
@@ -150,6 +158,10 @@
         },
         {
           "t": "Receber respostas (e chamados) por e-mail — depende das decisões em docs/avaliacao-chamado-por-email.md",
+          "s": "a_fazer"
+        },
+        {
+          "t": "Login pelo Active Directory (rede.sp) com StartTLS, junto do login com senha local",
           "s": "a_fazer"
         }
       ]

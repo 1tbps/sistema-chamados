@@ -55,6 +55,9 @@
                         <div class="truncate text-slate-500 dark:text-zinc-400">{{ $user->email }}</div>
                         <div class="text-slate-500 dark:text-zinc-400">{{ $user->perfil->rotulo() }}</div>
                     </div>
+                    @if ($user->tipo_conta === \App\Enums\TipoConta::Local)
+                        <a href="{{ route('senha') }}" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-grafite-800">Trocar senha</a>
+                    @endif
                     <form method="POST" action="{{ route('sair') }}">
                         @csrf
                         <button type="submit" class="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-grafite-800">Sair</button>

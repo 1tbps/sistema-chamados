@@ -19,7 +19,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
-        'nome', 'email', 'google_id', 'foto_url', 'password', 'tipo_conta', 'perfil',
+        'nome', 'email', 'google_id', 'foto_url', 'password', 'trocar_senha', 'tipo_conta', 'perfil',
         'situacao', 'setor_id', 'ramal', 'aprovado_por_id', 'aprovado_em', 'motivo_recusa',
         'tema', 'ultimo_acesso_em',
     ];
@@ -30,6 +30,7 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'trocar_senha' => 'boolean',
             'tipo_conta' => TipoConta::class,
             'perfil' => Perfil::class,
             'situacao' => SituacaoCadastro::class,

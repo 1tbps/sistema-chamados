@@ -49,7 +49,7 @@ class GoogleController extends Controller
             ?? User::where('email', $email)->first();
 
         if ($user?->tipo_conta === TipoConta::Local) {
-            return $this->erro('Esta conta usa o acesso de emergência, não o Google.');
+            return $this->erro('Esta conta entra com usuário e senha, não com o Google.');
         }
 
         if (! $user) {

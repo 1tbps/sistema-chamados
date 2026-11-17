@@ -83,6 +83,9 @@
                     <p class="truncate text-sm font-semibold">{{ $user->nome }}</p>
                     <p class="text-xs text-slate-300">{{ $user->perfil->rotulo() }} · TI</p>
                 </div>
+                @if ($user->tipo_conta === \App\Enums\TipoConta::Local)
+                    <a href="{{ route('senha') }}" class="rounded-lg px-2 py-1 text-xs text-slate-300 hover:bg-white/10 hover:text-white">Senha</a>
+                @endif
                 <form method="POST" action="{{ route('sair') }}">
                     @csrf
                     <button type="submit" class="rounded-lg px-2 py-1 text-xs text-slate-300 hover:bg-white/10 hover:text-white">Sair</button>

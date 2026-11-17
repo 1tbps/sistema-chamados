@@ -69,8 +69,10 @@ Siglas repetidas na planilha ganharam a coordenadoria: `EXP-CPDU` e `SC-UTI`.
 | created_at, updated_at | datetime | |
 
 ### `users` (pessoas)
-Todas as pessoas: funcionários, técnicos, coordenadores e administradores. Não há
-senha própria, exceto a **conta de emergência** (`tipo_conta = local`).
+Todas as pessoas: funcionários, técnicos, coordenadores e administradores. Quem entra
+pelo Google não tem senha no sistema. As contas `tipo_conta = local` entram com
+usuário (e-mail) e senha: as criadas pela TI em Configurações › Pessoas e a **conta
+de emergência**.
 
 | Coluna | Tipo | Observação |
 | --- | --- | --- |
@@ -79,7 +81,8 @@ senha própria, exceto a **conta de emergência** (`tipo_conta = local`).
 | email | string, único | vem do Google; é o que liga a pessoa ao perfil |
 | google_id | string, único, nulo | identificador da conta Google (`sub`) |
 | foto_url | string, nulo | foto do Google; sem foto, mostram-se as iniciais |
-| password | string, nulo | só para a conta de emergência |
+| password | string, nulo | hash da senha; só nas contas `local` |
+| trocar_senha | boolean | `true` enquanto a senha for a provisória gerada pela TI; obriga a trocar no próximo acesso |
 | tipo_conta | string(20) | `corporativa`, `pessoal` ou `local` |
 | perfil | string(20) | `funcionario`, `tecnico`, `coordenador`, `administrador` |
 | situacao | string(20) | `pendente`, `ativo`, `recusado`, `desativado` |

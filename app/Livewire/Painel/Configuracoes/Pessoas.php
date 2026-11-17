@@ -4,11 +4,14 @@ namespace App\Livewire\Painel\Configuracoes;
 
 use App\Enums\Perfil;
 use App\Enums\SituacaoCadastro;
+use App\Enums\TipoConta;
 use App\Models\Configuracao;
+use App\Models\Setor;
 use App\Models\User;
 use App\Support\DominiosCorporativos;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -16,7 +19,7 @@ use Livewire\WithPagination;
 
 /**
  * Configurações > Pessoas e acesso: perfis (promover a técnico etc.), desativar
- * contas, domínios corporativos e ramal da TI mostrado no login.
+ * contas, acessos com usuário e senha, domínios corporativos e ramal da TI.
  */
 class Pessoas extends Component
 {
@@ -29,6 +32,16 @@ class Pessoas extends Component
     public string $filtro = 'equipe';
 
     public string $novoDominio = '';
+
+    /** Formulário "Criar acesso com usuário e senha". */
+    public string $novoNome = '';
+
+    public string $novoEmail = '';
+
+    public string $novoSetor = '';
+
+    /** Senha provisória recém-gerada: mostrada uma única vez. */
+    public ?array $senhaGerada = null;
 
     public string $ramalTi = '';
 
@@ -113,6 +126,70 @@ class Pessoas extends Component
         }
     }
 
+    public function criarAcesso(): void
+    {
+        Gate::authorize('administrar');
+        $this->novoEmail = Str::lower(trim($this->novoEmail));
+        $this->validate([
+            'novoNome' => ['required', 'string', 'max:150'],
+            'novoEmail' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
+            'novoSetor' => ['required', Rule::exists('setores', 'id')->where('ativo', true)],
+        ], ['novoEmail.unique' => 'Já existe uma conta com este e-mail.'],
+            ['novoNome' => 'nome', 'novoEmail' => 'e-mail', 'novoSetor' => 'setor']);
+
+        $user = new User([
+            'nome' => trim($this->novoNome),
+            'email' => $this->novoEmail,
+            'tipo_conta' => TipoConta::Local,
+            'perfil' => Perfil::Funcionario,
+            'situacao' => SituacaoCadastro::Ativo,
+            'setor_id' => (int) $this->novoSetor,
+            'aprovado_por_id' => Auth::id(),
+            'aprovado_em' => now(),
+        ]);
+        $this->mostrarSenha($user, 'Acesso criado');
+        $this->reset('novoNome', 'novoEmail', 'novoSetor');
+    }
+
+    /** Esqueceu a senha: gera uma provisória nova (a anterior deixa de valer). */
+    public function novaSenha(int $id): void
+    {
+        Gate::authorize('administrar');
+        $user = User::where('tipo_conta', TipoConta::Local)->findOrFail($id);
+        if ($user->id === Auth::id()) {
+            $this->avisar('Para trocar a sua própria senha, use o link Senha no menu.', true);
+
+            return;
+        }
+        $this->mostrarSenha($user, 'Nova senha gerada');
+        \Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $user->id)->delete();
+    }
+
+    private function mostrarSenha(User $user, string $titulo): void
+    {
+        $senha = self::senhaProvisoria();
+        $user->password = $senha; // o modelo guarda só o hash
+        $user->trocar_senha = true;
+        $user->save();
+        $this->aviso = null;
+        $this->senhaGerada = ['titulo' => $titulo, 'nome' => $user->nome, 'email' => $user->email, 'senha' => $senha];
+    }
+
+    /** Fácil de ditar por telefone: sem letras parecidas (0/O, 1/l/I). */
+    public static function senhaProvisoria(): string
+    {
+        $letras = 'abcdefghjkmnpqrstuvwxyz';
+        $numeros = '23456789';
+        $sorteia = fn (string $de, int $n) => implode('', array_map(fn () => $de[random_int(0, strlen($de) - 1)], range(1, $n)));
+
+        return $sorteia($letras, 4).'-'.$sorteia($numeros, 4).'-'.$sorteia($letras, 4);
+    }
+
+    public function fecharSenha(): void
+    {
+        $this->senhaGerada = null;
+    }
+
     public function adicionarDominio(): void
     {
         Gate::authorize('administrar');
@@ -153,6 +230,7 @@ class Pessoas extends Component
         return view('livewire.painel.configuracoes.pessoas', [
             'pessoas' => $pessoas,
             'dominios' => DominiosCorporativos::todos(),
+            'setores' => Setor::where('ativo', true)->orderBy('sigla')->get(['id', 'sigla', 'nome']),
         ]);
     }
 }
