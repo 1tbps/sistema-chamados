@@ -78,6 +78,17 @@ class PessoasECadastrosTest extends TestCase
         $this->actingAs($maria->fresh())->get('/painel/fila')->assertOk();
     }
 
+    public function test_busca_acha_funcionario_mesmo_no_filtro_da_equipe(): void
+    {
+        $nova = User::factory()->create(['nome' => 'Agnaldo Kussaba', 'email' => 'd726934@rede.sp', 'usuario_ad' => 'd726934@rede.sp', 'perfil' => Perfil::Funcionario]);
+
+        Livewire::actingAs($this->admin)->test(Pessoas::class)
+            ->assertDontSee('Agnaldo Kussaba')
+            ->set('busca', 'd726934')->assertSee('Agnaldo Kussaba')
+            ->set('busca', 'agnaldo')->assertSee('Agnaldo Kussaba');
+        $this->assertSame(Perfil::Funcionario, $nova->fresh()->perfil);
+    }
+
     public function test_desativar_e_reativar(): void
     {
         Livewire::actingAs($this->admin)->test(Pessoas::class)

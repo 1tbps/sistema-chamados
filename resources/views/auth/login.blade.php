@@ -38,8 +38,8 @@
     <form method="POST" action="{{ route('login.senha') }}" class="{{ $google ? 'mt-4' : 'mt-6' }} space-y-3">
         @csrf
         <label class="block">
-            <span class="text-sm font-semibold">{{ $ad ? 'Usuário da rede ou e-mail' : 'E-mail' }}</span>
-            <input type="{{ $ad ? 'text' : 'email' }}" name="email" value="{{ old('email') }}" required autocomplete="username" autocapitalize="none" spellcheck="false"
+            <span class="text-sm font-semibold">{{ $ad ? 'Usuário da rede ou e-mail' : 'Usuário ou e-mail' }}</span>
+            <input type="text" name="email" value="{{ old('email') }}" required autocomplete="username" autocapitalize="none" spellcheck="false"
                 @if ($ad) placeholder="ex.: d123456" @endif
                 class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-grafite-800 dark:bg-grafite-900">
             @error('email') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror

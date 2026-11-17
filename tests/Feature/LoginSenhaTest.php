@@ -54,6 +54,24 @@ class LoginSenhaTest extends TestCase
             ->call('criarAcesso')->assertHasErrors('novoEmail');
     }
 
+    public function test_acesso_criado_so_com_usuario_sem_email(): void
+    {
+        $setor = (string) Setor::where('sigla', 'CAF')->value('id');
+        $tela = Livewire::actingAs($this->admin)->test(Pessoas::class)
+            ->set('novoNome', 'José Silva')->set('novoEmail', ' JSilva ')->set('novoSetor', $setor)
+            ->call('criarAcesso')->assertHasNoErrors();
+        $senha = $tela->get('senhaGerada')['senha'];
+        $this->assertSame('jsilva', User::where('nome', 'José Silva')->value('email'));
+
+        Livewire::actingAs($this->admin)->test(Pessoas::class)
+            ->set('novoNome', 'X')->set('novoEmail', 'com espaço')->set('novoSetor', $setor)
+            ->call('criarAcesso')->assertHasErrors('novoEmail');
+        auth()->forgetGuards();
+
+        $this->post('/login', ['email' => 'jsilva', 'senha' => $senha])->assertRedirect(route('senha'));
+        $this->assertAuthenticated();
+    }
+
     public function test_primeiro_acesso_obriga_a_trocar_a_senha(): void
     {
         $provisoria = $this->criarAcesso();

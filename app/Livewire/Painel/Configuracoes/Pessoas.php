@@ -132,10 +132,15 @@ class Pessoas extends Component
         $this->novoEmail = Str::lower(trim($this->novoEmail));
         $this->validate([
             'novoNome' => ['required', 'string', 'max:150'],
-            'novoEmail' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
+            // E-mail ou só um usuário (ex.: jsilva), para quem não tem e-mail.
+            'novoEmail' => ['required', 'max:255', Rule::unique('users', 'email'), function ($campo, $valor, $falha) {
+                if (! filter_var($valor, FILTER_VALIDATE_EMAIL) && ! preg_match('/^[a-z0-9][a-z0-9._-]{2,63}$/', $valor)) {
+                    $falha('Digite um e-mail ou um usuário só com letras, números, ponto, hífen ou _ (mínimo 3 caracteres, sem espaços).');
+                }
+            }],
             'novoSetor' => ['required', Rule::exists('setores', 'id')->where('ativo', true)],
-        ], ['novoEmail.unique' => 'Já existe uma conta com este e-mail.'],
-            ['novoNome' => 'nome', 'novoEmail' => 'e-mail', 'novoSetor' => 'setor']);
+        ], ['novoEmail.unique' => 'Já existe uma conta com este e-mail ou usuário.'],
+            ['novoNome' => 'nome', 'novoEmail' => 'e-mail ou usuário', 'novoSetor' => 'setor']);
 
         $user = new User([
             'nome' => trim($this->novoNome),
@@ -221,9 +226,11 @@ class Pessoas extends Component
         $busca = trim($this->busca);
         $pessoas = User::query()
             ->with('setor')
-            ->when($this->filtro === 'equipe', fn ($q) => $q->where('perfil', '!=', Perfil::Funcionario))
+            // Buscando, procura em todo mundo: quem acabou de entrar é funcionário e o
+            // filtro padrão (equipe da TI) o esconderia.
+            ->when($this->filtro === 'equipe' && $busca === '', fn ($q) => $q->where('perfil', '!=', Perfil::Funcionario))
             ->when($this->filtro === 'desativados', fn ($q) => $q->whereIn('situacao', [SituacaoCadastro::Desativado, SituacaoCadastro::Recusado]))
-            ->when($busca !== '', fn ($q) => $q->where(fn ($q) => $q->where('nome', 'like', "%$busca%")->orWhere('email', 'like', "%$busca%")))
+            ->when($busca !== '', fn ($q) => $q->where(fn ($q) => $q->where('nome', 'like', "%$busca%")->orWhere('email', 'like', "%$busca%")->orWhere('usuario_ad', 'like', "%$busca%")))
             ->orderBy('nome')
             ->paginate(25);
 

@@ -150,4 +150,15 @@ class LoginAdTest extends TestCase
         $this->assertSame(Perfil::Administrador, $pre->perfil);
         $this->assertSame(1, User::count());
     }
+
+    public function test_sem_email_no_ad_o_nome_do_pre_cadastro_e_atualizado(): void
+    {
+        $this->fingirAd(email: null);
+        $this->artisan('chamados:admin', ['email' => 'd692509'])->assertSuccessful();
+
+        $this->post('/login', ['email' => 'd692509', 'senha' => 'Senha123'])->assertRedirect(route('inicio'));
+        $user = User::firstWhere('usuario_ad', 'd692509@rede.sp');
+        $this->assertSame('Fernando Ardezzoni', $user->nome);
+        $this->assertSame('d692509@rede.sp', $user->email);
+    }
 }

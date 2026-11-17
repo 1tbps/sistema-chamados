@@ -122,6 +122,9 @@ class SenhaController extends Controller
         $user->usuario_ad ??= $pessoa['usuario'];
         if ($user->email === $pessoa['usuario'] && $pessoa['email'] && ! User::where('email', $pessoa['email'])->exists()) {
             $user->email = $pessoa['email'];
+        }
+        // Conta da rede: o nome segue o do AD (corrige pré-cadastros e mudanças de nome).
+        if ($user->tipo_conta === TipoConta::Ad) {
             $user->nome = $pessoa['nome'];
         }
         $user->save();
