@@ -1,6 +1,6 @@
 # Roteiro e progresso
 
-Atualizado em 2026-11-16. **25 de 38 tarefas concluidas (66%).**
+Atualizado em 2026-11-16. **26 de 38 tarefas concluidas (68%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
 
@@ -27,14 +27,14 @@ Atualizado em 2026-11-16. **25 de 38 tarefas concluidas (66%).**
 - [x] Atendimentos parecidos e artigos da base na tela do chamado
 - [x] Sugerir prioridade pela pergunta 'impede seu trabalho?'
 
-## Fase 3 — Gestão  ·  6/8 (75%)
+## Fase 3 — Gestão  ·  7/8 (88%)
 - [x] Painel administrativo: aparência (nome, logo, cores, tema)
 - [x] Tipos de chamado e campos personalizados
 - [x] SLA: prazos por prioridade e cronômetro em horário comercial
 - [x] Atendentes e permissões (promover técnico, aprovar cadastros)
 - [x] Notificações (sininho no sistema + e-mail)
 - [x] Conta de emergência (login local com senha, se o Google falhar)
-- [ ] Mesclar chamados repetidos
+- [x] Mesclar chamados repetidos
 - [ ] TI abrir chamado em nome de alguém (botão Novo chamado)
 
 ## Fase 4 — Integrações  ·  0/3 (0%)

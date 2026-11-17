@@ -32,7 +32,11 @@
 
     @if ($chamado->mescladoEm)
         <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
-            Este chamado foi juntado ao <a class="font-semibold underline" href="{{ route('portal.chamado', $chamado->mescladoEm) }}">#{{ $chamado->mescladoEm->numero }}</a>, que trata do mesmo problema.
+            @if ($chamado->mescladoEm->solicitante_id === auth()->id())
+                Este chamado foi juntado ao <a class="font-semibold underline" href="{{ route('portal.chamado', $chamado->mescladoEm) }}">#{{ $chamado->mescladoEm->numero }}</a>, que trata do mesmo problema. Acompanhe por lá.
+            @else
+                A TI está tratando este problema junto com outro chamado igual (#{{ $chamado->mescladoEm->numero }}). Você recebe um aviso quando for resolvido.
+            @endif
         </div>
     @endif
 

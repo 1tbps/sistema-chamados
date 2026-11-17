@@ -47,6 +47,10 @@ class AtendimentoChamado extends Component
 
     public bool $transferindo = false;
 
+    public bool $mesclando = false;
+
+    public string $mesclarCom = '';
+
     public ?int $transferirPara = null;
 
     public ?string $aviso = null;
@@ -230,6 +234,51 @@ class AtendimentoChamado extends Component
         $this->reset('transferindo', 'transferirPara');
     }
 
+    /**
+     * Junta este chamado (repetido) a outro em aberto sobre o mesmo problema.
+     * Este é fechado e aponta para o principal; a conversa continua no principal.
+     */
+    public function mesclar(): void
+    {
+        $numero = trim(ltrim($this->mesclarCom, '#'));
+        $this->validate(['mesclarCom' => ['required', 'string', 'max:20']], [], ['mesclarCom' => 'número do chamado']);
+
+        $repetido = $this->chamado();
+        $principal = Chamado::where('numero', $numero)->first();
+        $erro = match (true) {
+            ! $principal => "Não existe o chamado #$numero.",
+            $principal->id === $repetido->id => 'Escolha outro chamado, não este mesmo.',
+            $principal->mesclado_em_id !== null => "O #{$principal->numero} já foi juntado a outro chamado.",
+            ! $principal->status->emAberto() => "O #{$principal->numero} não está em aberto.",
+            $repetido->status === StatusChamado::Fechado => 'Este chamado já está encerrado.',
+            default => null,
+        };
+        if ($erro) {
+            $this->addError('mesclarCom', $erro);
+
+            return;
+        }
+
+        DB::transaction(function () use ($repetido, $principal) {
+            // Quem já estava juntado a este passa a apontar para o principal.
+            Chamado::where('mesclado_em_id', $repetido->id)->update(['mesclado_em_id' => $principal->id]);
+
+            Mensagem::create([
+                'chamado_id' => $principal->id, 'autor_id' => Auth::id(), 'tipo' => TipoMensagem::NotaInterna, 'origem' => Origem::Painel,
+                'corpo' => "Chamado #{$repetido->numero} juntado a este ({$repetido->solicitante?->nome}, {$repetido->setor?->sigla}): {$repetido->assunto}\n\n{$repetido->descricao}",
+            ]);
+            $this->registrar($principal, AcaoEvento::Mesclado, $repetido->numero, $principal->numero);
+
+            $repetido->mesclado_em_id = $principal->id;
+            $repetido->fechado_em = now();
+            $this->mudarStatus($repetido, StatusChamado::Fechado);
+            $this->registrar($repetido, AcaoEvento::Mesclado, $repetido->numero, $principal->numero);
+        });
+
+        Avisos::chamadoMesclado($repetido->fresh(), $principal);
+        $this->reset('mesclando', 'mesclarCom');
+    }
+
     public function mudarPrioridade(string $valor): void
     {
         $nova = Prioridade::from($valor);
@@ -296,13 +345,14 @@ class AtendimentoChamado extends Component
             AcaoEvento::StatusAlterado => "Status: {$status($evento->de)} → {$status($evento->para)} ($quem)",
             AcaoEvento::Reaberto => "Reaberto por $quem",
             AcaoEvento::SlaEstourado => 'Prazo de solução estourado',
+            AcaoEvento::Mesclado => "#{$evento->de} juntado ao #{$evento->para} por $quem",
             default => $evento->acao->rotulo().' · '.$quem,
         };
     }
 
     public function render()
     {
-        $chamado = $this->chamado()->load(['solicitante.setor', 'setor', 'tipoChamado', 'atendente', 'anexos', 'mescladoEm', 'valoresCampos.campo']);
+        $chamado = $this->chamado()->load(['solicitante.setor', 'setor', 'tipoChamado', 'atendente', 'anexos', 'mescladoEm', 'mesclados.solicitante', 'valoresCampos.campo']);
 
         return view('livewire.painel.atendimento-chamado', [
             'chamado' => $chamado,

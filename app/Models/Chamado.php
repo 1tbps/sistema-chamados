@@ -104,6 +104,12 @@ class Chamado extends Model
         return $this->belongsTo(Chamado::class, 'mesclado_em_id');
     }
 
+    /** Chamados repetidos que foram juntados a este. */
+    public function mesclados(): HasMany
+    {
+        return $this->hasMany(Chamado::class, 'mesclado_em_id');
+    }
+
     public function mensagens(): HasMany
     {
         return $this->hasMany(Mensagem::class)->orderBy('created_at');

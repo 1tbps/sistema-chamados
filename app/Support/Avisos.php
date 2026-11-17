@@ -115,6 +115,28 @@ class Avisos
             "A TI marcou “{$chamado->assunto}” como resolvido. Confira se funcionou e confirme para encerrar, ou responda se ainda não resolveu.",
             route('portal.chamado', $chamado), email: true, tipo: 'resolvido',
         ));
+
+        // Quem teve o chamado juntado a este também fica sabendo.
+        foreach ($chamado->mesclados()->with('solicitante')->get()->unique('solicitante_id') as $repetido) {
+            if ($repetido->solicitante_id === $chamado->solicitante_id) {
+                continue;
+            }
+            self::enviar($repetido->solicitante, new Aviso(
+                "Chamado #{$repetido->numero} resolvido",
+                "O problema “{$repetido->assunto}” foi resolvido pela TI junto com o chamado #{$chamado->numero}. Se ainda não funcionar, abra um novo chamado.",
+                route('portal.chamado', $repetido), email: true, tipo: 'resolvido',
+            ));
+        }
+    }
+
+    public static function chamadoMesclado(Chamado $repetido, Chamado $principal): void
+    {
+        $repetido->loadMissing('solicitante');
+        self::enviar($repetido->solicitante, new Aviso(
+            "Chamado #{$repetido->numero} juntado a outro",
+            "A TI viu que “{$repetido->assunto}” é o mesmo problema do chamado #{$principal->numero} e vai tratar os dois juntos. Você será avisado quando for resolvido.",
+            route('portal.chamado', $repetido), email: true, tipo: 'mesclado',
+        ));
     }
 
     public static function cadastroAprovado(User $pessoa): void

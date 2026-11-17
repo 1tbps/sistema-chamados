@@ -33,6 +33,7 @@
         @endif
         @unless ($concluido)
             <button type="button" wire:click="$toggle('transferindo')" class="{{ $botao }}">Transferir</button>
+            <button type="button" wire:click="$toggle('mesclando')" class="{{ $botao }}">Mesclar</button>
             <button type="button" wire:click="$set('resolvendo', true)" class="rounded-xl bg-emerald-700 px-4 py-2.5 font-semibold text-white hover:bg-emerald-800">Marcar como resolvido</button>
         @else
             <button type="button" wire:click="reabrir" class="{{ $botao }}">Reabrir</button>
@@ -58,6 +59,19 @@
             </label>
             <button type="submit" class="rounded-xl bg-blue-700 px-4 py-2.5 font-semibold text-white hover:bg-blue-800">Transferir</button>
             <button type="button" wire:click="$set('transferindo', false)" class="{{ $botao }}">Cancelar</button>
+        </form>
+    @endif
+
+    @if ($mesclando)
+        <form wire:submit="mesclar" class="mt-4 {{ $cartao }} p-4">
+            <label for="mesclarCom" class="text-sm font-semibold">Juntar este chamado a qual? (o principal, em aberto)</label>
+            <p class="text-sm text-slate-500 dark:text-zinc-400">Use quando duas pessoas abriram chamado pelo mesmo problema. Este será encerrado e a conversa segue no principal; quem abriu este é avisado e, quando o principal for resolvido, também.</p>
+            <div class="mt-2 flex flex-wrap gap-2">
+                <input id="mesclarCom" type="text" wire:model="mesclarCom" placeholder="Ex.: 2026-0155" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2.5 dark:border-grafite-800 dark:bg-grafite-950">
+                <button type="submit" wire:confirm="Juntar o #{{ $chamado->numero }} ao chamado informado? Este será encerrado." class="rounded-xl bg-blue-700 px-4 py-2.5 font-semibold text-white hover:bg-blue-800">Mesclar</button>
+                <button type="button" wire:click="$set('mesclando', false)" class="{{ $botao }}">Cancelar</button>
+            </div>
+            @error('mesclarCom') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
         </form>
     @endif
 
@@ -97,7 +111,16 @@
 
     @if ($chamado->mescladoEm)
         <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
-            Juntado ao <a class="font-semibold underline" href="{{ route('painel.chamado', $chamado->mescladoEm) }}">#{{ $chamado->mescladoEm->numero }}</a>.
+            Juntado ao <a class="font-semibold underline" href="{{ route('painel.chamado', $chamado->mescladoEm) }}">#{{ $chamado->mescladoEm->numero }}</a>. A conversa continua por lá.
+        </div>
+    @endif
+
+    @if ($chamado->mesclados->isNotEmpty())
+        <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm dark:border-grafite-800 dark:bg-grafite-900">
+            Juntados a este:
+            @foreach ($chamado->mesclados as $m)
+                <a class="font-semibold underline" href="{{ route('painel.chamado', $m) }}">#{{ $m->numero }}</a> ({{ $m->solicitante?->nome }}){{ $loop->last ? '' : ',' }}
+            @endforeach
         </div>
     @endif
 
