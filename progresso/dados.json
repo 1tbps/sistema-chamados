@@ -146,6 +146,10 @@
         },
         {
           "t": "Avaliar abertura de chamado por e-mail",
+          "s": "feito"
+        },
+        {
+          "t": "Receber respostas (e chamados) por e-mail — depende das decisões em docs/avaliacao-chamado-por-email.md",
           "s": "a_fazer"
         }
       ]

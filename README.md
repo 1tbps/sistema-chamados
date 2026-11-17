@@ -76,7 +76,7 @@ Em aberto: hospedagem e domínio, paleta do modo claro.
 
 ```
 app/, config/, database/, resources/, routes/   Código do sistema (Laravel)
-docs/                    Documentação técnica (modelo do banco de dados)
+docs/                    Documentação técnica (modelo do banco, avaliação de chamado por e-mail)
 docker/                  Arquivos do container (entrypoint e ajustes do PHP)
 Dockerfile               Receita da imagem da aplicação
 docker-compose.yml       Liga a aplicação e o banco de dados juntos
