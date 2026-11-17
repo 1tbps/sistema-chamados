@@ -26,6 +26,10 @@
 
         <nav class="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-visible" aria-label="Menu do painel">
             <p class="hidden px-3 pt-2 pb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase lg:block">Atendimento</p>
+            <a href="{{ route('painel') }}" class="{{ $item(request()->routeIs('painel')) }} shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                <span>Painel</span>
+            </a>
             <a href="{{ route('painel.fila') }}" class="{{ $item($naFila) }} shrink-0">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg>
                 <span class="flex-1">Fila de chamados</span>

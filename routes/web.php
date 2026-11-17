@@ -96,8 +96,7 @@ Route::middleware(['auth', 'liberado'])->group(function () {
 
     // Painel da TI (técnico, coordenador e administrador)
     Route::middleware('can:equipe-ti')->prefix('painel')->group(function () {
-        // O painel com indicadores vem na Fase 5; por enquanto abre a fila.
-        Route::redirect('/', '/painel/fila')->name('painel');
+        Route::view('/', 'painel.dashboard')->name('painel');
         Route::view('/fila', 'painel.fila')->name('painel.fila');
         Route::view('/respostas-prontas', 'painel.respostas')->name('painel.respostas');
         Route::view('/cadastros', 'painel.cadastros')->name('painel.cadastros');

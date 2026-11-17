@@ -61,7 +61,7 @@ class PainelFilaTest extends TestCase
         $this->chamado();
         $this->chamado(['assunto' => 'Troca de mouse', 'status' => 'fechado']);
 
-        $this->actingAs($this->carlos)->get('/painel')->assertRedirect('/painel/fila');
+        $this->actingAs($this->carlos)->get('/painel')->assertOk()->assertSee('Fila: mais urgentes');
         $this->actingAs($this->carlos)->get('/painel/fila')->assertOk()
             ->assertSee('Fila de chamados')
             ->assertSee('Sem internet na sala de reuniões')
