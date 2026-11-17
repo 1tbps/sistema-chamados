@@ -24,6 +24,10 @@ class GoogleController extends Controller
 {
     public function redirecionar(): SymfonyRedirect
     {
+        if (blank(config('services.google.client_id'))) {
+            return $this->erro('O login com Google não está ativado. Use o usuário e a senha.');
+        }
+
         return Socialite::driver('google')
             ->scopes(['openid', 'email', 'profile'])
             ->with(['prompt' => 'select_account'])

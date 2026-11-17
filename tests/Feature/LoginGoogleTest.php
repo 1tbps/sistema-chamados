@@ -36,7 +36,15 @@ class LoginGoogleTest extends TestCase
 
     public function test_tela_de_login_abre(): void
     {
+        config(['services.google.client_id' => 'id-de-teste']);
         $this->get('/login')->assertOk()->assertSee('Entrar com Google');
+    }
+
+    public function test_sem_google_configurado_o_botao_some(): void
+    {
+        config(['services.google.client_id' => null]);
+        $this->get('/login')->assertOk()->assertDontSee('Entrar com Google')->assertDontSee('Gmail pessoal');
+        $this->get('/auth/google')->assertRedirect(route('login'))->assertSessionHas('erro');
     }
 
     public function test_quem_nao_entrou_vai_para_o_login(): void

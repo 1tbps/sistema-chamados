@@ -24,5 +24,5 @@
         </label>
         <button type="submit" class="w-full rounded-xl bg-blue-700 px-5 py-3.5 font-semibold text-white hover:bg-blue-800">Entrar</button>
     </form>
-    <p class="mt-4 text-sm"><a href="{{ route('login') }}" class="text-slate-600 underline dark:text-zinc-400">Voltar ao login com Google</a></p>
+    <p class="mt-4 text-sm"><a href="{{ route('login') }}" class="text-slate-600 underline dark:text-zinc-400">Voltar ao login</a></p>
 @endsection

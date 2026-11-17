@@ -13,10 +13,24 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Str;
 
-// Define (ou cadastra antes do primeiro login) um administrador pelo e-mail.
-// Ex.: php artisan chamados:admin fulano@gmail.com
-Artisan::command('chamados:admin {email}', function (string $email) {
+// Define (ou cadastra antes do primeiro login) um administrador pelo e-mail ou pelo
+// usuário da rede (AD). Ex.: php artisan chamados:admin fulano@gmail.com · chamados:admin d692509
+Artisan::command('chamados:admin {email : E-mail ou usuário da rede}', function (\App\Support\ActiveDirectory $ad, string $email) {
     $email = Str::lower(trim($email));
+    $usuarioAd = config('chamados.ad.ativo') ? $ad->nomeCompleto($email) : null;
+    if ($usuarioAd) {
+        $user = User::where('usuario_ad', $usuarioAd)->first() ?? User::firstOrNew(['email' => $usuarioAd]);
+        if (! $user->exists) {
+            // Nome e e-mail de verdade vêm do AD no primeiro login.
+            $user->fill(['nome' => Str::before($usuarioAd, '@'), 'usuario_ad' => $usuarioAd, 'tipo_conta' => TipoConta::Ad]);
+        }
+        $user->fill(['perfil' => Perfil::Administrador, 'situacao' => SituacaoCadastro::Ativo]);
+        $user->aprovado_em ??= now();
+        $user->save();
+        $this->info("$usuarioAd agora é administrador. Basta entrar com o usuário e a senha da rede.");
+
+        return 0;
+    }
     $user = User::firstOrNew(['email' => $email]);
 
     if (! $user->exists) {
@@ -141,3 +155,114 @@ Schedule::command('chamados:backup')->dailyAt('02:00')->withoutOverlapping();
 Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')
     ->everyMinute()->withoutOverlapping()
     ->when(fn () => config('chamados.fila_pelo_agendador'));
+
+// Login pelo AD (docs/login-ad.md). Busca no próprio AD os certificados das autoridades
+// certificadoras e guarda em AD_CERTIFICADO, para o sistema conferir o servidor no StartTLS.
+// Ex.: php artisan chamados:ad-certificado d692509   (pede a senha da rede)
+Artisan::command('chamados:ad-certificado {usuario : Seu usuário da rede}', function (\App\Support\ActiveDirectory $ad, string $usuario) {
+    $upn = $ad->nomeCompleto($usuario);
+    if (! $upn || config('chamados.ad.servidores') === []) {
+        $this->error('Configure AD_SERVIDORES, AD_DOMINIO e AD_BASE_DN no .env antes.');
+
+        return 1;
+    }
+    $senha = (string) $this->secret("Senha da rede de $upn");
+    if ($senha === '') {
+        return 1;
+    }
+
+    $servidor = config('chamados.ad.servidores')[0];
+    // Só desta vez a conexão não confere o certificado (ainda não o temos); continua criptografada.
+    $conexao = $ad->conectar($servidor, conferirCertificado: false);
+    if (! @ldap_bind($conexao, $upn, $senha)) {
+        $this->error('Usuário ou senha não conferem: '.ldap_error($conexao));
+
+        return 1;
+    }
+
+    $base = 'CN=AIA,CN=Public Key Services,CN=Services,CN=Configuration,'.config('chamados.ad.base_dn');
+    $busca = @ldap_list($conexao, $base, '(objectClass=certificationAuthority)', ['cn', 'cACertificate;binary']);
+    $pem = '';
+    $nomes = [];
+    if ($busca) {
+        for ($item = ldap_first_entry($conexao, $busca); $item; $item = ldap_next_entry($conexao, $item)) {
+            $nomes[] = ldap_get_values($conexao, $item, 'cn')[0] ?? '?';
+            foreach (ldap_get_values_len($conexao, $item, 'cACertificate;binary') ?: [] as $chave => $der) {
+                if ($chave !== 'count') {
+                    $pem .= "-----BEGIN CERTIFICATE-----\n".chunk_split(base64_encode($der), 64, "\n")."-----END CERTIFICATE-----\n";
+                }
+            }
+        }
+    }
+    @ldap_unbind($conexao);
+    if ($pem === '') {
+        $this->error("Nenhum certificado encontrado em $base.");
+
+        return 1;
+    }
+
+    $arquivo = config('chamados.ad.certificado');
+    @mkdir(dirname($arquivo), 0755, true);
+    file_put_contents($arquivo, $pem);
+    $this->info('Certificados guardados em '.$arquivo.': '.implode(', ', array_unique($nomes)));
+
+    // Confere em outro processo (o contexto TLS deste já foi montado sem conferir).
+    $conferencia = \Illuminate\Support\Facades\Process::path(base_path())->run(['php', 'artisan', 'chamados:ad-conferir']);
+    $this->getOutput()->write($conferencia->output().$conferencia->errorOutput());
+    if ($conferencia->failed()) {
+        return 1;
+    }
+    if (! is_writable($arquivo) || fileowner($arquivo) !== @fileowner(dirname($arquivo))) {
+        @chown($arquivo, fileowner(dirname($arquivo)));
+    }
+    $this->line('Se o sistema já estava no ar, reinicie o app para usar o certificado novo: docker compose restart app');
+
+    return 0;
+})->purpose('Busca no AD os certificados para o login pela rede (StartTLS)');
+
+// Confere se o StartTLS com cada servidor do AD valida o certificado guardado.
+Artisan::command('chamados:ad-conferir', function (\App\Support\ActiveDirectory $ad) {
+    $ok = true;
+    foreach (config('chamados.ad.servidores') as $servidor) {
+        try {
+            @ldap_unbind($ad->conectar($servidor));
+            $this->info("$servidor: conexão segura conferida.");
+        } catch (\RuntimeException $e) {
+            $this->error("$servidor: ".$e->getMessage());
+            $ok = false;
+        }
+    }
+
+    return $ok ? 0 : 1;
+})->purpose('Confere a conexão segura com os servidores do AD');
+
+// Testa o login de um usuário da rede e mostra o que o sistema leu do AD (não entra no sistema).
+Artisan::command('chamados:ad-teste {usuario : Usuário da rede}', function (\App\Support\ActiveDirectory $ad, string $usuario) {
+    $senha = (string) $this->secret('Senha da rede');
+    try {
+        $pessoa = $ad->autenticar($usuario, $senha);
+    } catch (\RuntimeException $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+    if (! $pessoa) {
+        $this->error('Usuário ou senha não conferem.');
+
+        return 1;
+    }
+
+    $this->info('Usuário e senha conferidos no AD.');
+    $this->line('  Usuário:  '.$pessoa['usuario']);
+    $this->line('  Nome:     '.$pessoa['nome']);
+    $this->line('  E-mail:   '.($pessoa['email'] ?? '(sem e-mail no AD; será usado o usuário)'));
+    $this->line('  Pode entrar: '.($pessoa['acesso'] ? 'sim' : 'não (fora do grupo AD_GRUPO_ACESSO)'));
+    $this->line('  Entra como técnico: '.($pessoa['ti'] ? 'sim' : 'não'));
+    $this->line('  Grupos:');
+    foreach ($pessoa['grupos'] as $g) {
+        $this->line('    '.$g);
+    }
+
+    return 0;
+})->purpose('Testa usuário e senha da rede no AD');
+

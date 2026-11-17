@@ -15,9 +15,9 @@ FROM php:8.4-apache AS app
 
 # Extensões do PHP que o Laravel e o sistema usam
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git unzip mariadb-client libzip-dev libicu-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
+ && apt-get install -y --no-install-recommends git unzip mariadb-client libzip-dev libicu-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libldap2-dev \
  && docker-php-ext-configure gd --with-freetype --with-jpeg \
- && docker-php-ext-install -j"$(nproc)" pdo_mysql zip intl gd bcmath opcache exif pcntl \
+ && docker-php-ext-install -j"$(nproc)" pdo_mysql zip intl gd bcmath opcache exif pcntl ldap \
  && rm -rf /var/lib/apt/lists/*
 
 # Apache: site aponta para a pasta public/ e aceita as regras do .htaccess

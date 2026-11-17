@@ -80,10 +80,11 @@ de emergência**.
 | nome | string(150) | vem do Google |
 | email | string, único | vem do Google; é o que liga a pessoa ao perfil |
 | google_id | string, único, nulo | identificador da conta Google (`sub`) |
+| usuario_ad | string, único, nulo | usuário da rede no Active Directory (`userPrincipalName`, ex.: `d692509@rede.sp`) |
 | foto_url | string, nulo | foto do Google; sem foto, mostram-se as iniciais |
 | password | string, nulo | hash da senha; só nas contas `local` |
 | trocar_senha | boolean | `true` enquanto a senha for a provisória gerada pela TI; obriga a trocar no próximo acesso |
-| tipo_conta | string(20) | `corporativa`, `pessoal` ou `local` |
+| tipo_conta | string(20) | `corporativa`, `pessoal`, `ad` (rede) ou `local` |
 | perfil | string(20) | `funcionario`, `tecnico`, `coordenador`, `administrador` |
 | situacao | string(20) | `pendente`, `ativo`, `recusado`, `desativado` |
 | setor_id | FK setores, nulo | nulo até o primeiro acesso ser concluído |

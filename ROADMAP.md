@@ -4,6 +4,8 @@ Atualizado em 2026-11-17. **40 de 46 tarefas concluidas (87%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
 
+Em andamento agora: Login pelo Active Directory (rede.sp) com StartTLS, junto do login com senha local
+
 ## Fase 1 — Planejamento  ·  8/8 (100%)
 - [x] Definir escopo e tecnologia (Laravel, MariaDB, Livewire)
 - [x] Desenhar as 11 telas no canvas
@@ -46,7 +48,7 @@ Atualizado em 2026-11-17. **40 de 46 tarefas concluidas (87%).**
 - [x] Anexos (upload, tipos e tamanho)
 - [x] Avaliar abertura de chamado por e-mail
 - [ ] Receber respostas (e chamados) por e-mail — depende das decisões em docs/avaliacao-chamado-por-email.md
-- [ ] Login pelo Active Directory (rede.sp) com StartTLS, junto do login com senha local
+- [~] Login pelo Active Directory (rede.sp) com StartTLS, junto do login com senha local
 
 ## Fase 5 — Extras  ·  4/4 (100%)
 - [x] Dashboard da TI com indicadores

@@ -57,7 +57,7 @@ class LoginSenhaTest extends TestCase
     public function test_primeiro_acesso_obriga_a_trocar_a_senha(): void
     {
         $provisoria = $this->criarAcesso();
-        $this->get('/login')->assertSee('Entrar com senha');
+        $this->get('/login')->assertSee('name="senha"', false);
 
         $this->post('/login', ['email' => 'ANA@exemplo.com.br', 'senha' => $provisoria])->assertRedirect(route('senha'));
         $this->assertAuthenticated();
