@@ -30,6 +30,8 @@ use Livewire\Component;
  */
 class AtendimentoChamado extends Component
 {
+    use \App\Livewire\Concerns\RecebeAnexos;
+
     #[Locked]
     public int $chamadoId;
 
@@ -144,19 +146,21 @@ class AtendimentoChamado extends Component
             'modo' => ['required', Rule::in(['resposta', 'nota'])],
             'depois' => ['required', Rule::in(['manter', 'aguardar', 'resolver'])],
         ], [], ['texto' => $this->modo === 'nota' ? 'nota interna' : 'resposta']);
+        $this->validarAnexos();
 
         $chamado = $this->chamado();
         abort_if($chamado->status === StatusChamado::Fechado, 403, 'Chamado fechado.');
 
         DB::transaction(function () use ($chamado) {
             $nota = $this->modo === 'nota';
-            Mensagem::create([
+            $mensagem = Mensagem::create([
                 'chamado_id' => $chamado->id,
                 'autor_id' => Auth::id(),
                 'tipo' => $nota ? TipoMensagem::NotaInterna : TipoMensagem::Resposta,
                 'corpo' => trim($this->texto),
                 'origem' => Origem::Painel,
             ]);
+            \App\Support\Anexos::guardar($this->arquivos, $chamado, Auth::user(), $mensagem);
 
             if ($nota) {
                 return;
@@ -180,7 +184,7 @@ class AtendimentoChamado extends Component
                 ? Avisos::chamadoResolvido($chamado)
                 : Avisos::respostaDaTi($chamado, $this->texto);
         }
-        $this->reset('texto', 'depois');
+        $this->reset('texto', 'depois', 'arquivos', 'novos');
     }
 
     public function resolver(): void

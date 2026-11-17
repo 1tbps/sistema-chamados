@@ -1,6 +1,6 @@
 # Roteiro e progresso
 
-Atualizado em 2026-11-16. **29 de 40 tarefas concluidas (72%).**
+Atualizado em 2026-11-16. **30 de 40 tarefas concluidas (75%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
 
@@ -38,10 +38,10 @@ Atualizado em 2026-11-16. **29 de 40 tarefas concluidas (72%).**
 - [x] TI abrir chamado em nome de alguém (botão Novo chamado)
 - [x] Guardar IP e nome da máquina de quem abre o chamado (só a TI vê)
 
-## Fase 4 — Integrações  ·  1/4 (25%)
+## Fase 4 — Integrações  ·  2/4 (50%)
 - [x] Envio de e-mail pela conta da TI (tela de configuração e envio)
 - [ ] Configurar a conta de e-mail da TI e testar o envio real (Fernando)
-- [ ] Anexos (upload, tipos e tamanho)
+- [x] Anexos (upload, tipos e tamanho)
 - [ ] Avaliar abertura de chamado por e-mail
 
 ## Fase 5 — Extras  ·  0/4 (0%)

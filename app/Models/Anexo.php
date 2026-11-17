@@ -29,4 +29,21 @@ class Anexo extends Model
     {
         return $this->belongsTo(User::class, 'enviado_por_id');
     }
+
+    public function ehImagem(): bool
+    {
+        return str_starts_with((string) $this->tipo_mime, 'image/');
+    }
+
+    /** Quem pode abrir: a TI sempre; o funcionário só os do próprio chamado e fora de nota interna. */
+    public function podeSerVistoPor(User $user): bool
+    {
+        if ($user->ehEquipeTi()) {
+            return true;
+        }
+        $this->loadMissing(['chamado', 'mensagem']);
+
+        return $this->chamado?->solicitante_id === $user->id
+            && ($this->mensagem === null || $this->mensagem->tipo === \App\Enums\TipoMensagem::Resposta);
+    }
 }

@@ -238,7 +238,9 @@ Teixeira · 09:20", "Prioridade alterada de Normal para Alta").
 | tamanho | int | em bytes |
 | created_at | datetime | |
 
-Limites de tamanho e tipos serão decididos na Fase 4.
+Limites: imagens (PNG, JPG, GIF, WebP) e PDF, até 10 MB cada, até 5 por mensagem. Ficam em
+`storage/app/private/anexos/{ano}/{chamado}/` e só abrem pela rota `/anexos/{id}`, que confere
+quem pode ver (anexo de nota interna só a TI).
 
 ### `respostas_prontas`
 

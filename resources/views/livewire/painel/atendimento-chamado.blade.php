@@ -133,9 +133,7 @@
                     <p class="text-sm"><strong class="text-base font-semibold">{{ $chamado->solicitante?->nome }}</strong>
                         <span class="text-slate-500 dark:text-zinc-400">{{ $chamado->setor?->sigla }} · abriu o chamado · {{ Datas::curta($chamado->created_at) }}</span></p>
                     <p class="mt-1 whitespace-pre-line break-words">{{ $chamado->descricao }}</p>
-                    @foreach ($chamado->anexos->whereNull('mensagem_id') as $anexo)
-                        <span class="mt-2 mr-2 inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm dark:border-grafite-800">{{ $anexo->nome_original }}</span>
-                    @endforeach
+                    @include('partials.lista-anexos', ['anexos' => $chamado->anexos->whereNull('mensagem_id')])
                 </div>
             </article>
 
@@ -151,6 +149,7 @@
                             <p class="text-sm"><span class="font-bold tracking-wide text-yellow-800 uppercase dark:text-yellow-300">Nota interna · só a equipe de TI vê</span>
                                 <span class="text-yellow-800 dark:text-yellow-300">{{ $m->autor?->nome }} · {{ Datas::hora($m->created_at) }}</span></p>
                             <p class="mt-1 whitespace-pre-line break-words text-slate-900 dark:text-zinc-100">{{ $m->corpo }}</p>
+                            @include('partials.lista-anexos', ['anexos' => $m->anexos])
                         </article>
                     @else
                         @php($daTi = $m->autor_id !== $chamado->solicitante_id)
@@ -160,6 +159,7 @@
                                 <p class="text-sm"><strong class="text-base font-semibold">{{ $m->autor?->nome }}</strong>
                                     <span class="text-slate-500 dark:text-zinc-400">{{ $daTi ? 'TI · respondeu' : 'respondeu' }} · {{ Datas::hora($m->created_at) }}</span></p>
                                 <p class="mt-1 whitespace-pre-line break-words">{{ $m->corpo }}</p>
+                                @include('partials.lista-anexos', ['anexos' => $m->anexos])
                             </div>
                         </article>
                     @endif
@@ -219,6 +219,7 @@
                         placeholder="{{ $modo === 'nota' ? 'Anotação para a equipe: o que já foi verificado, próximos passos...' : 'Escreva sua resposta.' }}"
                         class="mt-2 w-full rounded-xl border px-4 py-3 placeholder:text-slate-400 dark:placeholder:text-zinc-500 {{ $modo === 'nota' ? 'border-yellow-300 bg-yellow-50 dark:border-yellow-900/60 dark:bg-yellow-950/20' : 'border-slate-300 bg-white dark:border-grafite-800 dark:bg-grafite-950' }}"></textarea>
                     @error('texto') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
+                    <div class="mt-3">@include('partials.campo-anexos', ['titulo' => 'Anexar arquivo'])</div>
                     <div class="mt-3 flex flex-wrap items-center justify-end gap-3">
                         @if ($modo === 'resposta')
                             <label class="flex items-center gap-2 text-sm text-slate-600 dark:text-zinc-400">

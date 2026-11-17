@@ -22,6 +22,7 @@ class TiposECampos extends Component
     public const OPCIONAIS = [
         'formulario.ramal' => ['Ramal para contato', 'Texto curto'],
         'formulario.equipamento' => ['Nº de patrimônio ou equipamento', 'Opcional, ajuda a achar a máquina'],
+        'formulario.anexos' => ['Anexos', 'Prints e PDFs até 10 MB'],
     ];
 
     // Tipo de chamado em edição (null = fechado, 0 = novo)

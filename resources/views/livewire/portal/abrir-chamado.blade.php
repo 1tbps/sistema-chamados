@@ -156,6 +156,10 @@
             @error('impede') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
         </fieldset>
 
+        @if ($this->pedeAnexos)
+            <div class="mt-6">@include('partials.campo-anexos')</div>
+        @endif
+
         <div class="mt-8 flex flex-col-reverse items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
             <p class="text-sm text-slate-500 dark:text-zinc-400">Você recebe o número do chamado assim que enviar.</p>
             <button type="submit" wire:loading.attr="disabled" wire:target="enviar"

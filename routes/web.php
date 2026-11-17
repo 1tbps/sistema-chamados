@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Anexo;
 use App\Models\Artigo;
 use App\Models\Chamado;
 use App\Http\Controllers\Auth\EmergenciaController;
@@ -34,6 +35,25 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/sair', [GoogleController::class, 'sair'])->name('sair');
+    // Abre um anexo (imagem/PDF na própria aba; o resto baixa). Conferido por chamado e por nota interna.
+    Route::get('/anexos/{anexo}', function (Request $request, Anexo $anexo) {
+        abort_unless($anexo->podeSerVistoPor($request->user()), 404);
+        abort_unless(Illuminate\Support\Facades\Storage::disk('local')->exists($anexo->caminho), 404);
+
+        $inline = $anexo->ehImagem() || $anexo->tipo_mime === 'application/pdf';
+        $headers = [
+            'Content-Type' => $anexo->tipo_mime,
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, max-age=3600',
+        ];
+        if ($anexo->ehImagem()) {
+            // Imagem aberta sozinha não roda nada (o leitor de PDF do navegador não aceita sandbox).
+            $headers['Content-Security-Policy'] = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox";
+        }
+
+        return Illuminate\Support\Facades\Storage::disk('local')->response($anexo->caminho, $anexo->nome_original, $headers, $inline ? 'inline' : 'attachment');
+    })->name('anexo');
+
     // Clique num aviso do sininho: marca como lido e abre o destino (só endereços do próprio sistema).
     Route::get('/avisos/{id}', function (Request $request, string $id) {
         $aviso = $request->user()->notifications()->findOrFail($id);

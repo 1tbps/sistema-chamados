@@ -75,6 +75,7 @@
                         <p class="text-sm"><strong class="text-base font-semibold">Você</strong> <span class="text-slate-500 dark:text-zinc-400">abriu o chamado · {{ Datas::curta($chamado->created_at) }}</span></p>
                     @endif
                     <p class="mt-1 whitespace-pre-line break-words text-slate-800 dark:text-zinc-200">{{ $chamado->descricao }}</p>
+                    @include('partials.lista-anexos', ['anexos' => $chamado->anexos->whereNull('mensagem_id')])
                 </div>
             </article>
 
@@ -92,6 +93,7 @@
                             <p class="text-sm"><strong class="text-base font-semibold">{{ $minha ? 'Você' : $m->autor?->nome }}</strong>
                                 <span class="text-slate-500 dark:text-zinc-400">{{ $minha ? '' : 'TI · ' }}{{ Datas::hora($m->created_at) }}</span></p>
                             <p class="mt-1 whitespace-pre-line break-words text-slate-800 dark:text-zinc-200">{{ $m->corpo }}</p>
+                            @include('partials.lista-anexos', ['anexos' => $m->anexos])
                         </div>
                     </article>
                 @endif
@@ -107,6 +109,7 @@
                     <textarea id="resposta" wire:model="resposta" rows="4" maxlength="5000" placeholder="Escreva aqui se funcionou ou o que ainda está acontecendo."
                         class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 placeholder:text-slate-400 dark:border-grafite-800 dark:bg-grafite-950 dark:placeholder:text-zinc-500"></textarea>
                     @error('resposta') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
+                    <div class="mt-3">@include('partials.campo-anexos', ['titulo' => 'Anexar print'])</div>
                     <div class="mt-3 flex justify-end">
                         <button type="submit" wire:loading.attr="disabled" wire:target="responder" class="rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800 disabled:opacity-60">Enviar resposta</button>
                     </div>
@@ -162,10 +165,6 @@
                         <dt class="text-slate-500 dark:text-zinc-400">{{ $v->campo->rotulo }}</dt><dd class="break-words">{{ $v->campo->formatar($v->valor) }}</dd>
                     @endforeach
                     <dt class="text-slate-500 dark:text-zinc-400">Aberto em</dt><dd>{{ $chamado->created_at->format('d/m, H:i') }}</dd>
-                    @if ($chamado->anexos->isNotEmpty())
-                        <dt class="text-slate-500 dark:text-zinc-400">{{ $chamado->anexos->count() > 1 ? 'Anexos' : 'Anexo' }}</dt>
-                        <dd class="break-all">{{ $chamado->anexos->pluck('nome_original')->implode(', ') }}</dd>
-                    @endif
                 </dl>
             </section>
         </aside>

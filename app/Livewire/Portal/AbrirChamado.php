@@ -27,6 +27,8 @@ use Livewire\Component;
  */
 class AbrirChamado extends Component
 {
+    use \App\Livewire\Concerns\RecebeAnexos;
+
     public ?int $tipoId = null;
 
     public string $assunto = '';
@@ -86,6 +88,12 @@ class AbrirChamado extends Component
     }
 
     #[Computed]
+    public function pedeAnexos(): bool
+    {
+        return TiposECampos::opcionalLigado('formulario.anexos');
+    }
+
+    #[Computed]
     public function pedeEquipamento(): bool
     {
         return TiposECampos::opcionalLigado('formulario.equipamento');
@@ -140,6 +148,9 @@ class AbrirChamado extends Component
             $nomes["valores.{$campo->id}"] = mb_strtolower($campo->rotulo);
         }
         $dados = $this->validate($regras, [], $nomes);
+        if ($this->pedeAnexos) {
+            $this->validarAnexos();
+        }
         $dados['ramal'] = $this->pedeRamal ? ($dados['ramal'] ?? '') : '';
         $dados['equipamento'] = $this->pedeEquipamento ? trim($dados['equipamento'] ?? '') : '';
         $campos = $this->campos;
@@ -186,6 +197,9 @@ class AbrirChamado extends Component
             return $chamado;
         });
 
+        if ($this->pedeAnexos && $this->arquivos) {
+            \App\Support\Anexos::guardar($this->arquivos, $chamado, $user);
+        }
         \App\Jobs\DescobrirNomeDaMaquina::dispatch($chamado->id);
         \App\Support\Avisos::chamadoAberto($chamado);
 
@@ -203,7 +217,7 @@ class AbrirChamado extends Component
 
     private function limpar(): void
     {
-        $this->reset(['tipoId', 'assunto', 'descricao', 'impede', 'equipamento', 'valores', 'dispensados', 'abertoNumero', 'resolvidoPelaBase']);
+        $this->reset(['tipoId', 'assunto', 'descricao', 'impede', 'equipamento', 'valores', 'arquivos', 'novos', 'dispensados', 'abertoNumero', 'resolvidoPelaBase']);
         $this->resetValidation();
         $this->mount();
     }

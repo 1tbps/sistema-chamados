@@ -21,6 +21,8 @@ use Livewire\Component;
  */
 class AcompanharChamado extends Component
 {
+    use \App\Livewire\Concerns\RecebeAnexos;
+
     #[Locked]
     public int $chamadoId;
 
@@ -40,18 +42,20 @@ class AcompanharChamado extends Component
     public function responder(): void
     {
         $this->validate(['resposta' => ['required', 'string', 'min:2', 'max:5000']], [], ['resposta' => 'resposta']);
+        $this->validarAnexos();
         $chamado = $this->chamado();
         abort_if($chamado->status === StatusChamado::Fechado, 403, 'Chamado fechado.');
         $reaberto = $chamado->status === StatusChamado::Resolvido;
 
         DB::transaction(function () use ($chamado) {
-            Mensagem::create([
+            $mensagem = Mensagem::create([
                 'chamado_id' => $chamado->id,
                 'autor_id' => Auth::id(),
                 'tipo' => TipoMensagem::Resposta,
                 'corpo' => trim($this->resposta),
                 'origem' => Origem::Portal,
             ]);
+            \App\Support\Anexos::guardar($this->arquivos, $chamado, Auth::user(), $mensagem);
 
             // Respondeu o que a TI pediu, ou disse que não resolveu: volta para a TI.
             if ($chamado->status === StatusChamado::AguardandoFuncionario) {
@@ -62,7 +66,7 @@ class AcompanharChamado extends Component
         });
 
         \App\Support\Avisos::respostaDoFuncionario($chamado, $this->resposta, $reaberto);
-        $this->reset('resposta');
+        $this->reset('resposta', 'arquivos', 'novos');
     }
 
     /** "Sim, pode encerrar": o próprio funcionário fecha o chamado. */
@@ -124,7 +128,7 @@ class AcompanharChamado extends Component
      */
     private function linhaDoTempo(Chamado $chamado): Collection
     {
-        $mensagens = $chamado->mensagens()->visiveisAoFuncionario()->with('autor')->get()
+        $mensagens = $chamado->mensagens()->visiveisAoFuncionario()->with(['autor', 'anexos'])->get()
             ->map(fn ($m) => ['tipo' => 'mensagem', 'quando' => $m->created_at, 'ordem' => 1, 'item' => $m]);
 
         $eventos = $chamado->eventos()->with('usuario')
