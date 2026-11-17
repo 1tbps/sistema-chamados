@@ -50,11 +50,21 @@ nano .env   # preencha: APP_URL, DOMINIO, senhas do banco, Google
 **B) Só na rede interna:**
 1. Crie um nome no DNS interno (ou use o IP) apontando para a VM.
 2. No `.env`: `DOMINIO=<nome ou IP>` e `CADDYFILE=Caddyfile.interno`.
+   Para o sistema responder também pelo nome do servidor, informe os nomes em
+   `OUTROS_NOMES` (ex.: `OUTROS_NOMES="SMSPMPC002 SMSPMPC002.rede.sp"`) e crie o registro
+   no DNS do AD, para os outros computadores acharem o nome. Num servidor DNS do Windows:
+   ```powershell
+   Add-DnsServerResourceRecordA -ZoneName rede.sp -Name SMSPMPC002 -IPv4Address 10.21.176.8 -CreatePtr
+   ```
 3. O Caddy gera um certificado próprio. Para os navegadores não avisarem, instale a raiz nos
    computadores (por política de grupo, se houver):
    ```bash
    docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt ./raiz-central-chamados.crt
    ```
+4. O sistema responde em `http://` e em `https://`, sem redirecionar um para o outro.
+   Pelo `http://` não há aviso de certificado, mas a senha (inclusive a do AD) passa
+   sem criptografia pela rede; prefira o `https://` com a raiz instalada. Para aceitar
+   o login pelo `http://`, o `.env` precisa de `SESSION_SECURE_COOKIE=false`.
 
 **Atenção ao IP e ao nome da máquina** dos chamados: só funcionam se os computadores acessarem o
 sistema **pela rede interna**. Pela internet, todos aparecem com o IP público da rede.

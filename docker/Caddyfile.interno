@@ -1,23 +1,37 @@
-# HTTPS só na rede interna (sem DNS público): o Caddy cria a própria autoridade
-# certificadora. Os navegadores avisam até a raiz ser instalada nos computadores:
+# Rede interna (sem DNS público). Responde nos dois endereços, sem redirecionar:
+#   http://<DOMINIO>  sem aviso no navegador, mas a senha do AD passa sem criptografia;
+#   https://<DOMINIO> com certificado próprio do Caddy. Os navegadores avisam até a raiz
+#   ser instalada nos computadores:
 #   docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt ./raiz-central-chamados.crt
-# Acesso pelo IP: o navegador não envia o nome (SNI); sem isto o Caddy recusa a conexão.
+# Acesso pelo IP: o navegador não envia o nome (SNI); sem default_sni o Caddy recusa o HTTPS.
 {
 	default_sni {$DOMINIO}
+	# Não redireciona http:// para https:// (os dois endereços funcionam).
+	auto_https disable_redirects
 }
 
-{$DOMINIO} {
-	tls internal
+(comum) {
 	encode zstd gzip
 	reverse_proxy app:80
 	request_body {
 		max_size 25MB
 	}
 	header {
-		Strict-Transport-Security "max-age=31536000"
+		# Sem Strict-Transport-Security: ele obrigaria o navegador a usar só HTTPS.
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "SAMEORIGIN"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		-Server
 	}
+}
+
+# Bloco http:// explícito: o Caddy deixa de redirecionar para o HTTPS.
+http:// {
+	import comum
+}
+
+# OUTROS_NOMES (no .env): nomes do servidor além do DOMINIO, que entram no certificado.
+{$DOMINIO} {$OUTROS_NOMES} {
+	tls internal
+	import comum
 }

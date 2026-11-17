@@ -33,6 +33,8 @@ services:
       - "443:443/udp"
     environment:
       DOMINIO: "${DOMINIO:?Defina DOMINIO no .env, por exemplo chamados.seudominio.com.br}"
+      # Outros nomes do servidor (separados por espaço), ex.: "SMSPMPC002 SMSPMPC002.rede.sp"
+      OUTROS_NOMES: "${OUTROS_NOMES:-}"
     volumes:
       # Caddyfile = certificado público (Let's Encrypt); Caddyfile.interno = rede interna
       - ./docker/${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
