@@ -87,6 +87,7 @@ Route::middleware(['auth', 'liberado'])->group(function () {
             Route::view('/configuracoes/prazos', 'painel.configuracoes-prazos')->name('painel.configuracoes.prazos');
             Route::view('/configuracoes/pessoas', 'painel.configuracoes-pessoas')->name('painel.configuracoes.pessoas');
         });
+        Route::view('/chamados/novo', 'painel.novo-chamado')->name('painel.novo');
         Route::get('/chamados/{chamado}', fn (Chamado $chamado) => view('painel.chamado', compact('chamado')))->name('painel.chamado');
     });
 });

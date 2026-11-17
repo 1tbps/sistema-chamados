@@ -69,7 +69,11 @@
             <article class="flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-grafite-800 dark:bg-grafite-900">
                 {!! $avatar($chamado->solicitante_id === $eu->id ? $eu : null) !!}
                 <div class="min-w-0">
-                    <p class="text-sm"><strong class="text-base font-semibold">Você</strong> <span class="text-slate-500 dark:text-zinc-400">abriu o chamado · {{ Datas::curta($chamado->created_at) }}</span></p>
+                    @if ($chamado->aberto_por_id && $chamado->aberto_por_id !== $chamado->solicitante_id)
+                        <p class="text-sm"><strong class="text-base font-semibold">{{ $chamado->abertoPor?->nome }}</strong> <span class="text-slate-500 dark:text-zinc-400">da TI, abriu para você · {{ Datas::curta($chamado->created_at) }}</span></p>
+                    @else
+                        <p class="text-sm"><strong class="text-base font-semibold">Você</strong> <span class="text-slate-500 dark:text-zinc-400">abriu o chamado · {{ Datas::curta($chamado->created_at) }}</span></p>
+                    @endif
                     <p class="mt-1 whitespace-pre-line break-words text-slate-800 dark:text-zinc-200">{{ $chamado->descricao }}</p>
                 </div>
             </article>

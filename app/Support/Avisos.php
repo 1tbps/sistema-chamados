@@ -107,6 +107,16 @@ class Avisos
         ));
     }
 
+    public static function chamadoAbertoPelaTi(Chamado $chamado): void
+    {
+        $chamado->loadMissing('solicitante');
+        self::enviar($chamado->solicitante, new Aviso(
+            "A TI abriu o chamado #{$chamado->numero} para você",
+            (Auth::user()?->nome ?? 'A TI')." registrou: {$chamado->assunto}. Você pode acompanhar e responder pelo sistema.",
+            route('portal.chamado', $chamado), email: true, tipo: 'aberto_pela_ti',
+        ));
+    }
+
     public static function chamadoResolvido(Chamado $chamado): void
     {
         $chamado->loadMissing('solicitante');

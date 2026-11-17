@@ -121,6 +121,10 @@
         },
         {
           "t": "TI abrir chamado em nome de alguém (botão Novo chamado)",
+          "s": "feito"
+        },
+        {
+          "t": "Guardar IP e nome da máquina de quem abre o chamado (só a TI vê)",
           "s": "a_fazer"
         }
       ]

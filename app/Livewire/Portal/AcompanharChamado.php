@@ -157,7 +157,7 @@ class AcompanharChamado extends Component
 
     public function render()
     {
-        $chamado = $this->chamado()->load(['tipoChamado', 'setor', 'atendente', 'anexos', 'mescladoEm', 'ultimaResposta', 'valoresCampos.campo']);
+        $chamado = $this->chamado()->load(['tipoChamado', 'setor', 'atendente', 'abertoPor', 'anexos', 'mescladoEm', 'ultimaResposta', 'valoresCampos.campo']);
 
         $ultimaDoAtendente = $chamado->atendente_id
             ? $chamado->mensagens()->visiveisAoFuncionario()->where('autor_id', $chamado->atendente_id)->latest('id')->first()
