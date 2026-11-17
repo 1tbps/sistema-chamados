@@ -170,6 +170,9 @@
                 <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
                     <p class="text-sm font-bold text-emerald-800 uppercase dark:text-emerald-300">Solução registrada</p>
                     <p class="mt-1 whitespace-pre-line">{{ $chamado->solucao }}</p>
+                    @if (! \App\Models\Artigo::where('chamado_origem_id', $chamado->id)->exists())
+                        <a href="{{ route('painel.base', ['do_chamado' => $chamado->numero]) }}" class="mt-3 inline-block rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 dark:border-emerald-900 dark:bg-grafite-900 dark:text-emerald-300">Salvar esta solução na base</a>
+                    @endif
                 </div>
             @endif
 

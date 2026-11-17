@@ -46,6 +46,10 @@
                 @if ($totalPendentes) <span class="rounded-full bg-orange-500 px-2 py-0.5 text-xs font-bold text-white">{{ $totalPendentes }}</span> @endif
             </a>
             <p class="hidden px-3 pt-4 pb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase lg:block">Conhecimento</p>
+            <a href="{{ route('painel.base') }}" class="{{ $item(request()->routeIs('painel.base')) }} shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+                <span>Base de conhecimento</span>
+            </a>
             <a href="{{ route('painel.respostas') }}" class="{{ $item(request()->routeIs('painel.respostas')) }} shrink-0">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 <span>Respostas prontas</span>

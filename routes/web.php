@@ -87,6 +87,22 @@ Route::middleware(['auth', 'liberado'])->group(function () {
     ]))->name('portal');
 
     Route::view('/meus-chamados', 'portal.chamados')->name('portal.chamados');
+
+    // Base de conhecimento do portal: só artigos públicos e publicados.
+    Route::get('/base', function (Request $request) {
+        $busca = trim((string) $request->query('q', ''));
+        $artigos = $busca !== ''
+            ? \App\Support\BuscaArtigos::sugerir($busca, limite: 30)
+            : Artigo::publicosPublicados()->with('tipoChamado')->orderByDesc('visualizacoes')->orderBy('titulo')->get();
+
+        return view('portal.base', ['artigos' => $artigos->load('tipoChamado'), 'busca' => $busca]);
+    })->name('portal.base');
+    Route::get('/base/{slug}', function (string $slug) {
+        $artigo = Artigo::publicosPublicados()->where('slug', $slug)->with('tipoChamado')->firstOrFail();
+        $artigo->increment('visualizacoes');
+
+        return view('portal.artigo', compact('artigo'));
+    })->name('portal.artigo');
     Route::get('/meus-chamados/{chamado}', function (Chamado $chamado) {
         // Funcionário só abre os próprios chamados (a TI usa o painel).
         abort_unless($chamado->solicitante_id === auth()->id(), 404);
@@ -99,6 +115,7 @@ Route::middleware(['auth', 'liberado'])->group(function () {
         Route::view('/', 'painel.dashboard')->name('painel');
         Route::view('/fila', 'painel.fila')->name('painel.fila');
         Route::view('/respostas-prontas', 'painel.respostas')->name('painel.respostas');
+        Route::view('/base-de-conhecimento', 'painel.base')->name('painel.base');
         Route::view('/cadastros', 'painel.cadastros')->name('painel.cadastros');
         Route::view('/relatorios', 'painel.relatorios')->name('painel.relatorios');
         // Planilha (CSV para Excel) com os chamados abertos no período.

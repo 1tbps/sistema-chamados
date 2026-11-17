@@ -7,6 +7,7 @@
     $menu = [
         ['rota' => 'portal', 'rotulo' => 'Abrir chamado', 'ativo' => ['portal']],
         ['rota' => 'portal.chamados', 'rotulo' => 'Meus chamados', 'ativo' => ['portal.chamados', 'portal.chamado']],
+        ['rota' => 'portal.base', 'rotulo' => 'Base de conhecimento', 'ativo' => ['portal.base', 'portal.artigo']],
     ];
     if ($user->can('equipe-ti')) {
         $menu[] = ['rota' => 'painel', 'rotulo' => 'Painel da TI', 'ativo' => ['painel']];

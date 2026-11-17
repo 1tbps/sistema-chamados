@@ -28,12 +28,12 @@ class BuscaArtigos
         if (in_array(DB::getDriverName(), ['mariadb', 'mysql'], true)) {
             // Modo booleano com prefixo: "impress*" acha "impressora" e "impressão".
             $termos = $palavras->map(fn ($p) => $p.'*')->implode(' ');
-            $consulta->whereFullText(['titulo', 'conteudo'], $termos, ['mode' => 'boolean'])
-                ->orderByRaw('MATCH(titulo, conteudo) AGAINST (? IN BOOLEAN MODE) DESC', [$termos]);
+            $consulta->whereFullText(['titulo', 'conteudo', 'palavras_chave'], $termos, ['mode' => 'boolean'])
+                ->orderByRaw('MATCH(titulo, conteudo, palavras_chave) AGAINST (? IN BOOLEAN MODE) DESC', [$termos]);
         } else {
             $consulta->where(function ($q) use ($palavras) {
                 foreach ($palavras as $p) {
-                    $q->orWhere('titulo', 'like', "%$p%")->orWhere('conteudo', 'like', "%$p%");
+                    $q->orWhere('titulo', 'like', "%$p%")->orWhere('conteudo', 'like', "%$p%")->orWhere('palavras_chave', 'like', "%$p%");
                 }
             });
         }

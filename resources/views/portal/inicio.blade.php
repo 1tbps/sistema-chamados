@@ -22,6 +22,7 @@
                                     <svg class="shrink-0 transition group-open:rotate-90" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                                 </summary>
                                 <div class="artigo mt-2 text-sm text-slate-600 dark:text-zinc-400">{!! $artigo->conteudoHtml() !!}</div>
+                                <a href="{{ route('portal.artigo', $artigo->slug) }}" class="mt-1 inline-block text-sm text-blue-700 underline dark:text-blue-400">Abrir artigo</a>
                             </details>
                         @endforeach
                     </div>

@@ -14,7 +14,7 @@ class Artigo extends Model
     protected $table = 'artigos';
 
     protected $fillable = [
-        'titulo', 'slug', 'conteudo', 'visibilidade', 'situacao', 'tipo_chamado_id', 'autor_id',
+        'titulo', 'slug', 'conteudo', 'palavras_chave', 'visibilidade', 'situacao', 'tipo_chamado_id', 'autor_id',
         'aprovado_por_id', 'chamado_origem_id', 'publicado_em', 'visualizacoes', 'resolveu_sem_chamado',
     ];
 

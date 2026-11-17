@@ -262,7 +262,8 @@ quem pode ver (anexo de nota interna só a TI).
 | id | bigint | |
 | titulo | string(200) | |
 | slug | string(220), único | endereço do artigo |
-| conteudo | longtext | |
+| conteudo | longtext | Markdown (passo a passo) |
+| palavras_chave | string, nulo | ajudam a sugerir o artigo; entram no FULLTEXT |
 | visibilidade | string(10) | `publico` ou `interno` |
 | situacao | string(25) | `rascunho`, `aguardando_aprovacao`, `publicado`, `arquivado` |
 | tipo_chamado_id | FK tipos_chamado, nulo | |
@@ -274,7 +275,8 @@ quem pode ver (anexo de nota interna só a TI).
 | resolveu_sem_chamado | int | vezes em que a pessoa desistiu de abrir chamado após ler |
 | created_at, updated_at | datetime | |
 
-Índice **FULLTEXT** em `(titulo, conteudo)` para sugerir artigos enquanto a pessoa digita.
+Índice **FULLTEXT** em `(titulo, conteudo, palavras_chave)` para sugerir artigos enquanto a pessoa digita.
+Fluxo: técnico salva rascunho ou envia para aprovação; coordenador ou administrador publica.
 
 ### `prazos_sla`
 Uma linha por prioridade, editável no painel administrativo. Minutos contados
