@@ -105,6 +105,13 @@
                     </button>
                 @endforeach
             </div>
+            @if ($impede)
+                @php($sugerida = \App\Enums\ImpedeTrabalho::from($impede)->prioridadeSugerida())
+                <p class="mt-2 text-sm text-slate-600 dark:text-zinc-400" role="status">
+                    A TI vai receber o chamado com prioridade <strong>{{ mb_strtolower($sugerida->rotulo()) }}</strong>.
+                    @if ($impede === 'sim') Chamados de quem está parado são atendidos primeiro. @endif
+                </p>
+            @endif
             @error('impede') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
         </fieldset>
 

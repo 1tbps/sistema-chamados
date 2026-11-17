@@ -150,4 +150,13 @@ class PortalAbrirChamadoTest extends TestCase
         $this->assertSame('escuro', $this->maria->fresh()->tema);
         $this->get('/portal')->assertSee('data-theme="dark"', false);
     }
+
+    public function test_mostra_a_prioridade_sugerida_ao_responder_a_pergunta(): void
+    {
+        Livewire::actingAs($this->maria)->test(AbrirChamado::class)
+            ->assertDontSee('A TI vai receber o chamado')
+            ->call('escolherImpede', 'em_parte')->assertSee('prioridade <strong>alta</strong>', false)
+            ->call('escolherImpede', 'sim')->assertSee('prioridade <strong>urgente</strong>', false)->assertSee('atendidos primeiro')
+            ->call('escolherImpede', 'nao')->assertSee('prioridade <strong>normal</strong>', false);
+    }
 }

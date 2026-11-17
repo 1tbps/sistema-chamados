@@ -125,6 +125,8 @@ class PainelAtendimentoTest extends TestCase
 
         $chamado->refresh();
         $this->assertSame(Prioridade::Urgente, $chamado->prioridade);
+        $this->assertSame(Prioridade::Alta, $chamado->prioridade_sugerida);
+        $this->tela($this->carlos, $chamado)->assertSee('Sugerida: Alta, porque a pessoa respondeu “Em parte”')->assertSee('alterada pela TI');
         $this->assertSame($this->paula->id, $chamado->atendente_id);
         $this->assertTrue($chamado->eventos()->where('acao', AcaoEvento::Transferido)->exists());
     }

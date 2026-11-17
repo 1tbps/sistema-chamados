@@ -242,6 +242,11 @@
                             @endforeach
                         </select>
                     </dd>
+                    @if ($chamado->prioridade_sugerida && $chamado->impede_trabalho)
+                        <dd class="col-start-2 -mt-1 text-xs text-slate-500 dark:text-zinc-400">
+                            Sugerida: {{ $chamado->prioridade_sugerida->rotulo() }}, porque a pessoa respondeu “{{ $chamado->impede_trabalho->rotulo() }}” para “Isso impede o seu trabalho?”{{ $chamado->prioridade !== $chamado->prioridade_sugerida ? ' · alterada pela TI' : '' }}
+                        </dd>
+                    @endif
                     <dt class="text-slate-500 dark:text-zinc-400">Atendente</dt><dd>{{ $chamado->atendente ? $chamado->atendente->nome.($meu ? ' (você)' : '') : '—' }}</dd>
                     <dt class="text-slate-500 dark:text-zinc-400">Tipo</dt><dd>{{ $chamado->tipoChamado?->nome }}</dd>
                     @if ($chamado->equipamento)
