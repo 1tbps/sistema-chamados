@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\Perfil;
 use App\Models\Artigo;
 use App\Models\Chamado;
 use App\Http\Controllers\Auth\GoogleController;
@@ -63,9 +62,10 @@ Route::middleware(['auth', 'liberado'])->group(function () {
         return view('portal.chamado', compact('chamado'));
     })->name('portal.chamado');
 
-    // Tela provisória; será substituída pelo painel da TI.
-
-    Route::view('/painel', 'provisorio', ['area' => 'Painel da TI'])
-        ->middleware('perfil:'.implode(',', [Perfil::Tecnico->value, Perfil::Coordenador->value, Perfil::Administrador->value]))
-        ->name('painel');
+    // Painel da TI (técnico, coordenador e administrador)
+    Route::middleware('can:equipe-ti')->prefix('painel')->group(function () {
+        // O painel com indicadores vem na Fase 5; por enquanto abre a fila.
+        Route::redirect('/', '/painel/fila')->name('painel');
+        Route::view('/fila', 'painel.fila')->name('painel.fila');
+    });
 });

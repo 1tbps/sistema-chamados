@@ -9,4 +9,4 @@
         S::Fechado => ['bg-slate-100 text-slate-500 dark:bg-grafite-800 dark:text-zinc-400', $status->rotulo()],
     };
 @endphp
-<span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $classes }}">{{ $texto }}</span>
+<span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap {{ $classes }}">{{ $texto }}</span>

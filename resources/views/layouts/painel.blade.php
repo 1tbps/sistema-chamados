@@ -1,0 +1,90 @@
+{{-- Layout do painel da TI (barra lateral). Ver design/telas/*/08-fila-de-chamados.png --}}
+@extends('layouts.base')
+
+@use('App\Enums\StatusChamado')
+@section('conteudo')
+@php
+    $user = auth()->user();
+    $abertos = [StatusChamado::Aberto, StatusChamado::EmAtendimento, StatusChamado::AguardandoFuncionario];
+    $totalFila = \App\Models\Chamado::whereIn('status', $abertos)->count();
+    $totalMeus = \App\Models\Chamado::whereIn('status', $abertos)->where('atendente_id', $user->id)->count();
+    $item = fn (bool $ativo) => 'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] '
+        .($ativo ? 'bg-blue-700 font-semibold text-white' : 'text-slate-200 hover:bg-white/10');
+    $naFila = request()->routeIs('painel.fila') && request()->query('aba') !== 'meus';
+    $nosMeus = request()->routeIs('painel.fila') && request()->query('aba') === 'meus';
+@endphp
+<div class="lg:flex lg:min-h-screen">
+    <aside class="flex flex-col bg-marinho text-white lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 dark:border-r dark:border-grafite-800 dark:bg-grafite-900">
+        <a href="{{ route('painel') }}" class="flex items-center gap-3 px-5 py-5">
+            <span class="flex size-10 items-center justify-center rounded-xl bg-blue-700" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
+            </span>
+            <span class="leading-tight">
+                <span class="block font-display font-semibold">{{ config('app.name') }}</span>
+                <span class="block text-xs text-slate-300">Painel da TI</span>
+            </span>
+        </a>
+
+        <nav class="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-visible" aria-label="Menu do painel">
+            <p class="hidden px-3 pt-2 pb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase lg:block">Atendimento</p>
+            <a href="{{ route('painel.fila') }}" class="{{ $item($naFila) }} shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg>
+                <span class="flex-1">Fila de chamados</span>
+                @if ($totalFila) <span class="rounded-full bg-orange-500 px-2 py-0.5 text-xs font-bold text-white">{{ $totalFila }}</span> @endif
+            </a>
+            <a href="{{ route('painel.fila', ['aba' => 'meus']) }}" class="{{ $item($nosMeus) }} shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
+                <span class="flex-1">Meus atendimentos</span>
+                @if ($totalMeus) <span class="text-xs text-slate-300">{{ $totalMeus }}</span> @endif
+            </a>
+            <p class="hidden px-3 pt-4 pb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase lg:block">Portal</p>
+            <a href="{{ route('portal') }}" class="{{ $item(false) }} shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Abrir chamado</span>
+            </a>
+        </nav>
+
+        <div class="hidden border-t border-white/10 px-4 py-4 lg:block">
+            <div class="flex items-center gap-3">
+                @if ($user->foto_url)
+                    <img src="{{ $user->foto_url }}" alt="" class="size-9 rounded-full" referrerpolicy="no-referrer">
+                @else
+                    <span class="flex size-9 items-center justify-center rounded-full bg-white/10 text-sm font-bold">{{ $user->iniciais() }}</span>
+                @endif
+                <div class="min-w-0 flex-1 leading-tight">
+                    <p class="truncate text-sm font-semibold">{{ $user->nome }}</p>
+                    <p class="text-xs text-slate-300">{{ $user->perfil->rotulo() }} · TI</p>
+                </div>
+                <form method="POST" action="{{ route('sair') }}">
+                    @csrf
+                    <button type="submit" class="rounded-lg px-2 py-1 text-xs text-slate-300 hover:bg-white/10 hover:text-white">Sair</button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <main class="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <h1 class="font-display text-3xl font-bold">{{ $titulo ?? 'Painel' }}</h1>
+                @isset($subtitulo) <p class="mt-1 text-slate-600 dark:text-zinc-400">{{ $subtitulo }}</p> @endisset
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" data-alternar-tema data-salvar-tema="{{ route('tema') }}"
+                    class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-grafite-800 dark:bg-grafite-850 dark:text-zinc-200 dark:hover:bg-grafite-800">
+                    <svg class="dark:hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="hidden dark:block" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                    <span class="dark:hidden">Escuro</span><span class="hidden dark:inline">Claro</span>
+                </button>
+                <form method="POST" action="{{ route('sair') }}" class="lg:hidden">
+                    @csrf
+                    <button type="submit" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold dark:border-grafite-800 dark:bg-grafite-850">Sair</button>
+                </form>
+            </div>
+        </div>
+        <div class="mt-6">
+            @yield('pagina')
+        </div>
+    </main>
+</div>
+@endsection

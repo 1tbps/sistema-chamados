@@ -1,0 +1,119 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\AcaoEvento;
+use App\Enums\StatusChamado;
+use App\Livewire\Painel\Fila;
+use App\Models\Chamado;
+use App\Models\Setor;
+use App\Models\TipoChamado;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class PainelFilaTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $carlos;
+
+    private User $paula;
+
+    private User $maria;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $ti = Setor::where('sigla', 'NGTI')->firstOrFail();
+        $this->carlos = User::factory()->tecnico()->create(['nome' => 'Carlos Teixeira', 'setor_id' => $ti->id]);
+        $this->paula = User::factory()->tecnico()->create(['nome' => 'Paula Ramos', 'setor_id' => $ti->id]);
+        $this->maria = User::factory()->create(['nome' => 'Maria Souza', 'setor_id' => Setor::where('sigla', 'CAF')->value('id')]);
+    }
+
+    private function chamado(array $dados = []): Chamado
+    {
+        return Chamado::criarNumerado([
+            'assunto' => 'Sem internet na sala de reuniões',
+            'descricao' => 'Nenhum computador conecta.',
+            'tipo_chamado_id' => TipoChamado::where('nome', 'Internet e rede')->value('id'),
+            'solicitante_id' => $this->maria->id,
+            'aberto_por_id' => $this->maria->id,
+            'setor_id' => $this->maria->setor_id,
+            'impede_trabalho' => 'sim',
+            'prioridade_sugerida' => 'urgente',
+            'prioridade' => 'urgente',
+            'status' => 'aberto',
+            'origem' => 'portal',
+            ...$dados,
+        ]);
+    }
+
+    public function test_funcionario_nao_acessa_o_painel(): void
+    {
+        $this->actingAs($this->maria)->get('/painel/fila')->assertForbidden();
+        $this->actingAs($this->maria)->get('/painel')->assertForbidden();
+    }
+
+    public function test_fila_mostra_so_chamados_em_aberto(): void
+    {
+        $this->chamado();
+        $this->chamado(['assunto' => 'Troca de mouse', 'status' => 'fechado']);
+
+        $this->actingAs($this->carlos)->get('/painel')->assertRedirect('/painel/fila');
+        $this->actingAs($this->carlos)->get('/painel/fila')->assertOk()
+            ->assertSee('Fila de chamados')
+            ->assertSee('Sem internet na sala de reuniões')
+            ->assertSee('Maria Souza · CAF')
+            ->assertSee('Assumir')
+            ->assertDontSee('Troca de mouse');
+    }
+
+    public function test_assumir_chamado(): void
+    {
+        $chamado = $this->chamado();
+
+        Livewire::actingAs($this->carlos)->test(Fila::class)
+            ->call('assumir', $chamado->id)
+            ->assertSee('Você assumiu o chamado #'.$chamado->numero)
+            ->assertSee('Você (Carlos)');
+
+        $chamado->refresh();
+        $this->assertSame($this->carlos->id, $chamado->atendente_id);
+        $this->assertSame(StatusChamado::EmAtendimento, $chamado->status);
+        $this->assertNotNull($chamado->atribuido_em);
+        $this->assertTrue($chamado->eventos()->where('acao', AcaoEvento::Assumido)->where('usuario_id', $this->carlos->id)->exists());
+
+        // A Maria vê no portal quem assumiu.
+        $this->actingAs($this->maria)->get('/meus-chamados/'.$chamado->numero)->assertSee('Carlos Teixeira, da TI, assumiu o seu chamado');
+    }
+
+    public function test_dois_tecnicos_ao_mesmo_tempo_so_o_primeiro_assume(): void
+    {
+        $chamado = $this->chamado();
+        $telaDaPaula = Livewire::actingAs($this->paula)->test(Fila::class);
+
+        Livewire::actingAs($this->carlos)->test(Fila::class)->call('assumir', $chamado->id);
+        $telaDaPaula->call('assumir', $chamado->id)->assertSee('Carlos Teixeira já assumiu esse chamado.');
+
+        $this->assertSame($this->carlos->id, $chamado->fresh()->atendente_id);
+        $this->assertSame(1, $chamado->eventos()->where('acao', AcaoEvento::Assumido)->count());
+    }
+
+    public function test_abas_busca_e_contagens(): void
+    {
+        $semAtendente = $this->chamado(['assunto' => 'Senha bloqueada']);
+        $doCarlos = $this->chamado(['assunto' => 'Monitor piscando', 'status' => 'em_atendimento', 'atendente_id' => $this->carlos->id, 'prioridade' => 'baixa']);
+        $estourado = $this->chamado(['assunto' => 'Impressora parada', 'status' => 'em_atendimento', 'atendente_id' => $this->paula->id, 'solucao_ate' => now()->subMinutes(25)]);
+
+        Livewire::actingAs($this->carlos)->test(Fila::class)
+            ->assertSee('Todos (3)')->assertSee('Sem atendente (1)')->assertSee('Meus (1)')->assertSee('Prazo estourado (1)')
+            ->set('aba', 'meus')->assertSee('Monitor piscando')->assertDontSee('Senha bloqueada')
+            ->set('aba', 'sem_atendente')->assertSee('Senha bloqueada')->assertDontSee('Monitor piscando')
+            ->set('aba', 'estourados')->assertSee('Impressora parada')->assertSee('Estourado há')
+            ->set('aba', 'todos')->set('busca', 'maria')->assertSee('Senha bloqueada')->assertSee('Monitor piscando')
+            ->set('busca', '#'.$doCarlos->numero)->assertSee('Monitor piscando')->assertDontSee('Senha bloqueada')
+            ->set('aba', 'xyz')->assertSet('aba', 'todos');
+    }
+}

@@ -65,7 +65,7 @@ class LoginGoogleTest extends TestCase
         $this->post('/primeiro-acesso', ['setor_id' => $setor->id, 'ramal' => '2041'])->assertRedirect(route('inicio'));
         $this->get('/inicio')->assertRedirect(route('portal'));
         $this->get('/portal')->assertOk()->assertSee('Maria');
-        $this->get('/painel')->assertForbidden();
+        $this->get('/painel/fila')->assertForbidden();
     }
 
     public function test_gmail_pessoal_fica_pendente(): void
@@ -115,14 +115,14 @@ class LoginGoogleTest extends TestCase
 
         $this->post('/primeiro-acesso', ['setor_id' => $this->setor()->id]);
         $this->get('/inicio')->assertRedirect(route('painel'));
-        $this->get('/painel')->assertOk();
+        $this->get('/painel/fila')->assertOk();
     }
 
     public function test_tecnico_acessa_o_painel_e_sair_encerra_a_sessao(): void
     {
         $tecnico = User::factory()->tecnico()->create(['setor_id' => $this->setor()->id]);
 
-        $this->actingAs($tecnico)->get('/painel')->assertOk();
+        $this->actingAs($tecnico)->get('/painel/fila')->assertOk();
         $this->post('/sair')->assertRedirect(route('login'));
         $this->assertGuest();
     }

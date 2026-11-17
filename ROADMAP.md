@@ -1,10 +1,8 @@
 # Roteiro e progresso
 
-Atualizado em 2026-11-16. **14 de 35 tarefas concluidas (40%).**
+Atualizado em 2026-11-16. **15 de 35 tarefas concluidas (43%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
-
-Em andamento agora: Painel da TI: fila e assumir chamado
 
 ## Fase 1 — Planejamento  ·  8/8 (100%)
 - [x] Definir escopo e tecnologia (Laravel, MariaDB, Livewire)
@@ -16,14 +14,14 @@ Em andamento agora: Painel da TI: fila e assumir chamado
 - [x] Levantar tipos de chamado, categorias e campos
 - [x] Desenhar o banco de dados (modelo de tabelas)
 
-## Fase 2 — Essencial  ·  6/10 (60%)
+## Fase 2 — Essencial  ·  7/10 (70%)
 - [x] Montar projeto Laravel + container Docker
 - [x] Migrations do banco (chamados, usuários, mensagens)
 - [x] Autenticação Google + perfis
 - [x] Portal: abrir chamado com sugestão da base
 - [x] Portal: meus chamados e acompanhamento
 - [x] Cadastrar as unidades administrativas oficiais como setores
-- [~] Painel da TI: fila e assumir chamado
+- [x] Painel da TI: fila e assumir chamado
 - [ ] Painel da TI: tela do chamado, responder e notas internas
 - [ ] Respostas prontas
 - [ ] Sugerir prioridade pela pergunta 'impede seu trabalho?'
