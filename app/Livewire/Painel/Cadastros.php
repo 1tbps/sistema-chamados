@@ -2,9 +2,11 @@
 
 namespace App\Livewire\Painel;
 
+use App\Enums\Perfil;
 use App\Enums\SituacaoCadastro;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 /**
@@ -14,6 +16,9 @@ use Livewire\Component;
 class Cadastros extends Component
 {
     public ?int $recusando = null;
+
+    /** Perfil escolhido para cada pendente (id => perfil). Padrão: funcionário. */
+    public array $perfis = [];
 
     public string $motivo = '';
 
@@ -34,14 +39,25 @@ class Cadastros extends Component
     public function aprovar(int $id): void
     {
         $user = $this->pendente($id);
+        $perfil = Perfil::tryFrom((string) ($this->perfis[$id] ?? '')) ?? Perfil::Funcionario;
+
+        // Só administrador libera alguém já como equipe da TI.
+        if ($perfil !== Perfil::Funcionario && ! Gate::allows('administrar')) {
+            $this->aviso = 'Só um administrador pode aprovar alguém como '.mb_strtolower($perfil->rotulo()).'.';
+
+            return;
+        }
+
         $user->update([
+            'perfil' => $perfil,
             'situacao' => SituacaoCadastro::Ativo,
             'aprovado_por_id' => Auth::id(),
             'aprovado_em' => now(),
             'motivo_recusa' => null,
         ]);
         \App\Support\Avisos::cadastroAprovado($user);
-        $this->aviso = "Acesso de {$user->nome} liberado.";
+        unset($this->perfis[$id]);
+        $this->aviso = "Acesso de {$user->nome} liberado como ".mb_strtolower($perfil->rotulo()).'.';
     }
 
     public function recusar(): void

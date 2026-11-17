@@ -22,7 +22,17 @@
                                 {{ $p->setor ? $p->setor->sigla.' — '.$p->setor->nome : 'Ainda não informou o setor' }}{{ $p->ramal ? ' · ramal '.$p->ramal : '' }} · pediu {{ \App\Support\Datas::curta($p->created_at) }}
                             </p>
                         </div>
-                        <div class="flex gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            @can('administrar')
+                                <label class="text-sm text-slate-600 dark:text-zinc-400">
+                                    <span class="sr-only">Perfil de {{ $p->nome }}</span>
+                                    <select wire:model="perfis.{{ $p->id }}" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-slate-900 dark:border-grafite-800 dark:bg-grafite-950 dark:text-zinc-100">
+                                        @foreach (\App\Enums\Perfil::cases() as $perfil)
+                                            <option value="{{ $perfil->value }}">Como {{ mb_strtolower($perfil->rotulo()) }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                            @endcan
                             <button type="button" wire:click="aprovar({{ $p->id }})" class="rounded-xl bg-emerald-700 px-4 py-2.5 font-semibold text-white hover:bg-emerald-800">Aprovar</button>
                             <button type="button" wire:click="$set('recusando', {{ $p->id }})" class="rounded-xl border border-slate-300 px-4 py-2.5 font-medium hover:bg-slate-50 dark:border-grafite-800 dark:hover:bg-grafite-800">Recusar</button>
                         </div>
@@ -54,7 +64,7 @@
                     <li class="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
                         <span><strong class="font-semibold">{{ $r->nome }}</strong> <span class="text-slate-500 dark:text-zinc-400">{{ $r->email }}</span></span>
                         <span class="{{ $r->situacao === \App\Enums\SituacaoCadastro::Ativo ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400' }}">
-                            {{ $r->situacao === \App\Enums\SituacaoCadastro::Ativo ? 'Aprovado' : 'Recusado' }} por {{ $r->aprovadoPor?->nome ?? '—' }} · {{ \App\Support\Datas::curta($r->aprovado_em) }}
+                            {{ $r->situacao === \App\Enums\SituacaoCadastro::Ativo ? 'Aprovado como '.mb_strtolower($r->perfil->rotulo()) : 'Recusado' }} por {{ $r->aprovadoPor?->nome ?? '—' }} · {{ \App\Support\Datas::curta($r->aprovado_em) }}
                         </span>
                     </li>
                 @endforeach

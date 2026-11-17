@@ -40,7 +40,7 @@ class PessoasECadastrosTest extends TestCase
         $this->actingAs($this->tecnico)->get('/painel/cadastros')->assertOk()->assertSee('Maria Souza')->assertSee('João Lima');
 
         Livewire::actingAs($this->tecnico)->test(Cadastros::class)
-            ->call('aprovar', $maria->id)->assertSee('Acesso de Maria Souza liberado.')
+            ->call('aprovar', $maria->id)->assertSee('Acesso de Maria Souza liberado como funcionário.')
             ->set('recusando', $joao->id)->call('recusar')->assertHasErrors('motivo')
             ->set('motivo', 'Sem vínculo com a Subprefeitura')->call('recusar')->assertSee('Cadastro de João Lima recusado.');
 
@@ -105,5 +105,34 @@ class PessoasECadastrosTest extends TestCase
 
         Livewire::actingAs($this->admin)->test(Pessoas::class)->call('removerDominio', 'smsub.prefeitura.sp.gov.br');
         $this->assertSame([], DominiosCorporativos::todos());
+    }
+
+    public function test_admin_aprova_ja_escolhendo_o_perfil(): void
+    {
+        $caf = Setor::where('sigla', 'CAF')->value('id');
+        $novo = User::factory()->pendente()->create(['nome' => 'Rita Gomes', 'setor_id' => $caf]);
+
+        Livewire::actingAs($this->admin)->test(Cadastros::class)
+            ->assertSee('Como técnico')
+            ->set('perfis.'.$novo->id, 'tecnico')
+            ->call('aprovar', $novo->id)
+            ->assertSee('Acesso de Rita Gomes liberado como técnico.');
+
+        $this->assertSame(Perfil::Tecnico, $novo->fresh()->perfil);
+        $this->assertSame(SituacaoCadastro::Ativo, $novo->fresh()->situacao);
+    }
+
+    public function test_tecnico_so_aprova_como_funcionario(): void
+    {
+        $novo = User::factory()->pendente()->create(['nome' => 'Rita Gomes', 'setor_id' => Setor::where('sigla', 'CAF')->value('id')]);
+
+        Livewire::actingAs($this->tecnico)->test(Cadastros::class)
+            ->assertDontSee('Como técnico')
+            ->set('perfis.'.$novo->id, 'administrador')
+            ->call('aprovar', $novo->id)
+            ->assertSee('Só um administrador pode aprovar alguém como administrador.');
+
+        $this->assertSame(SituacaoCadastro::Pendente, $novo->fresh()->situacao);
+        $this->assertSame(Perfil::Funcionario, $novo->fresh()->perfil);
     }
 }
