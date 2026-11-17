@@ -8,7 +8,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ isset($titulo) ? $titulo.' · ' : '' }}{{ config('app.name') }}</title>
+    <title>{{ isset($titulo) ? $titulo.' · ' : '' }}{{ \App\Support\Aparencia::nome() }}</title>
     <script>
         // Aplica o tema antes de desenhar a página (evita piscar claro→escuro).
         (function () {
@@ -16,11 +16,15 @@
             if (html.dataset.theme) return;
             var salvo = null;
             try { salvo = localStorage.getItem('tema'); } catch (e) {}
-            html.dataset.theme = salvo || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            // Sem escolha da pessoa: usa o tema padrão definido em Configurações.
+            html.dataset.theme = salvo || @json(\App\Support\Aparencia::temaPadrao() === 'escuro' ? 'dark' : 'light');
         })();
     </script>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if ($cssCor = \App\Support\Aparencia::cssCor())
+        <style>{!! $cssCor !!}</style>
+    @endif
 </head>
 <body class="min-h-screen bg-slate-100 font-sans text-slate-900 antialiased dark:bg-grafite-950 dark:text-zinc-100">
     @yield('conteudo')

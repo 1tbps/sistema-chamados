@@ -68,6 +68,7 @@ Route::middleware(['auth', 'liberado'])->group(function () {
         Route::redirect('/', '/painel/fila')->name('painel');
         Route::view('/fila', 'painel.fila')->name('painel.fila');
         Route::view('/respostas-prontas', 'painel.respostas')->name('painel.respostas');
+        Route::view('/configuracoes', 'painel.configuracoes')->middleware('can:administrar')->name('painel.configuracoes');
         Route::get('/chamados/{chamado}', fn (Chamado $chamado) => view('painel.chamado', compact('chamado')))->name('painel.chamado');
     });
 });

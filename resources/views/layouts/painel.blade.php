@@ -16,11 +16,9 @@
 <div class="lg:flex lg:min-h-screen">
     <aside class="flex flex-col bg-marinho text-white lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 dark:border-r dark:border-grafite-800 dark:bg-grafite-900">
         <a href="{{ route('painel') }}" class="flex items-center gap-3 px-5 py-5">
-            <span class="flex size-10 items-center justify-center rounded-xl bg-blue-700" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
-            </span>
+            @include('partials.logo', ['tamanho' => 'size-10'])
             <span class="leading-tight">
-                <span class="block font-display font-semibold">{{ config('app.name') }}</span>
+                <span class="block font-display font-semibold">{{ \App\Support\Aparencia::nome() }}</span>
                 <span class="block text-xs text-slate-300">Painel da TI</span>
             </span>
         </a>
@@ -42,6 +40,13 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 <span>Respostas prontas</span>
             </a>
+            @can('administrar')
+                <p class="hidden px-3 pt-4 pb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase lg:block">Gestão</p>
+                <a href="{{ route('painel.configuracoes') }}" class="{{ $item(request()->routeIs('painel.configuracoes*')) }} shrink-0">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+                    <span>Configurações</span>
+                </a>
+            @endcan
             <p class="hidden px-3 pt-4 pb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase lg:block">Portal</p>
             <a href="{{ route('portal') }}" class="{{ $item(false) }} shrink-0">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>

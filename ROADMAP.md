@@ -1,6 +1,6 @@
 # Roteiro e progresso
 
-Atualizado em 2026-11-16. **19 de 38 tarefas concluidas (50%).**
+Atualizado em 2026-11-16. **20 de 38 tarefas concluidas (53%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
 
@@ -27,8 +27,8 @@ Atualizado em 2026-11-16. **19 de 38 tarefas concluidas (50%).**
 - [x] Atendimentos parecidos e artigos da base na tela do chamado
 - [x] Sugerir prioridade pela pergunta 'impede seu trabalho?'
 
-## Fase 3 — Gestão  ·  0/8 (0%)
-- [ ] Painel administrativo: aparência (nome, logo, cores, tema)
+## Fase 3 — Gestão  ·  1/8 (12%)
+- [x] Painel administrativo: aparência (nome, logo, cores, tema)
 - [ ] Tipos de chamado e campos personalizados
 - [ ] SLA: prazos por prioridade e cronômetro em horário comercial
 - [ ] Atendentes e permissões (promover técnico, aprovar cadastros)

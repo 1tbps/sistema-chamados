@@ -6,10 +6,8 @@
     {{-- Lado esquerdo: apresentação --}}
     <aside class="flex flex-col justify-between gap-10 bg-marinho px-6 py-8 text-white sm:px-14 sm:py-14 lg:w-1/2 dark:border-r dark:border-grafite-800 dark:bg-grafite-950">
         <div class="flex items-center gap-3">
-            <div class="flex size-11 items-center justify-center rounded-xl bg-blue-700" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
-            </div>
-            <span class="font-display text-lg font-semibold">{{ config('app.name') }}</span>
+            @include('partials.logo', ['tamanho' => 'size-11'])
+            <span class="font-display text-lg font-semibold">{{ \App\Support\Aparencia::nome() }}</span>
         </div>
 
         <div class="hidden max-w-[30rem] lg:block">
