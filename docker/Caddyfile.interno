@@ -1,6 +1,11 @@
 # HTTPS só na rede interna (sem DNS público): o Caddy cria a própria autoridade
 # certificadora. Os navegadores avisam até a raiz ser instalada nos computadores:
 #   docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt ./raiz-central-chamados.crt
+# Acesso pelo IP: o navegador não envia o nome (SNI); sem isto o Caddy recusa a conexão.
+{
+	default_sni {$DOMINIO}
+}
+
 {$DOMINIO} {
 	tls internal
 	encode zstd gzip
