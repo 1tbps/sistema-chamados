@@ -12,10 +12,10 @@ SLA estão no documento do plano, linkado no `README.md`.
 Tudo roda em Docker; não é preciso PHP, Composer ou Node instalados na máquina.
 
 - Subir ou atualizar após mudanças: `docker compose up -d --build`
-- **Neste servidor (produção, com Caddy e usuários reais)** sempre use os dois arquivos:
-  `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build` (e o mesmo
-  `-f ... -f ...` nos demais comandos). Só com o arquivo base o Caddy fica preso na rede
-  antiga e o app não sobe. Aqui nunca rode `migrate:fresh` (apaga o banco real).
+- **Neste servidor (produção, com Caddy e usuários reais)** o `.env` tem
+  `COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`, então `docker compose` já usa
+  os dois arquivos. Sem isso, passe `-f docker-compose.yml -f docker-compose.prod.yml`:
+  só com o arquivo base o Caddy fica preso na rede antiga e o app não sobe. Aqui nunca rode `migrate:fresh` (apaga o banco real).
 - A imagem de produção não tem as dependências de desenvolvimento (sem phpunit). Para
   testar, use uma imagem à parte, sem rede (os testes usam SQLite em memória):
   `docker build --build-arg COMPOSER_FLAGS= -t chamados-teste .` e
