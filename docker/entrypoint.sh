@@ -36,6 +36,13 @@ until runuser -u www-data -- php artisan migrate --force --no-interaction; do
 done
 fi
 
+# Pasta de backups (serviço agendador): escrita pelo www-data e legível pelo grupo
+# do dono do servidor (BACKUP_GID, padrão 1000); setgid faz os arquivos herdarem o grupo.
+if [ -d /backups ]; then
+  chown www-data:"${BACKUP_GID:-1000}" /backups
+  chmod 2750 /backups
+fi
+
 # Link público para anexos
 [ -L public/storage ] || ln -s ../storage/app/public public/storage
 

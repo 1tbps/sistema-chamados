@@ -15,7 +15,7 @@ FROM php:8.4-apache AS app
 
 # Extensões do PHP que o Laravel e o sistema usam
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git unzip libzip-dev libicu-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
+ && apt-get install -y --no-install-recommends git unzip mariadb-client libzip-dev libicu-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
  && docker-php-ext-configure gd --with-freetype --with-jpeg \
  && docker-php-ext-install -j"$(nproc)" pdo_mysql zip intl gd bcmath opcache exif pcntl \
  && rm -rf /var/lib/apt/lists/*

@@ -1,6 +1,6 @@
 # Roteiro e progresso
 
-Atualizado em 2026-11-16. **36 de 41 tarefas concluidas (88%).**
+Atualizado em 2026-11-16. **37 de 41 tarefas concluidas (90%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
 
@@ -51,8 +51,8 @@ Atualizado em 2026-11-16. **36 de 41 tarefas concluidas (88%).**
 - [x] Base de conhecimento (artigos público e interno)
 - [x] Avaliar ideias extras (SLA ao vivo, CMDB, capacidade, CSAT)
 
-## Fase 6 — Implantação  ·  0/4 (0%)
+## Fase 6 — Implantação  ·  1/4 (25%)
 - [ ] Definir hospedagem e domínio
 - [ ] HTTPS
-- [ ] Backup automático dos dados
+- [x] Backup automático dos dados
 - [ ] Piloto com grupo pequeno e treinamento

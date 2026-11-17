@@ -33,6 +33,8 @@ services:
         condition: service_started
     volumes:
       - arquivos:/var/www/html/storage
+      # Backups diários (banco + arquivos) numa pasta do servidor, fora do Docker
+      - ${BACKUP_PASTA_HOST:-./backups}:/backups
     restart: unless-stopped
 
   # Fila: envia os e-mails dos avisos sem atrasar as telas

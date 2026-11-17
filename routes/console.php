@@ -101,3 +101,37 @@ Artisan::command('chamados:verificar-sla', function () {
 })->purpose('Marca no histórico os chamados com prazo de solução estourado');
 
 Schedule::command('chamados:verificar-sla')->everyMinute()->withoutOverlapping();
+
+// Backup: banco + arquivos, todo dia às 2h; guarda os últimos BACKUP_MANTER (padrão 14).
+// Na hora: php artisan chamados:backup   ·   listar: php artisan chamados:backup --listar
+Artisan::command('chamados:backup {--listar : Só mostra os backups existentes}', function () {
+    if ($this->option('listar')) {
+        $lista = \App\Support\Backup::listar();
+        if (! $lista) {
+            $this->info('Nenhum backup ainda em '.\App\Support\Backup::pasta());
+        }
+        foreach ($lista as $b) {
+            $this->line(sprintf('%s  %6.1f MB  %s', date('d/m/Y H:i', $b['data']), $b['tamanho'] / 1048576, $b['nome']));
+        }
+
+        return 0;
+    }
+
+    try {
+        $arquivo = \App\Support\Backup::gerar();
+    } catch (\Throwable $e) {
+        \Illuminate\Support\Facades\Log::error('Backup falhou', ['erro' => $e->getMessage()]);
+        $this->error('Backup falhou: '.$e->getMessage());
+
+        return 1;
+    }
+    $apagados = \App\Support\Backup::limpar((int) config('chamados.backup.manter'));
+    $this->info('Backup criado: '.$arquivo.' ('.round(filesize($arquivo) / 1048576, 1).' MB)');
+    if ($apagados) {
+        $this->line(count($apagados).' backup(s) antigo(s) apagado(s).');
+    }
+
+    return 0;
+})->purpose('Faz o backup do banco e dos arquivos');
+
+Schedule::command('chamados:backup')->dailyAt('02:00')->withoutOverlapping();
