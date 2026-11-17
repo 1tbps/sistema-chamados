@@ -73,4 +73,10 @@ class ConfiguracoesEmailsTest extends TestCase
         Email::aplicar();
         $this->assertSame($antes, config('mail.default'));
     }
+
+    public function test_erros_do_google_traduzidos(): void
+    {
+        $this->assertStringContainsString('senha de app', Emails::explicar('Expected response code "235" but got code "534", with message "534-5.7.9 Application-specific password required.'));
+        $this->assertStringContainsString('usuário ou senha recusados', Emails::explicar('Failed to authenticate on SMTP server with username "x"'));
+    }
 }

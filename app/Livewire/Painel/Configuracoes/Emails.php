@@ -131,8 +131,11 @@ class Emails extends Component
     /** Traduz os erros mais comuns do SMTP. */
     public static function explicar(string $erro): string
     {
+        $minusculo = strtolower($erro);
+
         return match (true) {
-            str_contains($erro, '535') || str_contains(strtolower($erro), 'authentication') => 'usuário ou senha recusados. No Gmail/Workspace use uma "senha de app" (com verificação em duas etapas ligada).',
+            str_contains($erro, '5.7.9') || str_contains($minusculo, 'application-specific password') => 'o Google exige uma "senha de app", não a senha normal da conta. Crie em myaccount.google.com/apppasswords (precisa da verificação em duas etapas ligada) e cole aqui no campo Senha.',
+            str_contains($erro, '535') || str_contains($erro, '534') || str_contains($minusculo, 'authenticat') => 'usuário ou senha recusados. No Gmail/Workspace use uma "senha de app" (com verificação em duas etapas ligada).',
             str_contains(strtolower($erro), 'connection') || str_contains(strtolower($erro), 'timed out') => 'não conectou ao servidor. Confira o endereço, a porta e se a rede libera a saída SMTP.',
             str_contains(strtolower($erro), 'certificate') || str_contains(strtolower($erro), 'ssl') => 'problema de criptografia. Para a porta 465 use SSL; para a 587, TLS.',
             default => mb_substr($erro, 0, 300),
