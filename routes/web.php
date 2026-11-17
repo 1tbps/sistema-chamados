@@ -100,6 +100,31 @@ Route::middleware(['auth', 'liberado'])->group(function () {
         Route::view('/fila', 'painel.fila')->name('painel.fila');
         Route::view('/respostas-prontas', 'painel.respostas')->name('painel.respostas');
         Route::view('/cadastros', 'painel.cadastros')->name('painel.cadastros');
+        Route::view('/relatorios', 'painel.relatorios')->name('painel.relatorios');
+        // Planilha (CSV para Excel) com os chamados abertos no período.
+        Route::get('/relatorios/planilha', function (Request $request) {
+            $dias = in_array((int) $request->query('dias'), \App\Support\Relatorio::PERIODOS, true) ? (int) $request->query('dias') : 30;
+            $r = new \App\Support\Relatorio($dias);
+            // Evita que o Excel interprete texto como fórmula (=, +, -, @).
+            $celula = fn ($v) => is_string($v) && $v !== '' && in_array($v[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'".$v : $v;
+
+            return response()->streamDownload(function () use ($r, $celula) {
+                $saida = fopen('php://output', 'w');
+                fwrite($saida, "\xEF\xBB\xBF"); // BOM: acentos corretos no Excel
+                fputcsv($saida, ['Número', 'Aberto em', 'Assunto', 'Tipo', 'Setor', 'Solicitante', 'Prioridade', 'Status', 'Atendente',
+                    '1ª resposta (min úteis)', 'Solução (min úteis)', 'Dentro do prazo', 'Origem'], ';');
+                foreach ($r->abertos() as $c) {
+                    $noPrazo = \App\Support\Relatorio::noPrazo($c);
+                    fputcsv($saida, array_map($celula, [
+                        $c->numero, $c->created_at->format('d/m/Y H:i'), $c->assunto, $c->tipoChamado?->nome, $c->setor?->sigla,
+                        $c->solicitante?->nome, $c->prioridade->rotulo(), $c->status->rotulo(), $c->atendente?->nome,
+                        \App\Support\Relatorio::minutosAtePrimeiraResposta($c), \App\Support\Relatorio::minutosAteSolucao($c),
+                        $noPrazo === null ? '' : ($noPrazo ? 'Sim' : 'Não'), $c->origem?->rotulo(),
+                    ]), ';');
+                }
+                fclose($saida);
+            }, 'chamados-'.$r->inicio->format('Y-m-d').'-a-'.$r->fim->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        })->name('painel.relatorios.planilha');
         Route::middleware('can:administrar')->group(function () {
             Route::view('/configuracoes', 'painel.configuracoes')->name('painel.configuracoes');
             Route::view('/configuracoes/tipos-e-campos', 'painel.configuracoes-tipos')->name('painel.configuracoes.tipos');

@@ -15,7 +15,7 @@
     $nosMeus = request()->routeIs('painel.fila') && request()->query('aba') === 'meus';
 @endphp
 <div class="lg:flex lg:min-h-screen">
-    <aside class="flex flex-col bg-marinho text-white lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 dark:border-r dark:border-grafite-800 dark:bg-grafite-900">
+    <aside class="flex flex-col bg-marinho print:hidden text-white lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 dark:border-r dark:border-grafite-800 dark:bg-grafite-900">
         <a href="{{ route('painel') }}" class="flex items-center gap-3 px-5 py-5">
             @include('partials.logo', ['tamanho' => 'size-10'])
             <span class="leading-tight">
@@ -50,8 +50,12 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 <span>Respostas prontas</span>
             </a>
+            <p class="hidden px-3 pt-4 pb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase lg:block">Gestão</p>
+            <a href="{{ route('painel.relatorios') }}" class="{{ $item(request()->routeIs('painel.relatorios')) }} shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M8 17v-5M13 17V8M18 17v-9"/></svg>
+                <span>Relatórios</span>
+            </a>
             @can('administrar')
-                <p class="hidden px-3 pt-4 pb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase lg:block">Gestão</p>
                 <a href="{{ route('painel.configuracoes') }}" class="{{ $item(request()->routeIs('painel.configuracoes*')) }} shrink-0">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
                     <span>Configurações</span>
@@ -91,7 +95,7 @@
                     @isset($subtitulo) <p class="mt-1 text-slate-600 dark:text-zinc-400">{{ $subtitulo }}</p> @endisset
                 @endunless
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 print:hidden">
                 <livewire:sininho />
                 <button type="button" data-alternar-tema data-salvar-tema="{{ route('tema') }}"
                     class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-grafite-800 dark:bg-grafite-850 dark:text-zinc-200 dark:hover:bg-grafite-800">

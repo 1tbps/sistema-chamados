@@ -27,3 +27,9 @@
 
 /* Alpine: esconde até carregar */
 [x-cloak] { display: none !important; }
+
+/* Impressão (Exportar PDF dos relatórios): fundo branco e texto escuro */
+@media print {
+    html, body { background: white !important; color: #0f172a !important; }
+    @page { margin: 12mm; }
+}
