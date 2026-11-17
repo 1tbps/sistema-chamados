@@ -2,7 +2,7 @@
 
 @section('formulario')
     <h2 class="font-display text-3xl font-bold">Acesso de emergência</h2>
-    <p class="mt-3 text-slate-600 dark:text-zinc-400">Só para a conta de emergência da TI, quando o login com Google não estiver funcionando.</p>
+    <p class="mt-3 text-slate-600 dark:text-zinc-400">Só para a conta de emergência da TI, quando o login normal não estiver funcionando.</p>
 
     @if (session('erro'))
         <div role="alert" class="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">{{ session('erro') }}</div>
