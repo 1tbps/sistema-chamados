@@ -72,10 +72,14 @@
         },
         {
           "t": "Painel da TI: tela do chamado, responder e notas internas",
-          "s": "a_fazer"
+          "s": "feito"
         },
         {
           "t": "Respostas prontas",
+          "s": "a_fazer"
+        },
+        {
+          "t": "Atendimentos parecidos e artigos da base na tela do chamado",
           "s": "a_fazer"
         },
         {
@@ -109,6 +113,14 @@
         },
         {
           "t": "Conta de emergência (login local com senha, se o Google falhar)",
+          "s": "a_fazer"
+        },
+        {
+          "t": "Mesclar chamados repetidos",
+          "s": "a_fazer"
+        },
+        {
+          "t": "TI abrir chamado em nome de alguém (botão Novo chamado)",
           "s": "a_fazer"
         }
       ]

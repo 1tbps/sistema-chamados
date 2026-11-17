@@ -1,0 +1,251 @@
+@use('App\Enums\StatusChamado')
+@use('App\Enums\Prioridade')
+@use('App\Support\Datas')
+@php
+    $eu = auth()->user();
+    $status = $chamado->status;
+    $fechado = $status === StatusChamado::Fechado;
+    $concluido = in_array($status, [StatusChamado::Resolvido, StatusChamado::Fechado], true);
+    $meu = $chamado->atendente_id === $eu->id;
+    $avatar = function ($pessoa, $ti = false, $tamanho = 'size-10') {
+        $cor = $ti ? 'bg-blue-700 text-white' : 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300';
+        return $pessoa?->foto_url
+            ? '<img src="'.e($pessoa->foto_url).'" alt="" class="'.$tamanho.' shrink-0 rounded-full" referrerpolicy="no-referrer">'
+            : '<span class="flex '.$tamanho.' shrink-0 items-center justify-center rounded-full text-sm font-bold '.$cor.'">'.e($pessoa?->iniciais() ?? '?').'</span>';
+    };
+    $botao = 'rounded-xl border border-slate-300 bg-white px-4 py-2.5 font-medium hover:bg-slate-50 dark:border-grafite-800 dark:bg-grafite-850 dark:hover:bg-grafite-800';
+    $cartao = 'rounded-2xl border border-slate-200 bg-white dark:border-grafite-800 dark:bg-grafite-900';
+@endphp
+<div wire:poll.20s.visible>
+    <nav class="text-sm text-slate-500 dark:text-zinc-400" aria-label="Caminho">
+        <a href="{{ route('painel.fila') }}" class="underline hover:text-slate-800 dark:hover:text-zinc-200">Fila de chamados</a> / #{{ $chamado->numero }}
+    </nav>
+    <div class="mt-2 flex flex-wrap items-center gap-3">
+        <h1 class="font-display text-2xl font-bold sm:text-3xl">{{ $chamado->assunto }}</h1>
+        @include('partials.selo-status', ['status' => $status])
+        @include('partials.selo-prioridade', ['prioridade' => $chamado->prioridade])
+    </div>
+
+    {{-- Ações --}}
+    <div class="mt-4 flex flex-wrap gap-2">
+        @if (! $chamado->atendente_id && ! $concluido)
+            <button type="button" wire:click="assumir" class="rounded-xl bg-blue-700 px-4 py-2.5 font-semibold text-white hover:bg-blue-800">Assumir</button>
+        @endif
+        @unless ($concluido)
+            <button type="button" wire:click="$toggle('transferindo')" class="{{ $botao }}">Transferir</button>
+            <button type="button" wire:click="$set('resolvendo', true)" class="rounded-xl bg-emerald-700 px-4 py-2.5 font-semibold text-white hover:bg-emerald-800">Marcar como resolvido</button>
+        @else
+            <button type="button" wire:click="reabrir" class="{{ $botao }}">Reabrir</button>
+        @endunless
+    </div>
+
+    @if ($aviso)
+        <div role="status" class="mt-4 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-900 dark:border-orange-900/60 dark:bg-orange-950/30 dark:text-orange-200">{{ $aviso }}</div>
+    @endif
+
+    @if ($transferindo)
+        <form wire:submit="transferir" class="mt-4 flex flex-wrap items-end gap-3 {{ $cartao }} p-4">
+            <label class="flex-1">
+                <span class="text-sm font-semibold">Transferir para</span>
+                <select wire:model="transferirPara" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 dark:border-grafite-800 dark:bg-grafite-950">
+                    <option value="">Escolha um técnico</option>
+                    @foreach ($tecnicos as $tecnico)
+                        @continue($tecnico->id === $chamado->atendente_id)
+                        <option value="{{ $tecnico->id }}">{{ $tecnico->nome }}{{ $tecnico->id === $eu->id ? ' (você)' : '' }}</option>
+                    @endforeach
+                </select>
+                @error('transferirPara') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
+            </label>
+            <button type="submit" class="rounded-xl bg-blue-700 px-4 py-2.5 font-semibold text-white hover:bg-blue-800">Transferir</button>
+            <button type="button" wire:click="$set('transferindo', false)" class="{{ $botao }}">Cancelar</button>
+        </form>
+    @endif
+
+    @if ($resolvendo)
+        <form wire:submit="resolver" class="mt-4 {{ $cartao }} border-emerald-200 p-4 dark:border-emerald-900/60">
+            <label for="solucao" class="text-sm font-semibold">O que resolveu o problema?</label>
+            <p class="text-sm text-slate-500 dark:text-zinc-400">Fica no histórico e ajuda a equipe em atendimentos parecidos. A pessoa recebe a confirmação para encerrar.</p>
+            <textarea id="solucao" wire:model="solucao" rows="3" maxlength="5000" class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-grafite-800 dark:bg-grafite-950"></textarea>
+            @error('solucao') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
+            <div class="mt-3 flex gap-2">
+                <button type="submit" class="rounded-xl bg-emerald-700 px-4 py-2.5 font-semibold text-white hover:bg-emerald-800">Resolver</button>
+                <button type="button" wire:click="$set('resolvendo', false)" class="{{ $botao }}">Cancelar</button>
+            </div>
+        </form>
+    @endif
+
+    {{-- Quem está atendendo / quem está vendo --}}
+    <div class="mt-4 flex flex-wrap items-center gap-3 {{ $cartao }} px-4 py-3 text-[15px]">
+        @if ($chamado->atendente)
+            {!! $avatar($chamado->atendente, true, 'size-8') !!}
+            <p class="flex-1">
+                @if ($meu)
+                    <strong>Você está atendendo</strong> este chamado desde {{ Datas::hora($chamado->atribuido_em) }}. Para os outros técnicos, ele aparece como seu na fila.
+                @else
+                    <strong>{{ $chamado->atendente->nome }}</strong> está atendendo este chamado desde {{ Datas::hora($chamado->atribuido_em) }}.
+                @endif
+            </p>
+        @else
+            <p class="flex-1"><strong>Ninguém está atendendo.</strong> Ao responder, você assume o chamado.</p>
+        @endif
+        @foreach ($vendo as $pessoa)
+            <span class="flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-600 dark:bg-grafite-800 dark:text-zinc-300">
+                <span class="size-2 rounded-full bg-emerald-500" aria-hidden="true"></span>{{ $pessoa->nome }} também está vendo agora
+            </span>
+        @endforeach
+    </div>
+
+    @if ($chamado->mescladoEm)
+        <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+            Juntado ao <a class="font-semibold underline" href="{{ route('painel.chamado', $chamado->mescladoEm) }}">#{{ $chamado->mescladoEm->numero }}</a>.
+        </div>
+    @endif
+
+    <div class="mt-5 grid items-start gap-5 xl:grid-cols-[1fr_19rem]">
+        {{-- Conversa --}}
+        <div class="space-y-4">
+            <article class="flex gap-4 {{ $cartao }} p-5">
+                {!! $avatar($chamado->solicitante) !!}
+                <div class="min-w-0">
+                    <p class="text-sm"><strong class="text-base font-semibold">{{ $chamado->solicitante?->nome }}</strong>
+                        <span class="text-slate-500 dark:text-zinc-400">{{ $chamado->setor?->sigla }} · abriu o chamado · {{ Datas::curta($chamado->created_at) }}</span></p>
+                    <p class="mt-1 whitespace-pre-line break-words">{{ $chamado->descricao }}</p>
+                    @foreach ($chamado->anexos->whereNull('mensagem_id') as $anexo)
+                        <span class="mt-2 mr-2 inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm dark:border-grafite-800">{{ $anexo->nome_original }}</span>
+                    @endforeach
+                </div>
+            </article>
+
+            @foreach ($linha as $entrada)
+                @if ($entrada['tipo'] === 'evento')
+                    <p wire:key="e-{{ $entrada['item']->id }}" class="text-center text-sm text-slate-500 dark:text-zinc-400">
+                        {{ \App\Livewire\Painel\AtendimentoChamado::textoEvento($entrada['item']) }} · {{ Datas::hora($entrada['quando']) }}
+                    </p>
+                @else
+                    @php($m = $entrada['item'])
+                    @if ($m->tipo === \App\Enums\TipoMensagem::NotaInterna)
+                        <article wire:key="m-{{ $m->id }}" class="rounded-2xl border border-yellow-300 bg-yellow-50 p-5 dark:border-yellow-900/60 dark:bg-yellow-950/20">
+                            <p class="text-sm"><span class="font-bold tracking-wide text-yellow-800 uppercase dark:text-yellow-300">Nota interna · só a equipe de TI vê</span>
+                                <span class="text-yellow-800 dark:text-yellow-300">{{ $m->autor?->nome }} · {{ Datas::hora($m->created_at) }}</span></p>
+                            <p class="mt-1 whitespace-pre-line break-words text-slate-900 dark:text-zinc-100">{{ $m->corpo }}</p>
+                        </article>
+                    @else
+                        @php($daTi = $m->autor_id !== $chamado->solicitante_id)
+                        <article wire:key="m-{{ $m->id }}" class="flex gap-4 {{ $cartao }} p-5">
+                            {!! $avatar($m->autor, $daTi) !!}
+                            <div class="min-w-0">
+                                <p class="text-sm"><strong class="text-base font-semibold">{{ $m->autor?->nome }}</strong>
+                                    <span class="text-slate-500 dark:text-zinc-400">{{ $daTi ? 'TI · respondeu' : 'respondeu' }} · {{ Datas::hora($m->created_at) }}</span></p>
+                                <p class="mt-1 whitespace-pre-line break-words">{{ $m->corpo }}</p>
+                            </div>
+                        </article>
+                    @endif
+                @endif
+            @endforeach
+
+            @if ($chamado->solucao && $concluido)
+                <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+                    <p class="text-sm font-bold text-emerald-800 uppercase dark:text-emerald-300">Solução registrada</p>
+                    <p class="mt-1 whitespace-pre-line">{{ $chamado->solucao }}</p>
+                </div>
+            @endif
+
+            {{-- Responder / nota interna --}}
+            @if ($fechado)
+                <div class="{{ $cartao }} p-5 text-center text-slate-600 dark:text-zinc-400">Chamado encerrado. Para continuar, use "Reabrir".</div>
+            @else
+                <form wire:submit="enviar" class="{{ $cartao }} p-4">
+                    <div class="flex w-fit gap-1 rounded-xl bg-slate-100 p-1 dark:bg-grafite-950" role="tablist">
+                        <button type="button" role="tab" wire:click="$set('modo', 'resposta')" aria-selected="{{ $modo === 'resposta' ? 'true' : 'false' }}"
+                            class="rounded-lg px-3.5 py-2 text-sm font-semibold {{ $modo === 'resposta' ? 'bg-white shadow-sm dark:bg-grafite-800' : 'text-slate-600 dark:text-zinc-400' }}">Responder ao funcionário</button>
+                        <button type="button" role="tab" wire:click="$set('modo', 'nota')" aria-selected="{{ $modo === 'nota' ? 'true' : 'false' }}"
+                            class="rounded-lg px-3.5 py-2 text-sm font-semibold {{ $modo === 'nota' ? 'bg-yellow-100 text-yellow-900 shadow-sm dark:bg-yellow-950/50 dark:text-yellow-200' : 'text-slate-600 dark:text-zinc-400' }}">Nota interna</button>
+                    </div>
+                    <label for="texto" class="mt-4 block text-sm font-semibold">
+                        @if ($modo === 'nota')
+                            Nota interna (só a equipe de TI vê)
+                        @else
+                            Resposta para {{ $chamado->solicitante?->nome }} (a pessoa vê no portal)
+                        @endif
+                    </label>
+                    <textarea id="texto" wire:model="texto" rows="4" maxlength="10000"
+                        placeholder="{{ $modo === 'nota' ? 'Anotação para a equipe: o que já foi verificado, próximos passos...' : 'Escreva sua resposta.' }}"
+                        class="mt-2 w-full rounded-xl border px-4 py-3 placeholder:text-slate-400 dark:placeholder:text-zinc-500 {{ $modo === 'nota' ? 'border-yellow-300 bg-yellow-50 dark:border-yellow-900/60 dark:bg-yellow-950/20' : 'border-slate-300 bg-white dark:border-grafite-800 dark:bg-grafite-950' }}"></textarea>
+                    @error('texto') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
+                    <div class="mt-3 flex flex-wrap items-center justify-end gap-3">
+                        @if ($modo === 'resposta')
+                            <label class="flex items-center gap-2 text-sm text-slate-600 dark:text-zinc-400">
+                                Depois de enviar:
+                                <select wire:model="depois" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-slate-900 dark:border-grafite-800 dark:bg-grafite-950 dark:text-zinc-100">
+                                    <option value="manter">Manter em atendimento</option>
+                                    <option value="aguardar">Aguardar o funcionário</option>
+                                    <option value="resolver">Marcar como resolvido</option>
+                                </select>
+                            </label>
+                        @endif
+                        <button type="submit" wire:loading.attr="disabled" wire:target="enviar"
+                            class="rounded-xl px-5 py-2.5 font-semibold text-white disabled:opacity-60 {{ $modo === 'nota' ? 'bg-yellow-700 hover:bg-yellow-800' : 'bg-blue-700 hover:bg-blue-800' }}">
+                            {{ $modo === 'nota' ? 'Salvar nota' : 'Enviar resposta' }}
+                        </button>
+                    </div>
+                </form>
+            @endif
+        </div>
+
+        {{-- Lateral --}}
+        <aside class="space-y-5">
+            <section class="{{ $cartao }} p-5">
+                <h2 class="font-semibold">Prazo de solução</h2>
+                @if ($chamado->solucao_ate)
+                    @php([$prazoTexto, $prazoClasse] = \App\Livewire\Painel\Fila::prazo($chamado))
+                    <p class="mt-1 {{ $prazoClasse }}">{{ $prazoTexto }}</p>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Até {{ Datas::curta($chamado->solucao_ate) }}</p>
+                @else
+                    <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Sem prazo definido ainda. O cálculo automático pelo SLA entra numa próxima etapa.</p>
+                @endif
+            </section>
+
+            <section class="{{ $cartao }} p-5">
+                <h2 class="font-semibold">Detalhes</h2>
+                <dl class="mt-3 grid grid-cols-[6.5rem_1fr] items-center gap-x-3 gap-y-2 text-sm">
+                    <dt class="text-slate-500 dark:text-zinc-400">Status</dt><dd>{{ $status->rotulo() }}</dd>
+                    <dt class="text-slate-500 dark:text-zinc-400"><label for="prioridade">Prioridade</label></dt>
+                    <dd>
+                        <select id="prioridade" wire:change="mudarPrioridade($event.target.value)" @disabled($fechado)
+                            class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-grafite-800 dark:bg-grafite-950">
+                            @foreach (Prioridade::cases() as $p)
+                                <option value="{{ $p->value }}" @selected($chamado->prioridade === $p)>{{ $p->rotulo() }}{{ $chamado->prioridade_sugerida === $p ? ' (sugerida)' : '' }}</option>
+                            @endforeach
+                        </select>
+                    </dd>
+                    <dt class="text-slate-500 dark:text-zinc-400">Atendente</dt><dd>{{ $chamado->atendente ? $chamado->atendente->nome.($meu ? ' (você)' : '') : '—' }}</dd>
+                    <dt class="text-slate-500 dark:text-zinc-400">Tipo</dt><dd>{{ $chamado->tipoChamado?->nome }}</dd>
+                    @if ($chamado->equipamento)
+                        <dt class="text-slate-500 dark:text-zinc-400">Equipamento</dt><dd>{{ $chamado->equipamento }}</dd>
+                    @endif
+                    <dt class="text-slate-500 dark:text-zinc-400">Impede?</dt><dd>{{ $chamado->impede_trabalho?->rotulo() }}</dd>
+                    <dt class="text-slate-500 dark:text-zinc-400">Aberto em</dt><dd>{{ $chamado->created_at->format('d/m, H:i') }}</dd>
+                    <dt class="text-slate-500 dark:text-zinc-400">Origem</dt><dd>{{ $chamado->origem?->rotulo() }}</dd>
+                </dl>
+            </section>
+
+            <section class="{{ $cartao }} p-5">
+                <h2 class="font-semibold">Solicitante</h2>
+                <div class="mt-3 flex items-center gap-3">
+                    {!! $avatar($chamado->solicitante) !!}
+                    <div class="min-w-0 leading-tight">
+                        <p class="font-semibold">{{ $chamado->solicitante?->nome }}</p>
+                        <p class="text-sm text-slate-500 dark:text-zinc-400">{{ $chamado->setor?->sigla }}{{ $chamado->ramal ? ' · ramal '.$chamado->ramal : '' }}</p>
+                        <p class="truncate text-sm text-slate-500 dark:text-zinc-400">{{ $chamado->solicitante?->email }}</p>
+                    </div>
+                </div>
+                @if ($chamado->setor)
+                    <p class="mt-2 text-xs text-slate-500 dark:text-zinc-400">{{ $chamado->setor->nome }}</p>
+                @endif
+                <p class="mt-3 text-sm text-slate-600 dark:text-zinc-400">
+                    {{ $anteriores ? $anteriores.($anteriores === 1 ? ' outro chamado' : ' outros chamados').' desta pessoa' : 'Primeiro chamado desta pessoa' }}
+                </p>
+            </section>
+        </aside>
+    </div>
+</div>

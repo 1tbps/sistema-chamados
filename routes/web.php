@@ -67,5 +67,6 @@ Route::middleware(['auth', 'liberado'])->group(function () {
         // O painel com indicadores vem na Fase 5; por enquanto abre a fila.
         Route::redirect('/', '/painel/fila')->name('painel');
         Route::view('/fila', 'painel.fila')->name('painel.fila');
+        Route::get('/chamados/{chamado}', fn (Chamado $chamado) => view('painel.chamado', compact('chamado')))->name('painel.chamado');
     });
 });

@@ -66,8 +66,10 @@
     <main class="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-                <h1 class="font-display text-3xl font-bold">{{ $titulo ?? 'Painel' }}</h1>
-                @isset($subtitulo) <p class="mt-1 text-slate-600 dark:text-zinc-400">{{ $subtitulo }}</p> @endisset
+                @unless ($semTitulo ?? false)
+                    <h1 class="font-display text-3xl font-bold">{{ $titulo ?? 'Painel' }}</h1>
+                    @isset($subtitulo) <p class="mt-1 text-slate-600 dark:text-zinc-400">{{ $subtitulo }}</p> @endisset
+                @endunless
             </div>
             <div class="flex items-center gap-2">
                 <button type="button" data-alternar-tema data-salvar-tema="{{ route('tema') }}"

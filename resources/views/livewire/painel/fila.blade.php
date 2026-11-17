@@ -49,9 +49,9 @@
                 @forelse ($chamados as $chamado)
                     @php([$prazoTexto, $prazoClasse] = \App\Livewire\Painel\Fila::prazo($chamado))
                     <tr wire:key="fila-{{ $chamado->id }}" class="hover:bg-slate-50 dark:hover:bg-grafite-850">
-                        <td class="px-5 py-3.5 whitespace-nowrap text-slate-600 dark:text-zinc-400">#{{ $chamado->numero }}</td>
+                        <td class="px-5 py-3.5 whitespace-nowrap text-slate-600 dark:text-zinc-400"><a href="{{ route('painel.chamado', $chamado) }}" class="hover:underline">#{{ $chamado->numero }}</a></td>
                         <td class="px-3 py-3.5">
-                            <p class="font-semibold leading-snug">{{ $chamado->assunto }}</p>
+                            <a href="{{ route('painel.chamado', $chamado) }}" class="font-semibold leading-snug hover:text-blue-700 hover:underline dark:hover:text-blue-300">{{ $chamado->assunto }}</a>
                             <p class="text-xs text-slate-500 dark:text-zinc-400">{{ $chamado->tipoChamado?->nome }}</p>
                         </td>
                         <td class="px-3 py-3.5">{{ $chamado->solicitante?->nome }}{{ $chamado->setor ? ' · '.$chamado->setor->sigla : '' }}</td>

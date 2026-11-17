@@ -1,6 +1,6 @@
 # Roteiro e progresso
 
-Atualizado em 2026-11-16. **15 de 35 tarefas concluidas (43%).**
+Atualizado em 2026-11-16. **16 de 38 tarefas concluidas (42%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
 
@@ -14,7 +14,7 @@ Atualizado em 2026-11-16. **15 de 35 tarefas concluidas (43%).**
 - [x] Levantar tipos de chamado, categorias e campos
 - [x] Desenhar o banco de dados (modelo de tabelas)
 
-## Fase 2 — Essencial  ·  7/10 (70%)
+## Fase 2 — Essencial  ·  8/11 (73%)
 - [x] Montar projeto Laravel + container Docker
 - [x] Migrations do banco (chamados, usuários, mensagens)
 - [x] Autenticação Google + perfis
@@ -22,17 +22,20 @@ Atualizado em 2026-11-16. **15 de 35 tarefas concluidas (43%).**
 - [x] Portal: meus chamados e acompanhamento
 - [x] Cadastrar as unidades administrativas oficiais como setores
 - [x] Painel da TI: fila e assumir chamado
-- [ ] Painel da TI: tela do chamado, responder e notas internas
+- [x] Painel da TI: tela do chamado, responder e notas internas
 - [ ] Respostas prontas
+- [ ] Atendimentos parecidos e artigos da base na tela do chamado
 - [ ] Sugerir prioridade pela pergunta 'impede seu trabalho?'
 
-## Fase 3 — Gestão  ·  0/6 (0%)
+## Fase 3 — Gestão  ·  0/8 (0%)
 - [ ] Painel administrativo: aparência (nome, logo, cores, tema)
 - [ ] Tipos de chamado e campos personalizados
 - [ ] SLA: prazos por prioridade e cronômetro em horário comercial
 - [ ] Atendentes e permissões (promover técnico, aprovar cadastros)
 - [ ] Notificações (sininho no sistema + e-mail)
 - [ ] Conta de emergência (login local com senha, se o Google falhar)
+- [ ] Mesclar chamados repetidos
+- [ ] TI abrir chamado em nome de alguém (botão Novo chamado)
 
 ## Fase 4 — Integrações  ·  0/3 (0%)
 - [ ] Envio de e-mail pela conta da TI
