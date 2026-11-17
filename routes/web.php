@@ -2,6 +2,7 @@
 
 use App\Models\Artigo;
 use App\Models\Chamado;
+use App\Http\Controllers\Auth\EmergenciaController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\PrimeiroAcessoController;
 use Illuminate\Http\Request;
@@ -26,6 +27,9 @@ Route::middleware('guest')->group(function () {
     Route::view('/login', 'auth.login')->name('login');
     Route::get('/auth/google', [GoogleController::class, 'redirecionar'])->name('login.google');
     Route::get('/auth/google/callback', [GoogleController::class, 'retorno'])->name('login.google.retorno');
+    // Acesso de emergência (conta local com senha), para quando o Google falhar
+    Route::get('/login/emergencia', [EmergenciaController::class, 'formulario'])->name('emergencia');
+    Route::post('/login/emergencia', [EmergenciaController::class, 'entrar']);
 });
 
 Route::middleware('auth')->group(function () {

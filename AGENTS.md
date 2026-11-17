@@ -22,6 +22,8 @@ Tudo roda em Docker; não é preciso PHP, Composer ou Node instalados na máquin
 - Login: http://localhost:8080/login (Google; credenciais `GOOGLE_*` no `.env`).
   - Tornar alguém administrador (antes ou depois do 1º login):
     `docker compose exec app php artisan chamados:admin email@exemplo.com`
+  - Conta de emergência (admin com senha, para quando o Google falhar; mostra a senha uma vez):
+    `docker compose exec app php artisan chamados:emergencia` · desativar: `... chamados:emergencia --desativar`
   - Domínios corporativos (entram sem aprovação): `docker compose exec app php artisan chamados:dominio dominio.gov.br`
 - Os testes usam SQLite em memória; o `phpunit.xml` força isso com `force="true"` e
   `<server>`, porque o container já define `DB_*` do banco real. Não remova, ou os

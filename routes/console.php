@@ -31,6 +31,46 @@ Artisan::command('chamados:admin {email}', function (string $email) {
     $this->info("$email agora é administrador. Basta entrar com essa conta Google.");
 })->purpose('Torna um e-mail administrador do sistema');
 
+// Conta de emergência: administrador com senha, para quando o login do Google falhar.
+// Cria ou troca a senha. Ex.: php artisan chamados:emergencia   (mostra a senha uma única vez)
+Artisan::command('chamados:emergencia {email=emergencia@chamados.local} {--desativar : Desativa a conta}', function (string $email) {
+    $email = Str::lower(trim($email));
+    $user = User::firstOrNew(['email' => $email]);
+
+    if ($user->exists && $user->tipo_conta !== TipoConta::Local) {
+        $this->error("$email é uma conta Google; use outro e-mail para a conta de emergência.");
+
+        return 1;
+    }
+
+    if ($this->option('desativar')) {
+        if ($user->exists) {
+            $user->update(['situacao' => SituacaoCadastro::Desativado]);
+        }
+        $this->info('Conta de emergência desativada.');
+
+        return 0;
+    }
+
+    $senha = Str::password(20, symbols: false);
+    $user->fill([
+        'nome' => $user->nome ?: 'Acesso de emergência',
+        'tipo_conta' => TipoConta::Local,
+        'perfil' => Perfil::Administrador,
+        'situacao' => SituacaoCadastro::Ativo,
+        'setor_id' => $user->setor_id ?? \App\Models\Setor::where('sigla', 'NGTI')->value('id'),
+    ]);
+    $user->password = $senha; // o modelo guarda só o hash
+    $user->save();
+
+    $this->info('Conta de emergência pronta. Guarde a senha em lugar seguro; ela não será mostrada de novo.');
+    $this->line("  Endereço: ".route('emergencia'));
+    $this->line("  E-mail:   $email");
+    $this->line("  Senha:    $senha");
+
+    return 0;
+})->purpose('Cria a conta de emergência (ou gera uma nova senha)');
+
 // Domínios corporativos: contas com esse e-mail entram direto, sem aprovação.
 // Ex.: php artisan chamados:dominio prefeitura.sp.gov.br   (sem argumento: lista)
 Artisan::command('chamados:dominio {dominio?}', function (?string $dominio = null) {
