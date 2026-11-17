@@ -155,7 +155,8 @@ O centro do sistema.
 | primeira_resposta_ate | datetime, nulo | prazo de 1ª resposta (SLA) |
 | solucao_ate | datetime, nulo | prazo de solução (SLA); recalculado ao mudar prioridade ou sair de pausa |
 | primeira_resposta_em | datetime, nulo | quando a TI respondeu pela 1ª vez |
-| sla_pausado_desde | datetime, nulo | preenchido enquanto `aguardando_funcionario` |
+| sla_pausado_desde | datetime, nulo | preenchido enquanto `aguardando_funcionario` ou `resolvido` (cronômetro parado) |
+| sla_pausa_min | int | minutos de atendimento já pausados; somados ao recalcular prazos (`App\Support\Sla`) |
 | resolvido_em | datetime, nulo | |
 | fechado_em | datetime, nulo | |
 | solucao | text, nulo | o que foi feito; alimenta "Atendimentos parecidos" |

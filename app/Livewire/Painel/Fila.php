@@ -157,7 +157,7 @@ class Fila extends Component
     /** Texto e cor da coluna Prazo. */
     public static function prazo(Chamado $chamado): array
     {
-        if ($chamado->status === StatusChamado::AguardandoFuncionario) {
+        if ($chamado->status->pausaSla()) {
             return ['Pausado', 'text-slate-500 dark:text-zinc-400'];
         }
         if (! $chamado->solucao_ate) {

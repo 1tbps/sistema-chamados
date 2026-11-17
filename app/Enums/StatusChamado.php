@@ -29,9 +29,9 @@ enum StatusChamado: string
         return in_array($this, [self::Aberto, self::EmAtendimento, self::AguardandoFuncionario], true);
     }
 
-    /** O cronômetro do SLA fica parado enquanto a TI espera o funcionário. */
+    /** O cronômetro do SLA fica parado enquanto a TI espera o funcionário ou a confirmação da solução. */
     public function pausaSla(): bool
     {
-        return $this === self::AguardandoFuncionario;
+        return in_array($this, [self::AguardandoFuncionario, self::Resolvido], true);
     }
 }

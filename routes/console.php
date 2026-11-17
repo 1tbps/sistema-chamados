@@ -5,7 +5,12 @@ use App\Enums\SituacaoCadastro;
 use App\Enums\TipoConta;
 use App\Models\User;
 use App\Support\DominiosCorporativos;
+use App\Enums\AcaoEvento;
+use App\Enums\StatusChamado as Status;
+use App\Models\Chamado;
+use App\Models\EventoChamado;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Str;
 
 // Define (ou cadastra antes do primeiro login) um administrador pelo e-mail.
@@ -35,3 +40,23 @@ Artisan::command('chamados:dominio {dominio?}', function (?string $dominio = nul
     $lista = DominiosCorporativos::todos();
     $this->info($lista ? 'Domínios corporativos: '.implode(', ', $lista) : 'Nenhum domínio corporativo definido: toda conta nova precisa de aprovação.');
 })->purpose('Lista ou acrescenta domínios de e-mail corporativo');
+
+// Registra no histórico os chamados cujo prazo de solução estourou (uma vez por chamado).
+// Roda a cada minuto pelo serviço "agendador" do docker compose.
+Artisan::command('chamados:verificar-sla', function () {
+    $estourados = Chamado::whereIn('status', [Status::Aberto, Status::EmAtendimento])
+        ->whereNotNull('solucao_ate')->where('solucao_ate', '<', now())
+        ->whereDoesntHave('eventos', fn ($q) => $q->where('acao', AcaoEvento::SlaEstourado))
+        ->get();
+
+    foreach ($estourados as $chamado) {
+        EventoChamado::create([
+            'chamado_id' => $chamado->id, 'usuario_id' => null, 'acao' => AcaoEvento::SlaEstourado,
+            'dados' => ['prazo' => $chamado->solucao_ate->toIso8601String()],
+        ]);
+    }
+
+    $this->info(count($estourados).' chamado(s) com prazo estourado registrados.');
+})->purpose('Marca no histórico os chamados com prazo de solução estourado');
+
+Schedule::command('chamados:verificar-sla')->everyMinute()->withoutOverlapping();

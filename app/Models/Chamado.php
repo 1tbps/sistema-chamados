@@ -27,8 +27,14 @@ class Chamado extends Model
         'aberto_por_id', 'setor_id', 'ramal', 'equipamento', 'impede_trabalho', 'prioridade_sugerida',
         'prioridade', 'status', 'atendente_id', 'atribuido_em', 'origem', 'primeira_resposta_ate',
         'solucao_ate', 'primeira_resposta_em', 'sla_pausado_desde', 'resolvido_em', 'fechado_em',
-        'solucao', 'mesclado_em_id',
+        'solucao', 'mesclado_em_id', 'sla_pausa_min',
     ];
+
+    protected static function booted(): void
+    {
+        // Prazos do SLA: calculados ao abrir e ajustados a cada mudança (App\Support\Sla).
+        static::saving(fn (Chamado $chamado) => \App\Support\Sla::aoSalvar($chamado));
+    }
 
     protected function casts(): array
     {

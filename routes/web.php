@@ -71,6 +71,7 @@ Route::middleware(['auth', 'liberado'])->group(function () {
         Route::middleware('can:administrar')->group(function () {
             Route::view('/configuracoes', 'painel.configuracoes')->name('painel.configuracoes');
             Route::view('/configuracoes/tipos-e-campos', 'painel.configuracoes-tipos')->name('painel.configuracoes.tipos');
+            Route::view('/configuracoes/prazos', 'painel.configuracoes-prazos')->name('painel.configuracoes.prazos');
         });
         Route::get('/chamados/{chamado}', fn (Chamado $chamado) => view('painel.chamado', compact('chamado')))->name('painel.chamado');
     });

@@ -219,13 +219,41 @@
         {{-- Lateral --}}
         <aside class="space-y-5">
             <section class="{{ $cartao }} p-5">
-                <h2 class="font-semibold">Prazo de solução</h2>
-                @if ($chamado->solucao_ate)
-                    @php([$prazoTexto, $prazoClasse] = \App\Livewire\Painel\Fila::prazo($chamado))
-                    <p class="mt-1 {{ $prazoClasse }}">{{ $prazoTexto }}</p>
-                    <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Até {{ Datas::curta($chamado->solucao_ate) }}</p>
+                @php($prazoSla = \App\Models\PrazoSla::para($chamado->prioridade))
+                @php($consumido = \App\Support\Sla::consumido($chamado))
+                <div class="flex items-baseline justify-between gap-2">
+                    <h2 class="font-semibold">Prazo de solução</h2>
+                    @if ($chamado->solucao_ate && ! $concluido)
+                        @php([$prazoTexto, $prazoClasse] = \App\Livewire\Painel\Fila::prazo($chamado))
+                        <span class="text-sm {{ $prazoClasse ?: 'text-slate-600 dark:text-zinc-400' }}">{{ $prazoTexto }}</span>
+                    @endif
+                </div>
+                @if ($concluido)
+                    <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">{{ $status === StatusChamado::Resolvido ? 'Cronômetro parado: aguardando a confirmação da pessoa.' : 'Chamado encerrado.' }}</p>
+                @elseif ($chamado->solucao_ate)
+                    @if ($consumido !== null)
+                        <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-grafite-800" role="progressbar" aria-valuenow="{{ min(100, $consumido) }}" aria-valuemin="0" aria-valuemax="100" aria-label="Prazo consumido">
+                            <div class="h-full rounded-full {{ $consumido >= 100 ? 'bg-red-600' : ($consumido >= 75 ? 'bg-orange-500' : 'bg-emerald-600') }}" style="width: {{ min(100, $consumido) }}%"></div>
+                        </div>
+                    @endif
+                    <p class="mt-2 text-sm text-slate-500 dark:text-zinc-400">
+                        Prioridade {{ mb_strtolower($chamado->prioridade->rotulo()) }}: resolver em até {{ $prazoSla ? \App\Support\Sla::descrever($prazoSla->solucao_min) : '—' }} · até {{ Datas::curta($chamado->solucao_ate) }}
+                    </p>
+                    @if ($chamado->sla_pausado_desde)
+                        <p class="mt-1 text-sm font-medium text-slate-600 dark:text-zinc-300">Pausado desde {{ Datas::curta($chamado->sla_pausado_desde) }} (aguardando o funcionário).</p>
+                    @endif
+                    @if ($chamado->primeira_resposta_ate)
+                        <p class="mt-2 text-sm {{ ! $chamado->primeira_resposta_em && $chamado->primeira_resposta_ate->isPast() ? 'font-semibold text-orange-700 dark:text-orange-400' : 'text-slate-500 dark:text-zinc-400' }}">
+                            Primeira resposta:
+                            @if ($chamado->primeira_resposta_em)
+                                feita {{ Datas::curta($chamado->primeira_resposta_em) }}{{ $chamado->primeira_resposta_em->greaterThan($chamado->primeira_resposta_ate) ? ' (fora do prazo)' : ' (no prazo)' }}
+                            @else
+                                até {{ Datas::curta($chamado->primeira_resposta_ate) }}
+                            @endif
+                        </p>
+                    @endif
                 @else
-                    <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Sem prazo definido ainda. O cálculo automático pelo SLA entra numa próxima etapa.</p>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Sem prazo definido.</p>
                 @endif
             </section>
 

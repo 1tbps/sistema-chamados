@@ -12,7 +12,7 @@ SLA estão no documento do plano, linkado no `README.md`.
 Tudo roda em Docker; não é preciso PHP, Composer ou Node instalados na máquina.
 
 - Subir ou atualizar após mudanças: `docker compose up -d --build`
-- Logs: `docker compose logs -f app`
+- Logs: `docker compose logs -f app` (e `agendador`, que roda as tarefas agendadas, como `chamados:verificar-sla`)
 - Artisan, Composer e testes: `docker compose exec app php artisan ...`,
   `docker compose exec app composer ...`, `docker compose exec app php artisan test`
 - Dados de exemplo (só desenvolvimento, apaga o banco): `docker compose exec app php artisan migrate:fresh --seed`

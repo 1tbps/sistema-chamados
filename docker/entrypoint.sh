@@ -22,6 +22,8 @@ if [ -z "$APP_KEY" ]; then
 fi
 
 # Banco de dados: espera ficar disponível e aplica as migrations
+# (o serviço agendador pula esta parte; quem migra é o app)
+if [ "$PULAR_MIGRATIONS" != "1" ]; then
 tentativas=0
 until runuser -u www-data -- php artisan migrate --force --no-interaction; do
   tentativas=$((tentativas + 1))
@@ -32,6 +34,7 @@ until runuser -u www-data -- php artisan migrate --force --no-interaction; do
   echo "Aguardando o banco de dados... ($tentativas/30)"
   sleep 2
 done
+fi
 
 # Link público para anexos
 [ -L public/storage ] || ln -s ../storage/app/public public/storage
