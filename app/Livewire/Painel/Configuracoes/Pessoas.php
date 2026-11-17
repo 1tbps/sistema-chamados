@@ -45,6 +45,17 @@ class Pessoas extends Component
 
     public string $ramalTi = '';
 
+    /** Edição do cadastro de uma pessoa (null = nenhuma aberta). */
+    public ?int $editandoId = null;
+
+    public string $editNome = '';
+
+    public string $editEmail = '';
+
+    public string $editSetor = '';
+
+    public string $editRamal = '';
+
     public ?string $aviso = null;
 
     public bool $avisoErro = false;
@@ -132,12 +143,7 @@ class Pessoas extends Component
         $this->novoEmail = Str::lower(trim($this->novoEmail));
         $this->validate([
             'novoNome' => ['required', 'string', 'max:150'],
-            // E-mail ou só um usuário (ex.: jsilva), para quem não tem e-mail.
-            'novoEmail' => ['required', 'max:255', Rule::unique('users', 'email'), function ($campo, $valor, $falha) {
-                if (! filter_var($valor, FILTER_VALIDATE_EMAIL) && ! preg_match('/^[a-z0-9][a-z0-9._-]{2,63}$/', $valor)) {
-                    $falha('Digite um e-mail ou um usuário só com letras, números, ponto, hífen ou _ (mínimo 3 caracteres, sem espaços).');
-                }
-            }],
+            'novoEmail' => ['required', 'max:255', Rule::unique('users', 'email'), self::regraUsuario()],
             'novoSetor' => ['required', Rule::exists('setores', 'id')->where('ativo', true)],
         ], ['novoEmail.unique' => 'Já existe uma conta com este e-mail ou usuário.'],
             ['novoNome' => 'nome', 'novoEmail' => 'e-mail ou usuário', 'novoSetor' => 'setor']);
@@ -154,6 +160,74 @@ class Pessoas extends Component
         ]);
         $this->mostrarSenha($user, 'Acesso criado');
         $this->reset('novoNome', 'novoEmail', 'novoSetor');
+    }
+
+    /** E-mail ou só um usuário (ex.: jsilva), para quem não tem e-mail. */
+    private static function regraUsuario(): \Closure
+    {
+        return function ($campo, $valor, $falha) {
+            if (! filter_var($valor, FILTER_VALIDATE_EMAIL) && ! preg_match('/^[a-z0-9][a-z0-9._-]{2,63}$/', $valor)) {
+                $falha('Digite um e-mail ou um usuário só com letras, números, ponto, hífen ou _ (mínimo 3 caracteres, sem espaços).');
+            }
+        };
+    }
+
+    public function editar(int $id): void
+    {
+        Gate::authorize('administrar');
+        $user = User::findOrFail($id);
+        $this->resetValidation();
+        $this->editandoId = $user->id;
+        $this->editNome = $user->nome;
+        $this->editEmail = $user->email;
+        $this->editSetor = (string) $user->setor_id;
+        $this->editRamal = (string) $user->ramal;
+        $this->aviso = null;
+    }
+
+    public function cancelarEdicao(): void
+    {
+        $this->reset('editandoId', 'editNome', 'editEmail', 'editSetor', 'editRamal');
+        $this->resetValidation();
+    }
+
+    /**
+     * Salva o cadastro. O nome de conta da rede vem do AD a cada login, e o e-mail
+     * só muda em conta com usuário e senha (nas outras é a identidade da conta).
+     */
+    public function salvarEdicao(): void
+    {
+        Gate::authorize('administrar');
+        $user = User::findOrFail($this->editandoId);
+        $local = $user->tipo_conta === TipoConta::Local;
+        $nomeEditavel = $user->tipo_conta !== TipoConta::Ad;
+        $this->editEmail = Str::lower(trim($this->editEmail));
+
+        $regras = [
+            'editSetor' => ['required', Rule::exists('setores', 'id')->where(fn ($q) => $q->where('ativo', true)->orWhere('id', $user->setor_id))],
+            'editRamal' => ['nullable', 'string', 'max:20'],
+        ];
+        if ($nomeEditavel) {
+            $regras['editNome'] = ['required', 'string', 'max:150'];
+        }
+        if ($local) {
+            $regras['editEmail'] = ['required', 'max:255', Rule::unique('users', 'email')->ignore($user->id), self::regraUsuario()];
+        }
+        $this->validate($regras, ['editEmail.unique' => 'Já existe uma conta com este e-mail ou usuário.'],
+            ['editNome' => 'nome', 'editEmail' => 'e-mail ou usuário', 'editSetor' => 'setor', 'editRamal' => 'ramal']);
+
+        $user->setor_id = (int) $this->editSetor;
+        $user->ramal = trim($this->editRamal) ?: null;
+        if ($nomeEditavel) {
+            $user->nome = trim($this->editNome);
+        }
+        if ($local) {
+            $user->email = $this->editEmail;
+        }
+        $user->save();
+
+        $this->cancelarEdicao();
+        $this->avisar("Cadastro de {$user->nome} salvo.");
     }
 
     /** Esqueceu a senha: gera uma provisória nova (a anterior deixa de valer). */

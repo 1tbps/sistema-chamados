@@ -83,6 +83,7 @@
                     <p class="truncate text-sm font-semibold">{{ $user->nome }}</p>
                     <p class="text-xs text-slate-300">{{ $user->perfil->rotulo() }} · TI</p>
                 </div>
+                <a href="{{ route('meus-dados') }}" class="rounded-lg px-2 py-1 text-xs text-slate-300 hover:bg-white/10 hover:text-white">Dados</a>
                 @if ($user->tipo_conta === \App\Enums\TipoConta::Local)
                     <a href="{{ route('senha') }}" class="rounded-lg px-2 py-1 text-xs text-slate-300 hover:bg-white/10 hover:text-white">Senha</a>
                 @endif
@@ -110,6 +111,7 @@
                     <svg class="hidden dark:block" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
                     <span class="dark:hidden">Escuro</span><span class="hidden dark:inline">Claro</span>
                 </button>
+                @include('partials.escolher-cor', ['classeBotao' => 'rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-grafite-800 dark:bg-grafite-850 dark:text-zinc-200 dark:hover:bg-grafite-800'])
                 <form method="POST" action="{{ route('sair') }}" class="lg:hidden">
                     @csrf
                     <button type="submit" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold dark:border-grafite-800 dark:bg-grafite-850">Sair</button>

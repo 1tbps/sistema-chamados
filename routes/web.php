@@ -69,6 +69,13 @@ Route::middleware('auth')->group(function () {
 
         return response()->noContent();
     })->name('tema');
+    // Cor escolhida pela pessoa só para a própria tela ("padrao" = cor do sistema).
+    Route::post('/cor', function (Request $request) {
+        $cor = $request->validate(['cor' => ['required', \Illuminate\Validation\Rule::in([...array_keys(\App\Support\Aparencia::CORES), 'padrao'])]])['cor'];
+        $request->user()->update(['cor' => $cor === 'padrao' ? null : $cor]);
+
+        return back();
+    })->name('cor');
     // Trocar a própria senha (contas com usuário e senha); obrigatório com senha provisória.
     Route::get('/senha', [SenhaController::class, 'formulario'])->name('senha');
     Route::post('/senha', [SenhaController::class, 'salvar']);
@@ -90,6 +97,8 @@ Route::middleware(['auth', 'liberado'])->group(function () {
     ]))->name('portal');
 
     Route::view('/meus-chamados', 'portal.chamados')->name('portal.chamados');
+    Route::get('/meus-dados', [\App\Http\Controllers\MeusDadosController::class, 'formulario'])->name('meus-dados');
+    Route::post('/meus-dados', [\App\Http\Controllers\MeusDadosController::class, 'salvar']);
 
     // Base de conhecimento do portal: só artigos públicos e publicados.
     Route::get('/base', function (Request $request) {

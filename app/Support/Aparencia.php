@@ -47,6 +47,14 @@ class Aparencia
         return array_key_exists($cor, self::CORES) ? $cor : '#1D4ED8';
     }
 
+    /** Cor que a pessoa escolheu para a própria tela, ou a do sistema. */
+    public static function corDe(?\App\Models\User $user): string
+    {
+        $cor = strtoupper((string) $user?->cor);
+
+        return array_key_exists($cor, self::CORES) ? $cor : self::cor();
+    }
+
     /** 'claro' ou 'escuro'. */
     public static function temaPadrao(): string
     {

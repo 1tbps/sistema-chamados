@@ -144,6 +144,22 @@ class PortalAbrirChamadoTest extends TestCase
             ->assertSeeHtml('<strong>reiniciar</strong>');
     }
 
+    public function test_cor_escolhida_vale_so_para_a_pessoa(): void
+    {
+        $this->actingAs($this->maria)->get('/portal')->assertSee('Cor da sua tela')->assertDontSee('--color-blue-700:#0F766E', false);
+
+        $this->actingAs($this->maria)->from('/portal')->post('/cor', ['cor' => '#0F766E'])->assertRedirect('/portal');
+        $this->assertSame('#0F766E', $this->maria->fresh()->cor);
+        $this->actingAs($this->maria->fresh())->get('/portal')->assertSee('--color-blue-700:#0F766E', false);
+
+        $outra = \App\Models\User::factory()->create(['setor_id' => $this->maria->setor_id]);
+        $this->actingAs($outra)->get('/portal')->assertDontSee('--color-blue-700:#0F766E', false);
+
+        $this->actingAs($this->maria)->post('/cor', ['cor' => '#123456'])->assertSessionHasErrors('cor');
+        $this->actingAs($this->maria)->post('/cor', ['cor' => 'padrao']);
+        $this->assertNull($this->maria->fresh()->cor);
+    }
+
     public function test_tema_fica_salvo_na_conta(): void
     {
         $this->actingAs($this->maria)->postJson('/tema', ['tema' => 'escuro'])->assertNoContent();

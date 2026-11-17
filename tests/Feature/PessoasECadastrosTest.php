@@ -89,6 +89,47 @@ class PessoasECadastrosTest extends TestCase
         $this->assertSame(Perfil::Funcionario, $nova->fresh()->perfil);
     }
 
+    public function test_admin_edita_cadastro(): void
+    {
+        $caf = (string) Setor::where('sigla', 'CAF')->value('id');
+        $local = User::factory()->create(['nome' => 'Ana', 'email' => 'ana', 'tipo_conta' => \App\Enums\TipoConta::Local]);
+        User::factory()->create(['email' => 'ocupado']);
+
+        $tela = Livewire::actingAs($this->admin)->test(Pessoas::class)->call('editar', $local->id)
+            ->assertSet('editNome', 'Ana')->assertSee('Editar cadastro de Ana')
+            ->set('editEmail', 'ocupado')->call('salvarEdicao')->assertHasErrors('editEmail')
+            ->set('editNome', 'Ana Paula')->set('editEmail', ' ASilva ')->set('editSetor', $caf)->set('editRamal', '1234')
+            ->call('salvarEdicao')->assertHasNoErrors()->assertSet('editandoId', null);
+        $local->refresh();
+        $this->assertSame(['Ana Paula', 'asilva', 'CAF', '1234'], [$local->nome, $local->email, $local->setor->sigla, $local->ramal]);
+
+        // Conta da rede: nome e e-mail não mudam por aqui, setor sim.
+        $ad = User::factory()->create(['nome' => 'Do AD', 'email' => 'd1@rede.sp', 'tipo_conta' => \App\Enums\TipoConta::Ad]);
+        Livewire::actingAs($this->admin)->test(Pessoas::class)->call('editar', $ad->id)
+            ->set('editNome', 'Outro')->set('editEmail', 'x@y.com')->set('editSetor', $caf)->call('salvarEdicao')->assertHasNoErrors();
+        $ad->refresh();
+        $this->assertSame(['Do AD', 'd1@rede.sp', 'CAF'], [$ad->nome, $ad->email, $ad->setor->sigla]);
+
+        Livewire::actingAs($this->tecnico)->test(Pessoas::class)->assertForbidden();
+    }
+
+    public function test_pessoa_edita_os_proprios_dados(): void
+    {
+        $caf = Setor::where('sigla', 'CAF')->value('id');
+        $maria = User::factory()->create(['nome' => 'Maria', 'tipo_conta' => \App\Enums\TipoConta::Corporativa, 'setor_id' => $caf]);
+        $this->actingAs($maria)->get('/meus-dados')->assertOk()->assertSee('Meus dados');
+        $this->actingAs($maria)->post('/meus-dados', ['nome' => 'Maria Souza', 'setor_id' => $caf, 'ramal' => ' 4321 '])
+            ->assertRedirect(route('meus-dados'));
+        $maria->refresh();
+        $this->assertSame(['Maria Souza', $caf, '4321'], [$maria->nome, $maria->setor_id, $maria->ramal]);
+        $this->actingAs($maria)->post('/meus-dados', ['nome' => '', 'setor_id' => $caf])->assertSessionHasErrors('nome');
+
+        $ad = User::factory()->create(['nome' => 'Do AD', 'tipo_conta' => \App\Enums\TipoConta::Ad, 'setor_id' => $caf]);
+        $this->actingAs($ad)->post('/meus-dados', ['nome' => 'Outro', 'setor_id' => $caf])->assertSessionHasErrors('nome');
+        $this->actingAs($ad)->post('/meus-dados', ['setor_id' => $caf, 'ramal' => '99'])->assertSessionHasNoErrors();
+        $this->assertSame(['Do AD', '99'], [$ad->fresh()->nome, $ad->fresh()->ramal]);
+    }
+
     public function test_desativar_e_reativar(): void
     {
         Livewire::actingAs($this->admin)->test(Pessoas::class)

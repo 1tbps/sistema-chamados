@@ -92,6 +92,7 @@ usuário (ou e-mail) e senha: as criadas pela TI em Configurações › Pessoas.
 | aprovado_em | datetime, nulo | |
 | motivo_recusa | string, nulo | |
 | tema | string(10), nulo | `claro`, `escuro`; nulo = segue o padrão do sistema |
+| cor | string(7), nulo | cor da própria tela (uma de Configurações › Aparência); nulo = cor do sistema |
 | ultimo_acesso_em | datetime, nulo | |
 | remember_token | string, nulo | |
 | created_at, updated_at | datetime | |

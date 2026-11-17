@@ -51,6 +51,40 @@
             <input type="search" wire:model.live.debounce.400ms="busca" placeholder="Buscar por nome, e-mail ou usuário (em todas as pessoas)" class="{{ $campo }} flex-1">
         </div>
 
+        @if ($editandoId && ($editando = $pessoas->firstWhere('id', $editandoId) ?? \App\Models\User::find($editandoId)))
+            @php($ehAd = $editando->tipo_conta === \App\Enums\TipoConta::Ad)
+            @php($ehLocal = $editando->tipo_conta === \App\Enums\TipoConta::Local)
+            <form wire:submit="salvarEdicao" class="mt-4 rounded-xl border border-blue-200 bg-blue-50/50 p-4 dark:border-blue-900/60 dark:bg-blue-950/20">
+                <p class="font-semibold">Editar cadastro de {{ $editando->nome }} <span class="font-normal text-sm text-slate-500 dark:text-zinc-400">· {{ $editando->tipo_conta->rotulo() }}</span></p>
+                <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                    <label class="block"><span class="text-sm font-semibold">Nome</span>
+                        <input type="text" wire:model="editNome" maxlength="150" @disabled($ehAd) class="{{ $campo }} mt-1 w-full disabled:opacity-70">
+                        @if ($ehAd) <span class="mt-1 block text-xs text-slate-500 dark:text-zinc-400">Vem do AD a cada login.</span> @endif
+                        @error('editNome') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
+                    <label class="block"><span class="text-sm font-semibold">{{ $ehLocal ? 'E-mail ou usuário (para entrar)' : 'E-mail' }}</span>
+                        <input type="text" wire:model="editEmail" @disabled(! $ehLocal) autocapitalize="none" spellcheck="false" class="{{ $campo }} mt-1 w-full disabled:opacity-70">
+                        @unless ($ehLocal) <span class="mt-1 block text-xs text-slate-500 dark:text-zinc-400">É a identidade da conta; não muda por aqui.</span> @endunless
+                        @error('editEmail') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
+                    <label class="block"><span class="text-sm font-semibold">Setor</span>
+                        <select wire:model="editSetor" class="{{ $campo }} mt-1 w-full">
+                            <option value="">Escolha</option>
+                            @if ($editando->setor && ! $setores->contains('id', $editando->setor_id))
+                                <option value="{{ $editando->setor_id }}">{{ $editando->setor->sigla }} (inativo)</option>
+                            @endif
+                            @foreach ($setores as $s)<option value="{{ $s->id }}">{{ $s->sigla }} — {{ $s->nome }}</option>@endforeach
+                        </select>
+                        @error('editSetor') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
+                    <label class="block"><span class="text-sm font-semibold">Ramal</span>
+                        <input type="text" wire:model="editRamal" maxlength="20" inputmode="numeric" class="{{ $campo }} mt-1 w-full">
+                        @error('editRamal') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
+                </div>
+                <div class="mt-3 flex gap-2">
+                    <button type="submit" class="rounded-xl bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800">Salvar</button>
+                    <button type="button" wire:click="cancelarEdicao" class="rounded-xl border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-50 dark:border-grafite-800 dark:hover:bg-grafite-800">Cancelar</button>
+                </div>
+            </form>
+        @endif
+
         <div class="mt-4 overflow-x-auto">
             <table class="w-full min-w-[44rem] text-left text-[15px]">
                 <thead class="text-sm text-slate-500 dark:text-zinc-400"><tr class="border-b border-slate-200 dark:border-grafite-800">
@@ -72,6 +106,8 @@
                             </td>
                             <td class="py-3 pr-3 text-sm">{{ $p->situacao->rotulo() }}</td>
                             <td class="space-x-1 py-3 text-right whitespace-nowrap">
+                                <button type="button" wire:click="editar({{ $p->id }})"
+                                    class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50 dark:border-grafite-800 dark:hover:bg-grafite-800">Editar</button>
                                 @if (! $souEu && $p->tipo_conta === \App\Enums\TipoConta::Local && $p->situacao === \App\Enums\SituacaoCadastro::Ativo)
                                     <button type="button" wire:click="novaSenha({{ $p->id }})" wire:confirm="Gerar uma nova senha para {{ $p->nome }}? A senha atual deixa de valer."
                                         class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50 dark:border-grafite-800 dark:hover:bg-grafite-800">Nova senha</button>

@@ -22,7 +22,7 @@
     </script>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @if ($cssCor = \App\Support\Aparencia::cssCor())
+    @if ($cssCor = \App\Support\Aparencia::cssCor(\App\Support\Aparencia::corDe(auth()->user())))
         <style>{!! $cssCor !!}</style>
     @endif
 </head>

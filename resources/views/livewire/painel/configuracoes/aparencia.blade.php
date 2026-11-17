@@ -51,7 +51,7 @@
                         </button>
                     @endforeach
                 </div>
-                <p class="mt-2 text-sm text-slate-500 dark:text-zinc-400">Selecionada: {{ \App\Support\Aparencia::CORES[$cor] ?? '' }}</p>
+                <p class="mt-2 text-sm text-slate-500 dark:text-zinc-400">Selecionada: {{ \App\Support\Aparencia::CORES[$cor] ?? '' }}. É a cor de quem não escolheu outra pelo botão Cor no topo.</p>
             </fieldset>
 
             <fieldset>
