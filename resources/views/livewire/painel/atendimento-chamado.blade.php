@@ -270,6 +270,42 @@
                     {{ $anteriores ? $anteriores.($anteriores === 1 ? ' outro chamado' : ' outros chamados').' desta pessoa' : 'Primeiro chamado desta pessoa' }}
                 </p>
             </section>
+
+            @if ($parecidos->isNotEmpty() || $artigos->isNotEmpty())
+                <section class="rounded-2xl border border-blue-200 bg-blue-50/60 p-5 dark:border-blue-900/60 dark:bg-blue-950/20">
+                    <h2 class="font-semibold text-blue-800 dark:text-blue-300">Atendimentos parecidos</h2>
+                    <p class="text-sm text-blue-800/80 dark:text-blue-300/80">O que a equipe já fez em problemas iguais · só a TI vê</p>
+
+                    @foreach ($parecidos as $p)
+                        <article wire:key="parecido-{{ $p->id }}" class="mt-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-grafite-800 dark:bg-grafite-900">
+                            <p class="text-xs text-slate-500 dark:text-zinc-400">
+                                <a href="{{ route('painel.chamado', $p) }}" class="hover:underline">#{{ $p->numero }}</a>{{ $p->atendente ? ' · '.$p->atendente->nome : '' }} · {{ ($p->resolvido_em ?? $p->updated_at)->format('d/m') }}
+                            </p>
+                            <h3 class="mt-1 font-semibold leading-snug">{{ $p->assunto }}</h3>
+                            <p class="mt-1 text-sm"><strong class="text-emerald-700 dark:text-emerald-400">Solução:</strong> {{ Str::limit($p->solucao, 220) }}</p>
+                            @unless ($fechado)
+                                <button type="button" wire:click="usarComoNota({{ $p->id }})" class="mt-3 rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50 dark:border-blue-900/60 dark:text-blue-300 dark:hover:bg-blue-950/40">Usar como nota</button>
+                            @endunless
+                        </article>
+                    @endforeach
+                    @if ($parecidos->isEmpty())
+                        <p class="mt-3 text-sm text-slate-500 dark:text-zinc-400">Nenhum atendimento resolvido parecido ainda.</p>
+                    @endif
+
+                    @if ($artigos->isNotEmpty())
+                        <h3 class="mt-5 border-t border-blue-200 pt-3 text-sm font-semibold text-blue-800 dark:border-blue-900/60 dark:text-blue-300">Artigos da base</h3>
+                        @foreach ($artigos as $artigo)
+                            <details wire:key="artigo-{{ $artigo->id }}" class="mt-2 text-sm">
+                                <summary class="cursor-pointer text-blue-700 underline dark:text-blue-400">
+                                    {{ $artigo->titulo }}
+                                    <span class="ml-1 rounded px-1.5 py-0.5 text-xs font-semibold no-underline {{ $artigo->visibilidade === \App\Enums\VisibilidadeArtigo::Interno ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' }}">{{ $artigo->visibilidade->rotulo() }}</span>
+                                </summary>
+                                <div class="artigo mt-2 rounded-lg bg-white p-3 text-slate-700 dark:bg-grafite-900 dark:text-zinc-300">{!! $artigo->conteudoHtml() !!}</div>
+                            </details>
+                        @endforeach
+                    @endif
+                </section>
+            @endif
         </aside>
     </div>
 </div>

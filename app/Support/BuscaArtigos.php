@@ -13,14 +13,17 @@ use Illuminate\Support\Facades\DB;
 class BuscaArtigos
 {
     /** @return Collection<int, Artigo> */
-    public static function sugerir(string $texto, ?int $tipoId = null, array $excluir = [], int $limite = 1): Collection
+    public static function sugerir(string $texto, ?int $tipoId = null, array $excluir = [], int $limite = 1, bool $incluirInternos = false): Collection
     {
         $palavras = self::palavras($texto);
         if ($palavras->isEmpty()) {
             return collect();
         }
 
-        $consulta = Artigo::query()->publicosPublicados()->whereNotIn('id', $excluir);
+        $consulta = $incluirInternos
+            ? Artigo::query()->where('situacao', \App\Enums\SituacaoArtigo::Publicado)
+            : Artigo::query()->publicosPublicados();
+        $consulta->whereNotIn('id', $excluir);
 
         if (in_array(DB::getDriverName(), ['mariadb', 'mysql'], true)) {
             // Modo booleano com prefixo: "impress*" acha "impressora" e "impressão".
@@ -44,7 +47,7 @@ class BuscaArtigos
     }
 
     /** Palavras com 3+ letras, sem repetição e sem palavras comuns. */
-    private static function palavras(string $texto): Collection
+    public static function palavras(string $texto): Collection
     {
         $comuns = ['não', 'nao', 'com', 'que', 'para', 'por', 'uma', 'meu', 'minha', 'está', 'esta', 'tem', 'sem', 'dos', 'das', 'como', 'mais', 'ele', 'ela'];
 

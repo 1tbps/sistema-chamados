@@ -12,6 +12,8 @@ use App\Models\Chamado;
 use App\Models\EventoChamado;
 use App\Models\Mensagem;
 use App\Models\RespostaPronta;
+use App\Support\BuscaArtigos;
+use App\Support\BuscaParecidos;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -116,6 +118,17 @@ class AtendimentoChamado extends Component
         $resposta = RespostaPronta::where('ativo', true)->findOrFail($id);
         $texto = $resposta->aplicar($this->chamado()->load(['solicitante', 'setor']), Auth::user());
         $this->modo = 'resposta';
+        $this->texto = trim($this->texto) === '' ? $texto : rtrim($this->texto)."\n\n".$texto;
+    }
+
+    /** "Usar como nota": copia a solução de um atendimento parecido para uma nota interna. */
+    public function usarComoNota(int $id): void
+    {
+        $parecido = Chamado::with('atendente')->whereNotNull('solucao')->findOrFail($id);
+        $texto = "Atendimento parecido #{$parecido->numero}"
+            .($parecido->atendente ? " ({$parecido->atendente->nome})" : '')
+            .": {$parecido->solucao}";
+        $this->modo = 'nota';
         $this->texto = trim($this->texto) === '' ? $texto : rtrim($this->texto)."\n\n".$texto;
     }
 
@@ -288,6 +301,8 @@ class AtendimentoChamado extends Component
             'vendo' => $this->quemEstaVendo(),
             'tecnicos' => User::whereIn('perfil', [Perfil::Tecnico, Perfil::Coordenador, Perfil::Administrador])
                 ->where('situacao', 'ativo')->orderBy('nome')->get(),
+            'parecidos' => BuscaParecidos::para($chamado),
+            'artigos' => BuscaArtigos::sugerir($chamado->assunto.' '.$chamado->descricao, $chamado->tipo_chamado_id, limite: 3, incluirInternos: true),
             'respostasProntas' => RespostaPronta::where('ativo', true)
                 ->orderByRaw('CASE WHEN tipo_chamado_id = ? THEN 0 WHEN tipo_chamado_id IS NULL THEN 1 ELSE 2 END', [$chamado->tipo_chamado_id])
                 ->orderBy('ordem')->orderBy('titulo')->get(),
