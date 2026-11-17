@@ -154,7 +154,7 @@
 
             <section class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-grafite-800 dark:bg-grafite-900">
                 <h2 class="font-semibold">Detalhes</h2>
-                <dl class="mt-3 grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-2 text-sm">
+                <dl class="mt-3 grid grid-cols-[6.5rem_minmax(0,1fr)] [&>dd]:min-w-0 [&>dd]:[overflow-wrap:anywhere] [&>dt]:[overflow-wrap:anywhere] gap-x-3 gap-y-2 text-sm">
                     <dt class="text-slate-500 dark:text-zinc-400">Número</dt><dd>#{{ $chamado->numero }}</dd>
                     <dt class="text-slate-500 dark:text-zinc-400">Tipo</dt><dd>{{ $chamado->tipoChamado?->nome }}</dd>
                     <dt class="text-slate-500 dark:text-zinc-400">Setor</dt><dd>{{ $chamado->setor?->sigla }}{{ $chamado->ramal ? ' · ramal '.$chamado->ramal : '' }}</dd>

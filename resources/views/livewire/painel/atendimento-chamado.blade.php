@@ -286,12 +286,12 @@
 
             <section class="{{ $cartao }} p-5">
                 <h2 class="font-semibold">Detalhes</h2>
-                <dl class="mt-3 grid grid-cols-[6.5rem_1fr] items-center gap-x-3 gap-y-2 text-sm">
+                <dl class="mt-3 grid grid-cols-[6.5rem_minmax(0,1fr)] [&>dd]:min-w-0 [&>dd]:[overflow-wrap:anywhere] [&>dt]:[overflow-wrap:anywhere] items-center gap-x-3 gap-y-2 text-sm">
                     <dt class="text-slate-500 dark:text-zinc-400">Status</dt><dd>{{ $status->rotulo() }}</dd>
                     <dt class="text-slate-500 dark:text-zinc-400"><label for="prioridade">Prioridade</label></dt>
                     <dd>
                         <select id="prioridade" wire:change="mudarPrioridade($event.target.value)" @disabled($fechado)
-                            class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-grafite-800 dark:bg-grafite-950">
+                            class="w-full min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-grafite-800 dark:bg-grafite-950">
                             @foreach (Prioridade::cases() as $p)
                                 <option value="{{ $p->value }}" @selected($chamado->prioridade === $p)>{{ $p->rotulo() }}{{ $chamado->prioridade_sugerida === $p ? ' (sugerida)' : '' }}</option>
                             @endforeach
