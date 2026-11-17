@@ -17,7 +17,7 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-A primeira vez demora alguns minutos, porque baixa as imagens e instala as dependências. Depois, abra **http://localhost:8080**. A página inicial mostra se o sistema e o banco de dados estão funcionando.
+A primeira vez demora alguns minutos, porque baixa as imagens e instala as dependências. Depois, abra **http://localhost:8080**, que leva ao login. Um administrador pode conferir o sistema e o banco de dados em **/status**.
 
 Comandos do dia a dia:
 

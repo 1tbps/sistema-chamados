@@ -11,9 +11,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-// Página temporária: confirma que o ambiente está funcionando.
-// Será substituída pelo portal do funcionário na Fase 2.
-Route::get('/', function () {
+// Endereço principal: quem já entrou vai para o portal ou o painel; os demais, para o login.
+Route::redirect('/', '/inicio');
+
+// Verificação do ambiente (versões, banco de dados). Só administradores.
+Route::middleware(['auth', 'can:administrar'])->get('/status', function () {
     try {
         $versao = DB::selectOne('select version() as v')->v;
         $banco = ['ok' => true, 'nome' => DB::connection()->getDatabaseName(), 'versao' => $versao];
@@ -22,7 +24,7 @@ Route::get('/', function () {
     }
 
     return view('welcome', ['banco' => $banco]);
-});
+})->name('status');
 
 // Login com Google ou com usuário e senha (contas criadas pela TI)
 Route::middleware('guest')->group(function () {

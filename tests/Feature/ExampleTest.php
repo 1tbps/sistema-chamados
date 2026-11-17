@@ -10,10 +10,16 @@ class ExampleTest extends TestCase
     /**
      * A basic test example.
      */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_endereco_principal_leva_ao_login(): void
     {
-        $response = $this->get('/');
+        $this->get('/')->assertRedirect('/inicio');
+        $this->get('/inicio')->assertRedirect(route('login'));
+    }
 
-        $response->assertStatus(200);
+    public function test_verificacao_do_ambiente_so_para_administrador(): void
+    {
+        $this->get('/status')->assertRedirect(route('login'));
+        $this->actingAs(\App\Models\User::factory()->make(['id' => 1]))->get('/status')->assertForbidden();
+        $this->actingAs(\App\Models\User::factory()->administrador()->make(['id' => 2]))->get('/status')->assertOk()->assertSee('Verificação do ambiente');
     }
 }

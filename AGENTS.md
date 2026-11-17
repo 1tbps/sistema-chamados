@@ -16,7 +16,7 @@ Tudo roda em Docker; não é preciso PHP, Composer ou Node instalados na máquin
 - Artisan, Composer e testes: `docker compose exec app php artisan ...`,
   `docker compose exec app composer ...`, `docker compose exec app php artisan test`
 - Dados de exemplo (só desenvolvimento, apaga o banco): `docker compose exec app php artisan migrate:fresh --seed`
-- A página inicial (http://localhost:8080) mostra se o app e o banco estão ok.
+- O endereço principal (http://localhost:8080) leva ao login. A verificação do ambiente (app e banco ok) fica em `/status`, só para administradores.
 - Só os artigos de exemplo da base e as respostas prontas de exemplo (não apaga nada):
   `docker compose exec app php artisan db:seed --class=BaseConhecimentoSeeder`
 - Login: http://localhost:8080/login (Google; credenciais `GOOGLE_*` no `.env`).
