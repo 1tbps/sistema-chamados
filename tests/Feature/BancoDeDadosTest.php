@@ -88,7 +88,9 @@ class BancoDeDadosTest extends TestCase
 
     public function test_unidades_oficiais_e_seeder_de_exemplo(): void
     {
-        $this->assertSame(98, Setor::where('ativo', true)->count());
+        $this->assertSame(100, Setor::where('ativo', true)->count()); // 98 da planilha + CGL e CONTR-SAS
+        $this->assertSame('COORD. DE GOVERNO LOCAL', Setor::firstWhere('sigla', 'CGL')->nome);
+        $this->assertTrue(Setor::where('sigla', 'CONTR-SAS')->exists());
         $this->assertSame('COORD. DE ADMINISTRACAO E FINANCAS', Setor::where('sigla', 'CAF')->value('nome'));
         $this->assertTrue(Setor::where('sigla', 'EXP-CPDU')->exists());
 

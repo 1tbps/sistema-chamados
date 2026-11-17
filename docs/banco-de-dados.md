@@ -57,6 +57,9 @@ Unidades administrativas oficiais da Subprefeitura (98, da planilha "Unidades
 Administrativas"), cadastradas pela migration `cadastra_unidades_administrativas`.
 O administrador pode ajustar depois; a pessoa escolhe a sua no primeiro acesso.
 Siglas repetidas na planilha ganharam a coordenadoria: `EXP-CPDU` e `SC-UTI`.
+Unidades criadas depois da planilha (migration `cadastra_cgl_e_contratos`, sem
+código): `CGL` (Coord. de Governo Local) e `CONTR-SAS` (Contratos, dentro da SAS,
+que não tem sigla oficial).
 
 | Coluna | Tipo | Observação |
 | --- | --- | --- |
