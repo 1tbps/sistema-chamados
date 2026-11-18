@@ -116,4 +116,27 @@ class PainelFilaTest extends TestCase
             ->set('busca', '#'.$doCarlos->numero)->assertSee('Monitor piscando')->assertDontSee('Senha bloqueada')
             ->set('aba', 'xyz')->assertSet('aba', 'todos');
     }
+
+    public function test_situacao_mostra_resolvidos_e_todos_os_chamados(): void
+    {
+        $aberto = $this->chamado(['assunto' => 'Chamado ainda aberto']);
+        $resolvido = $this->chamado(['assunto' => 'Chamado já resolvido', 'status' => 'resolvido', 'atendente_id' => $this->carlos->id, 'resolvido_em' => now()]);
+        $fechado = $this->chamado(['assunto' => 'Chamado já fechado', 'status' => 'fechado', 'atendente_id' => $this->paula->id, 'fechado_em' => now()]);
+
+        Livewire::actingAs($this->carlos)->test(Fila::class)
+            ->assertSee('Chamado ainda aberto')->assertDontSee('Chamado já resolvido');
+
+        Livewire::actingAs($this->carlos)->test(Fila::class)->set('situacao', 'encerrados')
+            ->assertDontSee('Chamado ainda aberto')->assertSee('Chamado já resolvido')->assertSee('Chamado já fechado')
+            ->assertSee('Resolvido em');
+
+        Livewire::actingAs($this->carlos)->test(Fila::class)->set('situacao', 'todos')
+            ->assertSee('Chamado ainda aberto')->assertSee('Chamado já resolvido')->assertSee('Chamado já fechado');
+
+        // Meus atendimentos já resolvidos
+        Livewire::actingAs($this->carlos)->test(Fila::class)->set('situacao', 'encerrados')->set('aba', 'meus')
+            ->assertSee('Chamado já resolvido')->assertDontSee('Chamado já fechado');
+
+        $this->actingAs($this->carlos)->get('/painel/fila?situacao=todos')->assertOk()->assertSee('Todos os chamados');
+    }
 }

@@ -1,5 +1,5 @@
 {{-- Fila de chamados da TI. Ver design/telas/*/08-fila-de-chamados.png --}}
-@extends('layouts.painel', ['titulo' => 'Fila de chamados', 'subtitulo' => 'Todos os chamados abertos da TI'])
+@extends('layouts.painel', ['titulo' => 'Fila de chamados', 'subtitulo' => 'Chamados da TI: em aberto, resolvidos e fechados'])
 
 @section('pagina')
     <div class="-mt-2 mb-5 flex justify-end">

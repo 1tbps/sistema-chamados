@@ -16,6 +16,14 @@
                 class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-4 pl-11 placeholder:text-slate-400 dark:border-grafite-800 dark:bg-grafite-900 dark:placeholder:text-zinc-500">
         </label>
         <label class="flex items-center gap-2 text-sm text-slate-600 dark:text-zinc-400">
+            Situação
+            <select wire:model.live="situacao" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-slate-900 dark:border-grafite-800 dark:bg-grafite-900 dark:text-zinc-100">
+                @foreach (\App\Livewire\Painel\Fila::SITUACOES as $chave => $rotulo)
+                    <option value="{{ $chave }}" @selected($situacao === $chave)>{{ $rotulo }}</option>
+                @endforeach
+            </select>
+        </label>
+        <label class="flex items-center gap-2 text-sm text-slate-600 dark:text-zinc-400">
             Ordenar por
             <select wire:model.live="ordem" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-slate-900 dark:border-grafite-800 dark:bg-grafite-900 dark:text-zinc-100">
                 @foreach (\App\Livewire\Painel\Fila::ORDENS as $chave => $rotulo)
@@ -64,6 +72,8 @@
                                     <span class="flex size-7 items-center justify-center rounded-full text-xs font-bold {{ $souEu ? 'bg-blue-700 text-white' : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300' }}">{{ $chamado->atendente->iniciais() }}</span>
                                     {{ $souEu ? 'Você ('.Str::before($chamado->atendente->nome, ' ').')' : $chamado->atendente->nome }}
                                 </span>
+                            @elseif (! $chamado->status->emAberto())
+                                <span class="text-slate-400 dark:text-zinc-500">—</span>
                             @else
                                 <button type="button" wire:click="assumir({{ $chamado->id }})" wire:loading.attr="disabled" wire:target="assumir({{ $chamado->id }})"
                                     class="rounded-lg border border-dashed border-orange-400 bg-orange-50 px-3 py-1.5 text-sm font-semibold text-orange-800 hover:bg-orange-100 dark:border-orange-700 dark:bg-orange-950/30 dark:text-orange-300 dark:hover:bg-orange-950/60">
@@ -76,8 +86,8 @@
                 @empty
                     <tr>
                         <td colspan="7" class="px-5 py-12 text-center">
-                            <p class="font-semibold">{{ $busca !== '' || $aba !== 'todos' ? 'Nenhum chamado encontrado' : 'Fila vazia' }}</p>
-                            <p class="mt-1 text-slate-500 dark:text-zinc-400">{{ $busca !== '' || $aba !== 'todos' ? 'Tente outra aba ou outra busca.' : 'Nenhum chamado em aberto. Bom trabalho!' }}</p>
+                            <p class="font-semibold">{{ $busca !== '' || $aba !== 'todos' || $situacao !== 'abertos' ? 'Nenhum chamado encontrado' : 'Fila vazia' }}</p>
+                            <p class="mt-1 text-slate-500 dark:text-zinc-400">{{ $busca !== '' || $aba !== 'todos' || $situacao !== 'abertos' ? 'Tente outra aba, situação ou busca.' : 'Nenhum chamado em aberto. Bom trabalho!' }}</p>
                         </td>
                     </tr>
                 @endforelse

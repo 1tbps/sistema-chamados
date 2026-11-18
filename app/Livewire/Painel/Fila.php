@@ -36,8 +36,18 @@ class Fila extends Component
         'antigos' => 'Mais antigos',
     ];
 
+    /** Situação do chamado: a fila normal mostra só os em aberto. */
+    public const SITUACOES = [
+        'abertos' => 'Em aberto',
+        'encerrados' => 'Resolvidos e fechados',
+        'todos' => 'Todos',
+    ];
+
     #[Url(except: 'todos')]
     public string $aba = 'todos';
+
+    #[Url(except: 'abertos')]
+    public string $situacao = 'abertos';
 
     #[Url(except: '')]
     public string $busca = '';
@@ -57,6 +67,9 @@ class Fila extends Component
         }
         if (! array_key_exists($this->ordem, self::ORDENS)) {
             $this->ordem = 'prazo';
+        }
+        if (! array_key_exists($this->situacao, self::SITUACOES)) {
+            $this->situacao = 'abertos';
         }
         $this->resetPage();
     }
@@ -109,7 +122,11 @@ class Fila extends Component
 
     private function base(): Builder
     {
-        return Chamado::query()->whereIn('status', self::statusEmAberto());
+        return match ($this->situacao) {
+            'encerrados' => Chamado::query()->whereIn('status', [StatusChamado::Resolvido, StatusChamado::Fechado]),
+            'todos' => Chamado::query(),
+            default => Chamado::query()->whereIn('status', self::statusEmAberto()),
+        };
     }
 
     private function aplicarAba(Builder $q, string $aba): Builder
@@ -117,7 +134,7 @@ class Fila extends Component
         return match ($aba) {
             'sem_atendente' => $q->whereNull('atendente_id'),
             'meus' => $q->where('atendente_id', Auth::id()),
-            'estourados' => $q->where('status', '!=', StatusChamado::AguardandoFuncionario)
+            'estourados' => $q->whereIn('status', [StatusChamado::Aberto, StatusChamado::EmAtendimento])
                 ->whereNotNull('solucao_ate')->where('solucao_ate', '<', now()),
             default => $q,
         };
@@ -139,7 +156,9 @@ class Fila extends Component
                 ->orWhere('assunto', 'like', "%$busca%")
                 ->orWhereHas('solicitante', fn ($p) => $p->where('nome', 'like', "%$busca%")->orWhere('email', 'like', "%$busca%"))));
 
-        match ($this->ordem) {
+        // Fora da fila em aberto, o prazo não faz sentido: "Prazo" vira "mais recentes".
+        $ordem = $this->situacao !== 'abertos' && $this->ordem === 'prazo' ? 'recentes' : $this->ordem;
+        match ($ordem) {
             'prioridade' => $consulta->orderByRaw($casoPrioridade)->oldest(),
             'recentes' => $consulta->latest(),
             'antigos' => $consulta->oldest(),
@@ -157,6 +176,12 @@ class Fila extends Component
     /** Texto e cor da coluna Prazo. */
     public static function prazo(Chamado $chamado): array
     {
+        if ($chamado->status === StatusChamado::Fechado) {
+            return ['Fechado em '.($chamado->fechado_em ?? $chamado->updated_at)->format('d/m'), 'text-slate-500 dark:text-zinc-400'];
+        }
+        if ($chamado->status === StatusChamado::Resolvido) {
+            return ['Resolvido em '.($chamado->resolvido_em ?? $chamado->updated_at)->format('d/m'), 'text-slate-500 dark:text-zinc-400'];
+        }
         if ($chamado->status->pausaSla()) {
             return ['Pausado', 'text-slate-500 dark:text-zinc-400'];
         }

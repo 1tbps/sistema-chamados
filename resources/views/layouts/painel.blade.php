@@ -11,8 +11,10 @@
     $totalPendentes = \App\Models\User::where('situacao', \App\Enums\SituacaoCadastro::Pendente)->whereNotNull('setor_id')->count();
     $item = fn (bool $ativo) => 'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] '
         .($ativo ? 'bg-blue-700 font-semibold text-white' : 'text-slate-200 hover:bg-white/10');
-    $naFila = request()->routeIs('painel.fila') && request()->query('aba') !== 'meus';
-    $nosMeus = request()->routeIs('painel.fila') && request()->query('aba') === 'meus';
+    $naFilaRota = request()->routeIs('painel.fila');
+    $nosTodos = $naFilaRota && request()->query('situacao') === 'todos' && request()->query('aba') !== 'meus';
+    $nosMeus = $naFilaRota && request()->query('aba') === 'meus';
+    $naFila = $naFilaRota && ! $nosMeus && ! $nosTodos;
 @endphp
 <div class="lg:flex lg:min-h-screen">
     <aside class="flex flex-col bg-marinho print:hidden text-white lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 dark:border-r dark:border-grafite-800 dark:bg-marinho-escuro">
@@ -39,6 +41,10 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
                 <span class="flex-1">Meus atendimentos</span>
                 @if ($totalMeus) <span class="text-xs text-slate-300">{{ $totalMeus }}</span> @endif
+            </a>
+            <a href="{{ route('painel.fila', ['situacao' => 'todos']) }}" class="{{ $item($nosTodos) }} shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                <span class="flex-1">Todos os chamados</span>
             </a>
             <a href="{{ route('painel.cadastros') }}" class="{{ $item(request()->routeIs('painel.cadastros')) }} shrink-0">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>
