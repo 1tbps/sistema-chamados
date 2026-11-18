@@ -65,7 +65,8 @@ class Dashboard extends Component
             ],
             'porSetor' => $porSetor,
             'porTipo' => $porTipo,
-            'totalTipos' => max(1, $totalTipos),
+            'totalTipos' => $totalTipos,
+            'outrosTipos' => max(0, $totalTipos - (int) $porTipo->sum('total')),
             'porPrioridade' => $porPrioridade,
             'resolvidosPelaBase' => (int) Artigo::sum('resolveu_sem_chamado'),
             'urgentes' => (clone $naFila)->with(['solicitante', 'setor', 'atendente'])

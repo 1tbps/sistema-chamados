@@ -39,3 +39,16 @@
     html, body { background: white !important; color: #0f172a !important; }
     @page { margin: 12mm; }
 }
+
+/* Cores dos gráficos do painel (paleta categórica validada para daltonismo,
+   claro sobre branco e escuro sobre grafite-900). Ordem fixa: 1, 2, 3... */
+.viz {
+    --serie-1: #2a78d6; --serie-2: #eb6834; --serie-3: #1baf7a;
+    --serie-4: #eda100; --serie-5: #e87ba4; --serie-6: #008300;
+    --serie-outros: #a8a79f;
+}
+[data-theme=dark] .viz {
+    --serie-1: #3987e5; --serie-2: #d95926; --serie-3: #199e70;
+    --serie-4: #c98500; --serie-5: #d55181; --serie-6: #0ca30c;
+    --serie-outros: #6b6a64;
+}
