@@ -140,4 +140,19 @@ class LoginSenhaTest extends TestCase
 
         $this->actingAs($tecnico)->get('/senha')->assertNotFound();
     }
+
+    public function test_formulario_velho_volta_com_aviso_em_vez_de_419(): void
+    {
+        // Simula o token de um formulário que ficou aberto enquanto a sessão mudou.
+        // Nos testes o Laravel não confere o CSRF; fora do ambiente "testing" confere.
+        $this->app['env'] = 'local';
+        $this->get('/login');
+        $this->from('/login')->post('/login', ['_token' => 'velho', 'email' => 'fulano', 'senha' => 'x'])
+            ->assertRedirect('/login')->assertSessionHas('erro', fn ($m) => str_contains($m, 'expirou'))
+            ->assertSessionHasInput('email', 'fulano')->assertSessionMissing('_old_input.senha');
+
+        $ana = User::factory()->create();
+        $this->actingAs($ana)->post('/sair', ['_token' => 'velho'])->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
 }

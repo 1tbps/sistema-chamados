@@ -54,7 +54,7 @@
         @if ($editandoId && ($editando = $pessoas->firstWhere('id', $editandoId) ?? \App\Models\User::find($editandoId)))
             @php($ehAd = $editando->tipo_conta === \App\Enums\TipoConta::Ad)
             @php($ehLocal = $editando->tipo_conta === \App\Enums\TipoConta::Local)
-            <form wire:submit="salvarEdicao" class="mt-4 rounded-xl border border-blue-200 bg-blue-50/50 p-4 dark:border-blue-900/60 dark:bg-blue-950/20">
+            <form wire:submit="salvarEdicao" wire:key="editar-{{ $editandoId }}" x-data x-init="$el.scrollIntoView({ behavior: 'smooth', block: 'center' }); $el.querySelector('input:not([disabled]), select')?.focus({ preventScroll: true })" class="mt-4 rounded-xl border border-blue-200 bg-blue-50/50 p-4 dark:border-blue-900/60 dark:bg-blue-950/20">
                 <p class="font-semibold">Editar cadastro de {{ $editando->nome }} <span class="font-normal text-sm text-slate-500 dark:text-zinc-400">· {{ $editando->tipo_conta->rotulo() }}</span></p>
                 <div class="mt-3 grid gap-3 sm:grid-cols-2">
                     <label class="block"><span class="text-sm font-semibold">Nome</span>

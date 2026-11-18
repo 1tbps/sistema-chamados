@@ -15,8 +15,8 @@
         </div>
 
         <div class="flex items-center gap-3">
-            @include('partials.logo', ['tamanho' => 'size-11'])
-            <span class="font-display text-lg font-semibold">{{ \App\Support\Aparencia::nome() }}</span>
+            @include('partials.logo', ['tamanho' => 'size-12'])
+            <span class="font-display text-2xl font-semibold">{{ \App\Support\Aparencia::nome() }}</span>
         </div>
 
         <div class="hidden max-w-[30rem] lg:block">
@@ -47,6 +47,9 @@
         </button>
 
         <div class="w-full max-w-md">
+            @if (session('erro') && ! request()->routeIs('login'))
+                <p role="alert" class="mb-4 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-900 dark:border-orange-900/60 dark:bg-orange-950/30 dark:text-orange-200">{{ session('erro') }}</p>
+            @endif
             @yield('formulario')
 
             <p class="mt-8 text-sm text-slate-500 dark:text-zinc-400">Acesso restrito a pessoas autorizadas.</p>

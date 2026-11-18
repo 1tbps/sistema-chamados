@@ -17,4 +17,9 @@ class Setor extends Model
     {
         return $this->hasMany(User::class);
     }
+
+    public function chamados(): HasMany
+    {
+        return $this->hasMany(Chamado::class);
+    }
 }

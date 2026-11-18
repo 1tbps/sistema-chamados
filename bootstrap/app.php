@@ -28,4 +28,24 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        // 419 (formulário velho: a página ficou aberta enquanto a sessão mudou, por
+        // exemplo ao entrar ou sair em outra aba). Em vez da página "Page Expired":
+        // no Sair, sai mesmo; nos outros formulários, volta com um aviso para tentar de novo.
+        // Pedidos do Livewire (JSON) seguem o tratamento dele.
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, Request $request) {
+            if ($e->getStatusCode() !== 419 || $request->expectsJson()) {
+                return null;
+            }
+            if ($request->routeIs('sair')) {
+                \Illuminate\Support\Facades\Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('login');
+            }
+
+            return redirect()->back(fallback: route('login'))
+                ->withInput($request->except(['_token', 'senha', 'senha_atual', 'senha_confirmation', 'password']))
+                ->with('erro', 'A página estava aberta havia algum tempo e expirou. Tente de novo.');
+        });
     })->create();
