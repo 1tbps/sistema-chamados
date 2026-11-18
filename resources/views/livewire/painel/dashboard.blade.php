@@ -41,12 +41,13 @@
         @endforeach
     </div>
 
-    <div class="grid items-start gap-6 xl:grid-cols-[1.6fr_1fr]">
+    {{-- Os três gráficos lado a lado (dois em telas médias, um no celular) --}}
+    <div class="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
         {{-- Por setor: barras ordenadas, uma cor para cada setor --}}
         <section class="{{ $cartao }} p-6">
-            <div class="flex items-baseline justify-between gap-2">
-                <h2 class="font-display text-lg font-semibold">Chamados por setor</h2>
-                <span class="text-sm text-slate-500 dark:text-zinc-400">últimos 30 dias</span>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                <h2 class="font-display text-lg font-semibold whitespace-nowrap">Chamados por setor</h2>
+                <span class="whitespace-nowrap text-sm text-slate-500 dark:text-zinc-400">últimos 30 dias</span>
             </div>
             @if ($porSetor->isEmpty())
                 <p class="mt-4 text-sm text-slate-500 dark:text-zinc-400">Nenhum chamado nos últimos 30 dias.</p>
@@ -65,11 +66,11 @@
             @endif
         </section>
 
-        {{-- Fila por prioridade: barra segmentada + legenda com números --}}
+        {{-- Fila por prioridade: rosca em tons de laranja (escala ordenada) --}}
         <section class="{{ $cartao }} p-6">
-            <div class="flex items-baseline justify-between gap-2">
-                <h2 class="font-display text-lg font-semibold">Fila por prioridade</h2>
-                <span class="text-sm text-slate-500 dark:text-zinc-400">{{ $kpis['abertos'] }} na fila</span>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                <h2 class="font-display text-lg font-semibold whitespace-nowrap">Fila por prioridade</h2>
+                <span class="whitespace-nowrap text-sm text-slate-500 dark:text-zinc-400">{{ $kpis['abertos'] }} na fila</span>
             </div>
             @if ($kpis['abertos'] === 0)
                 <p class="mt-4 text-sm text-slate-500 dark:text-zinc-400">Fila vazia.</p>
@@ -83,32 +84,33 @@
                 </div>
             @endif
         </section>
+
+        {{-- Problemas mais comuns --}}
+        <section class="{{ $cartao }} p-6 lg:col-span-2 xl:col-span-1">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                <h2 class="font-display text-lg font-semibold whitespace-nowrap">Problemas mais comuns</h2>
+                <span class="whitespace-nowrap text-sm text-slate-500 dark:text-zinc-400">últimos 30 dias</span>
+            </div>
+            @if ($porTipo->isEmpty())
+                <p class="mt-4 text-sm text-slate-500 dark:text-zinc-400">Nenhum chamado nos últimos 30 dias.</p>
+            @else
+                <div class="mt-4">
+                    @include('partials.rosca', [
+                        'titulo' => 'Problemas mais comuns',
+                        'centro' => $totalTipos === 1 ? 'chamado' : 'chamados',
+                        'fatias' => $porTipo->values()->map(fn ($l, $i) => ['rotulo' => $l->rotulo, 'total' => (int) $l->total, 'cor' => 'var(--serie-'.($i + 1).')'])
+                            ->when($outrosTipos > 0, fn ($c) => $c->push(['rotulo' => 'Outros', 'total' => $outrosTipos, 'cor' => 'var(--serie-outros)']))->all(),
+                    ])
+                </div>
+            @endif
+        </section>
     </div>
 
-    {{-- Problemas mais comuns --}}
-    <section class="{{ $cartao }} p-6">
-        <div class="flex items-baseline justify-between gap-2">
-            <h2 class="font-display text-lg font-semibold">Problemas mais comuns</h2>
-            <span class="text-sm text-slate-500 dark:text-zinc-400">últimos 30 dias</span>
-        </div>
-        @if ($porTipo->isEmpty())
-            <p class="mt-4 text-sm text-slate-500 dark:text-zinc-400">Nenhum chamado nos últimos 30 dias.</p>
-        @else
-            <div class="mt-4 max-w-xl">
-                @include('partials.rosca', [
-                    'titulo' => 'Problemas mais comuns',
-                    'centro' => $totalTipos === 1 ? 'chamado' : 'chamados',
-                    'fatias' => $porTipo->values()->map(fn ($l, $i) => ['rotulo' => $l->rotulo, 'total' => (int) $l->total, 'cor' => 'var(--serie-'.($i + 1).')'])
-                        ->when($outrosTipos > 0, fn ($c) => $c->push(['rotulo' => 'Outros', 'total' => $outrosTipos, 'cor' => 'var(--serie-outros)']))->all(),
-                ])
-            </div>
-        @endif
-        @if ($resolvidosPelaBase > 0)
-            <p class="mt-5 rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:bg-blue-950/30 dark:text-blue-200">
-                A base de conhecimento já resolveu <strong>{{ $resolvidosPelaBase }} {{ $resolvidosPelaBase === 1 ? 'problema' : 'problemas' }}</strong> sem abrir chamado.
-            </p>
-        @endif
-    </section>
+    @if ($resolvidosPelaBase > 0)
+        <p class="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:bg-blue-950/30 dark:text-blue-200">
+            A base de conhecimento já resolveu <strong>{{ $resolvidosPelaBase }} {{ $resolvidosPelaBase === 1 ? 'problema' : 'problemas' }}</strong> sem abrir chamado.
+        </p>
+    @endif
 
     {{-- Mais urgentes --}}
     <section class="{{ $cartao }}">

@@ -10,8 +10,10 @@
     $folga = $visiveis->count() > 1 ? 0.8 : 0; // fresta entre as fatias (em % da volta)
     $inicio = 0;
 @endphp
-<div class="viz flex flex-col items-center gap-5 sm:flex-row sm:items-center">
-    <div class="relative size-40 shrink-0">
+{{-- Legenda ao lado quando o cartão é largo; embaixo quando é estreito (container query). --}}
+<div class="viz @container">
+<div class="flex flex-col items-center gap-5 @sm:flex-row">
+    <div class="relative size-36 shrink-0">
         <svg viewBox="0 0 42 42" class="size-full -rotate-90" role="img" aria-label="{{ $titulo }}: {{ collect($fatias)->map(fn ($f) => $f['rotulo'].' '.$f['total'])->implode(', ') }}">
             <circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="6" class="stroke-slate-100 dark:stroke-grafite-800" />
             @foreach ($visiveis as $f)
@@ -38,4 +40,5 @@
             </li>
         @endforeach
     </ul>
+</div>
 </div>
