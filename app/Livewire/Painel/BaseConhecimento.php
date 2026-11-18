@@ -165,7 +165,7 @@ class BaseConhecimento extends Component
         return $lista->isEmpty() ? null : mb_substr($lista->implode(', '), 0, 255);
     }
 
-    public static function slugUnico(string $titulo): string
+    private static function slugUnico(string $titulo): string
     {
         $base = Str::slug(Str::limit($titulo, 180, '')) ?: 'artigo';
         $slug = $base;

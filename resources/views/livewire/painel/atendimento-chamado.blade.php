@@ -77,9 +77,9 @@
 
     @if ($resolvendo)
         <form wire:submit="resolver" class="mt-4 {{ $cartao }} border-emerald-200 p-4 dark:border-emerald-900/60">
-            <label for="solucao" class="text-sm font-semibold">O que foi feito para resolver? (passo a passo)</label>
-            <p class="text-sm text-slate-500 dark:text-zinc-400">Descreva o procedimento: ele vai para a base de conhecimento (Interno TI) para toda a equipe. A pessoa recebe a confirmação para encerrar.</p>
-            <textarea id="solucao" wire:model="solucao" rows="5" maxlength="5000" class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-grafite-800 dark:bg-grafite-950"></textarea>
+            <label for="solucao" class="text-sm font-semibold">O que resolveu o problema?</label>
+            <p class="text-sm text-slate-500 dark:text-zinc-400">Fica no histórico e ajuda a equipe em atendimentos parecidos. A pessoa recebe a confirmação para encerrar.</p>
+            <textarea id="solucao" wire:model="solucao" rows="3" maxlength="5000" class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-grafite-800 dark:bg-grafite-950"></textarea>
             @error('solucao') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
             <div class="mt-3 flex gap-2">
                 <button type="submit" class="rounded-xl bg-emerald-700 px-4 py-2.5 font-semibold text-white hover:bg-emerald-800">Resolver</button>
@@ -170,10 +170,7 @@
                 <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
                     <p class="text-sm font-bold text-emerald-800 uppercase dark:text-emerald-300">Solução registrada</p>
                     <p class="mt-1 whitespace-pre-line">{{ $chamado->solucao }}</p>
-                    @php($artigoDaSolucao = \App\Models\Artigo::where('chamado_origem_id', $chamado->id)->first())
-                    @if ($artigoDaSolucao)
-                        <a href="{{ route('painel.base', ['artigo' => $artigoDaSolucao->id]) }}" class="mt-3 inline-block rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 dark:border-emerald-900 dark:bg-grafite-900 dark:text-emerald-300">Ver na base de conhecimento</a>
-                    @else
+                    @if (! \App\Models\Artigo::where('chamado_origem_id', $chamado->id)->exists())
                         <a href="{{ route('painel.base', ['do_chamado' => $chamado->numero]) }}" class="mt-3 inline-block rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 dark:border-emerald-900 dark:bg-grafite-900 dark:text-emerald-300">Salvar esta solução na base</a>
                     @endif
                 </div>
