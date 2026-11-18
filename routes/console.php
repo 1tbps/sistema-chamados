@@ -226,3 +226,20 @@ Artisan::command('chamados:ad-teste {usuario : Usuário da rede}', function (\Ap
     return 0;
 })->purpose('Testa usuário e senha da rede no AD');
 
+
+// Leva para a base de conhecimento (Interno TI) as soluções de chamados já resolvidos
+// antes de isso ser automático. Não duplica: pula chamado que já tem artigo.
+Artisan::command('chamados:solucoes-para-base', function () {
+    $total = 0;
+    \App\Models\Chamado::query()
+        ->whereIn('status', [\App\Enums\StatusChamado::Resolvido, \App\Enums\StatusChamado::Fechado])
+        ->whereNotNull('solucao')->whereNotNull('atendente_id')
+        ->whereNotIn('id', \App\Models\Artigo::whereNotNull('chamado_origem_id')->select('chamado_origem_id'))
+        ->orderBy('id')
+        ->each(function ($chamado) use (&$total) {
+            if (\App\Support\SolucaoNaBase::registrar($chamado)) {
+                $total++;
+            }
+        });
+    $this->info("$total ".($total === 1 ? 'solução levada' : 'soluções levadas').' para a base de conhecimento.');
+})->purpose('Cria artigos internos a partir das soluções de chamados já resolvidos');

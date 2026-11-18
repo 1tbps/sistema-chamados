@@ -189,7 +189,7 @@ class AtendimentoChamado extends Component
 
     public function resolver(): void
     {
-        $this->validate(['solucao' => ['required', 'string', 'min:5', 'max:5000']], [], ['solucao' => 'solução']);
+        $this->validate(['solucao' => ['required', 'string', 'min:15', 'max:5000']], [], ['solucao' => 'procedimento']);
         $chamado = $this->chamado();
         abort_if($chamado->status === StatusChamado::Fechado, 403);
 
@@ -207,6 +207,8 @@ class AtendimentoChamado extends Component
         $chamado->solucao = $solucao;
         $this->mudarStatus($chamado, StatusChamado::Resolvido);
         $chamado->save();
+        // O procedimento vai para a base de conhecimento (Interno TI) para toda a equipe.
+        \App\Support\SolucaoNaBase::registrar($chamado, Auth::id());
     }
 
     public function transferir(): void

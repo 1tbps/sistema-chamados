@@ -55,7 +55,8 @@ erDiagram
 ### `setores`
 Unidades administrativas oficiais da Subprefeitura (98, da planilha "Unidades
 Administrativas"), cadastradas pela migration `cadastra_unidades_administrativas`.
-O administrador pode ajustar depois; a pessoa escolhe a sua no primeiro acesso.
+O administrador cadastra, edita e desativa em Configurações › Setores (setor com
+pessoas ou chamados não é excluído, só desativado); a pessoa escolhe o seu no primeiro acesso.
 Siglas repetidas na planilha ganharam a coordenadoria: `EXP-CPDU` e `SC-UTI`.
 Unidades criadas depois da planilha (migration `cadastra_cgl_e_contratos`, sem
 código): `CGL` (Coord. de Governo Local) e `CONTR-SAS` (Contratos, dentro da SAS,
@@ -276,7 +277,7 @@ quem pode ver (anexo de nota interna só a TI).
 | tipo_chamado_id | FK tipos_chamado, nulo | |
 | autor_id | FK users | |
 | aprovado_por_id | FK users, nulo | coordenador que aprovou |
-| chamado_origem_id | FK chamados, nulo | quando veio de "Salvar esta solução na base" |
+| chamado_origem_id | FK chamados, nulo | chamado de onde veio: todo chamado resolvido gera (ou atualiza) um artigo `interno` publicado (`App\Support\SolucaoNaBase`); antigos: `php artisan chamados:solucoes-para-base` |
 | publicado_em | datetime, nulo | |
 | visualizacoes | int | |
 | resolveu_sem_chamado | int | vezes em que a pessoa desistiu de abrir chamado após ler |

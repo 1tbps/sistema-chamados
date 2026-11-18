@@ -181,4 +181,45 @@ class PainelAtendimentoTest extends TestCase
         $this->tela($this->paula, $chamado);
         $this->tela($this->carlos, $chamado)->assertSee('Paula Ramos também está vendo agora');
     }
+
+    public function test_solucao_vai_para_a_base_interna_para_toda_a_ti(): void
+    {
+        $chamado = $this->chamado(['status' => 'em_atendimento', 'atendente_id' => $this->carlos->id]);
+        \App\Models\Mensagem::create(['chamado_id' => $chamado->id, 'autor_id' => $this->carlos->id,
+            'tipo' => TipoMensagem::NotaInterna, 'corpo' => 'Fila do spooler travada no servidor.', 'origem' => 'painel']);
+
+        $this->tela($this->carlos, $chamado)
+            ->set('resolvendo', true)
+            ->set('solucao', 'Reiniciei o spooler e reinstalei o driver.')
+            ->call('resolver')->assertHasNoErrors()
+            ->assertSee('Ver na base de conhecimento');
+
+        $artigo = \App\Models\Artigo::where('chamado_origem_id', $chamado->id)->sole();
+        $this->assertSame(\App\Enums\VisibilidadeArtigo::Interno, $artigo->visibilidade);
+        $this->assertSame(\App\Enums\SituacaoArtigo::Publicado, $artigo->situacao);
+        $this->assertStringContainsString('Reiniciei o spooler', $artigo->conteudo);
+        $this->assertStringContainsString('Fila do spooler travada', $artigo->conteudo);
+
+        // Outro técnico encontra na base; o funcionário não.
+        Livewire::actingAs($this->paula)->test(\App\Livewire\Painel\BaseConhecimento::class)
+            ->assertSee('Impressora do 2º andar não imprime');
+        $this->actingAs($this->maria)->get('/base')->assertDontSee('/base/'.$artigo->slug);
+        $this->actingAs($this->maria)->get('/base/'.$artigo->slug)->assertNotFound();
+
+        // Reaberto e resolvido de novo: o mesmo artigo ganha o novo procedimento.
+        $this->tela($this->carlos, $chamado->fresh())->call('reabrir')
+            ->set('resolvendo', true)->set('solucao', 'Troquei o cabo de rede da impressora.')->call('resolver');
+        $this->assertSame(1, \App\Models\Artigo::where('chamado_origem_id', $chamado->id)->count());
+        $this->assertStringContainsString('Troquei o cabo de rede', $artigo->fresh()->conteudo);
+    }
+
+    public function test_comando_leva_solucoes_antigas_para_a_base(): void
+    {
+        $this->chamado(['status' => 'fechado', 'atendente_id' => $this->carlos->id, 'solucao' => 'Toner trocado e fila limpa.']);
+        $this->chamado(['status' => 'em_atendimento', 'atendente_id' => $this->carlos->id]);
+
+        $this->artisan('chamados:solucoes-para-base')->expectsOutputToContain('1 solução levada')->assertSuccessful();
+        $this->artisan('chamados:solucoes-para-base')->expectsOutputToContain('0 soluções levadas')->assertSuccessful();
+        $this->assertSame(1, \App\Models\Artigo::count());
+    }
 }
