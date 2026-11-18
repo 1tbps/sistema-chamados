@@ -56,6 +56,15 @@ nano .env   # preencha: APP_URL, DOMINIO, senhas do banco, Google
    ```powershell
    Add-DnsServerResourceRecordA -ZoneName rede.sp -Name SMSPMPC002 -IPv4Address 10.21.176.8 -CreatePtr
    ```
+   Sem acesso ao DNS do AD, o próprio servidor pode anunciar o nome na rede local
+   (só para computadores da mesma rede/faixa de IP; é o que está ligado no SMSPMPC002):
+   - LLMNR e mDNS pelo systemd-resolved: `/etc/systemd/resolved.conf.d/anunciar-nome.conf`
+     e `/etc/systemd/network/eth0.network.d/anunciar-nome.conf` (`LLMNR=yes`,
+     `MulticastDNS=yes`; arquivos à parte porque o `eth0.network` é gerado pelo Proxmox).
+   - NetBIOS pelo Samba, só o `nmbd` (`netbios name = SMSPMPC002` em `/etc/samba/smb.conf`);
+     o compartilhamento de arquivos fica desligado: `systemctl mask smbd samba-ad-dc`.
+   - Teste a partir de outra máquina Linux: `nmblookup SMSPMPC002`; no Windows, abra
+     `http://SMSPMPC002`.
 3. O Caddy gera um certificado próprio. Para os navegadores não avisarem, instale a raiz nos
    computadores (por política de grupo, se houver):
    ```bash
