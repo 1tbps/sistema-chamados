@@ -119,4 +119,26 @@ class BaseConhecimentoTest extends TestCase
         Livewire::actingAs($this->coordenador)->test(BaseConhecimento::class)->call('arquivar', $artigo->id);
         $this->assertSame(SituacaoArtigo::Arquivado, $artigo->fresh()->situacao);
     }
+
+    public function test_enderecos_soltos_viram_links_com_interrogacao(): void
+    {
+        $html = fn (string $t) => \App\Models\Artigo::markdownParaHtml($t);
+
+        // O "?" no fim faz parte do endereço; aspas e ponto final não.
+        $this->assertStringContainsString('href="http://portalsdwan.prodam:1000/login?"',
+            $html('Entre na página "http://portalsdwan.prodam:1000/login?" coloque usuário e senha.'));
+        $this->assertStringContainsString('href="http://portalsdwan.prodam:1000/login?">http://portalsdwan.prodam:1000/login?</a> coloque',
+            $html('Entre na página http://portalsdwan.prodam:1000/login? coloque'));
+        $this->assertStringContainsString('href="https://exemplo.gov.br/a?b=1">https://exemplo.gov.br/a?b=1</a>.',
+            $html('Veja https://exemplo.gov.br/a?b=1.'));
+        $this->assertStringContainsString('href="http://www.prodam.sp.gov.br">www.prodam.sp.gov.br</a>,',
+            $html('Site www.prodam.sp.gov.br, depois'));
+        $this->assertStringContainsString('href="http://intranet/x">http://intranet/x</a>)', $html('(veja http://intranet/x)'));
+
+        // Links com nome e trechos de código continuam como estão.
+        $this->assertStringContainsString('href="http://portal:1000/login?">Portal SD-WAN</a>',
+            $html('[Portal SD-WAN](http://portal:1000/login?)'));
+        $this->assertStringContainsString('<code>http://nao-link?</code>', $html('Digite `http://nao-link?` no campo'));
+        $this->assertStringNotContainsString('href="javascript', $html('javascript:alert(1) e <javascript:alert(1)>'));
+    }
 }

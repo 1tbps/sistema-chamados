@@ -87,9 +87,15 @@
             <label class="block"><span class="text-sm font-semibold">Palavras-chave</span><input type="text" wire:model="palavrasChave" value="{{ $palavrasChave }}" placeholder="impressora, imprimir, fila, toner" class="{{ $campo }}">
                 <span class="mt-1 block text-sm text-slate-500 dark:text-zinc-400">Separadas por vírgula. Ajudam a sugerir o artigo enquanto a pessoa digita o problema.</span></label>
             <label class="block"><span class="text-sm font-semibold">Passo a passo</span>
-                <textarea wire:model="conteudo" rows="9" class="{{ $campo }} font-mono text-sm" placeholder="1. Confira se a impressora está ligada.&#10;2. ...">{{ $conteudo }}</textarea>
-                <span class="mt-1 block text-sm text-slate-500 dark:text-zinc-400">Numere os passos (1. 2. 3.). <code>**texto**</code> deixa em negrito.</span>
+                <textarea wire:model.live.debounce.600ms="conteudo" rows="9" class="{{ $campo }} font-mono text-sm" placeholder="1. Confira se a impressora está ligada.&#10;2. ...">{{ $conteudo }}</textarea>
+                <span class="mt-1 block text-sm text-slate-500 dark:text-zinc-400">Numere os passos (1. 2. 3.). <code>**texto**</code> deixa em negrito. Endereços (http://... ou www....) viram links; para dar um nome ao link: <code>[Portal SD-WAN](http://endereco)</code>.</span>
                 @error('conteudo')<span class="{{ $erro }}">{{ $message }}</span>@enderror</label>
+            @if (trim($conteudo) !== '')
+                <div>
+                    <p class="text-sm font-semibold">Como fica para quem lê</p>
+                    <div class="artigo mt-1 max-h-96 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4 text-[15px] dark:border-grafite-800 dark:bg-grafite-950">{!! \App\Models\Artigo::markdownParaHtml($conteudo) !!}</div>
+                </div>
+            @endif
 
             <div class="flex flex-wrap justify-end gap-2">
                 @if ($atual && $atual->situacao !== \App\Enums\SituacaoArtigo::Arquivado)

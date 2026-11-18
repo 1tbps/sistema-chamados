@@ -33,7 +33,65 @@ class Artigo extends Model
     /** Conteúdo em Markdown convertido para HTML seguro (sem HTML digitado). */
     public function conteudoHtml(): string
     {
-        return (string) \Illuminate\Support\Str::markdown($this->conteudo, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
+        return self::markdownParaHtml((string) $this->conteudo);
+    }
+
+    /**
+     * Markdown para HTML seguro (sem HTML digitado). Endereços soltos viram links
+     * (http://..., www....) e links para fora do sistema abrem em nova aba.
+     */
+    public static function markdownParaHtml(string $texto): string
+    {
+        return (string) \Illuminate\Support\Str::markdown(self::marcarEnderecos($texto), [
+            'html_input' => 'strip',
+            'allow_unsafe_links' => false,
+            'external_link' => [
+                'internal_hosts' => array_values(array_filter([parse_url((string) config('app.url'), PHP_URL_HOST), request()->getHost()])),
+                'open_in_new_window' => true,
+                'nofollow' => '',
+                'noopener' => 'external',
+                'noreferrer' => 'external',
+            ],
+        ], [new \League\CommonMark\Extension\ExternalLink\ExternalLinkExtension]);
+    }
+
+    /**
+     * Transforma endereços soltos em links explícitos antes do Markdown. O
+     * autolink padrão deixa de fora um "?" no fim ("…/login?"), que em vários
+     * sistemas faz parte do endereço; aqui só ficam de fora . , ; : ! e o ")"
+     * sem par. Trechos de código (`...`) e links já escritos ficam como estão.
+     */
+    private static function marcarEnderecos(string $texto): string
+    {
+        $partes = preg_split('/(`+[^`]*`+)/', $texto, -1, PREG_SPLIT_DELIM_CAPTURE);
+
+        foreach ($partes as $i => $parte) {
+            if ($i % 2 === 1) {
+                continue; // código
+            }
+            $partes[$i] = preg_replace_callback(
+                '~(?<![\w(<\[/@.-])(https?://|www\.)[^\s<>"\'`\[\]{}]+~i',
+                function (array $m) {
+                    $url = $m[0];
+                    $sobra = '';
+                    while ($url !== '' && (strpbrk(substr($url, -1), '.,;:!\'"') !== false
+                        || (str_ends_with($url, ')') && substr_count($url, '(') < substr_count($url, ')')))) {
+                        $sobra = substr($url, -1).$sobra;
+                        $url = substr($url, 0, -1);
+                    }
+                    if (preg_match('~^(https?://|www\.)$~i', $url)) {
+                        return $m[0];
+                    }
+
+                    return stripos($url, 'www.') === 0
+                        ? '['.addcslashes($url, '\\_*[]`~').'](<http://'.$url.'>)'.$sobra
+                        : '<'.$url.'>'.$sobra;
+                },
+                $parte,
+            );
+        }
+
+        return implode('', $partes);
     }
 
     public function tipoChamado(): BelongsTo
