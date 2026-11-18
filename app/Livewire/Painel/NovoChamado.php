@@ -57,9 +57,27 @@ class NovoChamado extends Component
 
     public bool $assumir = true;
 
+    /** Coordenador e administrador escolhem quem atende ('' = fica na fila). */
+    public string $atendenteId = '';
+
     public function mount(): void
     {
         abort_unless(Auth::user()->ehEquipeTi(), 403);
+        $this->atendenteId = (string) Auth::id();
+    }
+
+    /** Coordenador e administrador podem atribuir o chamado a outro técnico já na abertura. */
+    #[Computed]
+    public function podeAtribuir(): bool
+    {
+        return in_array(Auth::user()->perfil, [Perfil::Coordenador, Perfil::Administrador], true);
+    }
+
+    #[Computed]
+    public function tecnicos()
+    {
+        return User::whereIn('perfil', [Perfil::Tecnico, Perfil::Coordenador, Perfil::Administrador])
+            ->where('situacao', SituacaoCadastro::Ativo)->orderBy('nome')->get();
     }
 
     #[Computed]
@@ -124,15 +142,23 @@ class NovoChamado extends Component
             'ramal' => ['nullable', 'string', 'max:20'],
             'impede' => ['required', Rule::enum(ImpedeTrabalho::class)],
             'prioridade' => ['required', Rule::enum(Prioridade::class)],
+            'atendenteId' => ['nullable', Rule::exists('users', 'id')
+                ->whereIn('perfil', [Perfil::Tecnico->value, Perfil::Coordenador->value, Perfil::Administrador->value])
+                ->where('situacao', SituacaoCadastro::Ativo->value)],
         ], [
             'solicitanteId.required' => 'Escolha para quem é o chamado.',
             'novoEmail.unique' => 'Já existe uma pessoa com esse e-mail: procure pelo nome.',
-        ], ['novoNome' => 'nome', 'novoEmail' => 'e-mail', 'tipoId' => 'tipo de problema', 'setorId' => 'setor', 'impede' => '"Isso impede o trabalho?"']);
+        ], ['novoNome' => 'nome', 'novoEmail' => 'e-mail', 'tipoId' => 'tipo de problema', 'setorId' => 'setor', 'impede' => '"Isso impede o trabalho?"', 'atendenteId' => 'técnico']);
 
         $tecnico = Auth::user();
         $impede = ImpedeTrabalho::from($this->impede);
+        // Quem vai atender: técnico só escolhe entre ele mesmo e a fila;
+        // coordenador e administrador escolhem qualquer pessoa da equipe.
+        $atendente = $this->podeAtribuir
+            ? ($this->atendenteId !== '' ? User::findOrFail((int) $this->atendenteId) : null)
+            : ($this->assumir ? $tecnico : null);
 
-        $chamado = DB::transaction(function () use ($tecnico, $impede) {
+        $chamado = DB::transaction(function () use ($tecnico, $impede, $atendente) {
             $solicitante = $this->pessoaNova
                 ? User::create([
                     'nome' => trim($this->novoNome),
@@ -159,24 +185,28 @@ class NovoChamado extends Component
                 'impede_trabalho' => $impede,
                 'prioridade_sugerida' => $impede->prioridadeSugerida(),
                 'prioridade' => Prioridade::from($this->prioridade),
-                'status' => $this->assumir ? StatusChamado::EmAtendimento : StatusChamado::Aberto,
-                'atendente_id' => $this->assumir ? $tecnico->id : null,
-                'atribuido_em' => $this->assumir ? now() : null,
+                'status' => $atendente ? StatusChamado::EmAtendimento : StatusChamado::Aberto,
+                'atendente_id' => $atendente?->id,
+                'atribuido_em' => $atendente ? now() : null,
                 'origem' => Origem::Painel,
             ]);
 
             EventoChamado::create(['chamado_id' => $chamado->id, 'usuario_id' => $tecnico->id, 'acao' => AcaoEvento::Aberto,
                 'dados' => ['em_nome_de' => $solicitante->nome]]);
-            if ($this->assumir) {
+            if ($atendente?->id === $tecnico->id) {
                 EventoChamado::create(['chamado_id' => $chamado->id, 'usuario_id' => $tecnico->id, 'acao' => AcaoEvento::Assumido, 'para' => (string) $tecnico->id]);
+            } elseif ($atendente) {
+                EventoChamado::create(['chamado_id' => $chamado->id, 'usuario_id' => $tecnico->id, 'acao' => AcaoEvento::Transferido, 'para' => $atendente->nome]);
             }
 
             return $chamado;
         });
 
         Avisos::chamadoAbertoPelaTi($chamado);
-        if (! $this->assumir) {
+        if (! $atendente) {
             Avisos::chamadoAberto($chamado);
+        } elseif ($atendente->id !== $tecnico->id) {
+            Avisos::atribuido($chamado, $atendente);
         }
 
         $this->redirectRoute('painel.chamado', $chamado);

@@ -74,7 +74,19 @@
                     @foreach (\App\Enums\Prioridade::cases() as $p)<option value="{{ $p->value }}" @selected($prioridade === $p->value)>{{ $p->rotulo() }}</option>@endforeach
                 </select></label>
         </div>
-        <label class="flex items-center gap-2"><input type="checkbox" wire:model="assumir" class="size-4 accent-blue-700"> Eu vou atender este chamado</label>
+        @if ($this->podeAtribuir)
+            <label class="block sm:w-1/2"><span class="text-sm font-semibold">Quem vai atender</span>
+                <select wire:model="atendenteId" class="{{ $campo }}">
+                    <option value="{{ auth()->id() }}">Eu mesmo</option>
+                    @foreach ($this->tecnicos as $t)
+                        @continue($t->id === auth()->id())
+                        <option value="{{ $t->id }}">{{ $t->nome }} ({{ mb_strtolower($t->perfil->rotulo()) }})</option>
+                    @endforeach
+                    <option value="">Ninguém ainda (vai para a fila)</option>
+                </select>@error('atendenteId')<span class="{{ $erro }}">{{ $message }}</span>@enderror</label>
+        @else
+            <label class="flex items-center gap-2"><input type="checkbox" wire:model="assumir" class="size-4 accent-blue-700"> Eu vou atender este chamado</label>
+        @endif
     </section>
 
     <div class="flex justify-end gap-3">

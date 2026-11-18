@@ -1,6 +1,6 @@
 # Roteiro e progresso
 
-Atualizado em 2026-12-04. **39 de 47 tarefas concluidas (83%).**
+Atualizado em 2026-12-04. **40 de 48 tarefas concluidas (83%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
 
@@ -51,11 +51,12 @@ Em andamento agora: Login pelo Active Directory (rede.sp) com StartTLS, junto do
 - [ ] Receber respostas (e chamados) por e-mail — depende das decisões em docs/avaliacao-chamado-por-email.md
 - [~] Login pelo Active Directory (rede.sp) com StartTLS, junto do login com senha local
 
-## Fase 5 — Extras  ·  4/4 (100%)
+## Fase 5 — Extras  ·  5/5 (100%)
 - [x] Dashboard da TI com indicadores
 - [x] Relatórios e exportação
 - [x] Base de conhecimento (artigos público e interno)
 - [x] Avaliar ideias extras (SLA ao vivo, CMDB, capacidade, CSAT)
+- [x] Novo chamado: coordenador e administrador escolhem o técnico já na abertura
 
 ## Fase 6 — Implantação  ·  3/6 (50%)
 - [x] Definir hospedagem (Proxmox no início; portável para o site do Fernando)

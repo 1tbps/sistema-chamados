@@ -188,6 +188,10 @@
         {
           "t": "Avaliar ideias extras (SLA ao vivo, CMDB, capacidade, CSAT)",
           "s": "feito"
+        },
+        {
+          "t": "Novo chamado: coordenador e administrador escolhem o técnico já na abertura",
+          "s": "feito"
         }
       ]
     },

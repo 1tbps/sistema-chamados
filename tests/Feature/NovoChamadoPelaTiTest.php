@@ -96,4 +96,44 @@ class NovoChamadoPelaTiTest extends TestCase
         $func = User::factory()->create(['setor_id' => Setor::where('sigla', 'CAF')->value('id')]);
         $this->actingAs($func)->get('/painel/chamados/novo')->assertForbidden();
     }
+
+    public function test_coordenador_atribui_a_outro_tecnico_na_abertura(): void
+    {
+        Notification::fake();
+        $coord = User::factory()->create(['perfil' => \App\Enums\Perfil::Coordenador, 'setor_id' => Setor::where('sigla', 'NGTI')->value('id')]);
+        $maria = User::factory()->create(['setor_id' => Setor::where('sigla', 'CAF')->value('id')]);
+
+        $tela = Livewire::actingAs($coord)->test(NovoChamado::class)
+            ->assertSet('atendenteId', (string) $coord->id)->assertSee('Quem vai atender')->assertSee('Carlos Teixeira')
+            ->call('escolherPessoa', $maria->id)->set('atendenteId', (string) $this->carlos->id);
+        $this->preencher($tela)->call('salvar')->assertHasNoErrors();
+
+        $chamado = Chamado::firstOrFail();
+        $this->assertSame($this->carlos->id, $chamado->atendente_id);
+        $this->assertSame(StatusChamado::EmAtendimento, $chamado->status);
+        $this->assertNotNull($chamado->atribuido_em);
+        $this->assertDatabaseHas('eventos_chamado', ['chamado_id' => $chamado->id, 'acao' => 'transferido', 'para' => 'Carlos Teixeira']);
+        Notification::assertSentTo($this->carlos, Aviso::class, fn ($a) => $a->tipo === 'atribuido');
+    }
+
+    public function test_administrador_deixa_na_fila_e_nao_atribui_a_funcionario(): void
+    {
+        $admin = User::factory()->administrador()->create();
+        $maria = User::factory()->create(['setor_id' => Setor::where('sigla', 'CAF')->value('id')]);
+
+        $tela = Livewire::actingAs($admin)->test(NovoChamado::class)->call('escolherPessoa', $maria->id)
+            ->set('atendenteId', (string) $maria->id);
+        $this->preencher($tela)->call('salvar')->assertHasErrors('atendenteId');
+
+        $tela->set('atendenteId', '')->call('salvar')->assertHasNoErrors();
+        $chamado = Chamado::firstOrFail();
+        $this->assertNull($chamado->atendente_id);
+        $this->assertSame(StatusChamado::Aberto, $chamado->status);
+    }
+
+    public function test_tecnico_nao_ve_escolha_de_atendente(): void
+    {
+        Livewire::actingAs($this->carlos)->test(NovoChamado::class)
+            ->assertDontSee('Quem vai atender')->assertSee('Eu vou atender este chamado');
+    }
 }

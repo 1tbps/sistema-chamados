@@ -70,7 +70,7 @@ class Avisos
     {
         self::enviar($tecnico, new Aviso(
             "Chamado #{$chamado->numero} passado para você",
-            (Auth::user()?->nome ?? 'A equipe')." transferiu: {$chamado->assunto}",
+            (Auth::user()?->nome ?? 'A equipe')." passou para você: {$chamado->assunto}",
             route('painel.chamado', $chamado), tipo: 'atribuido',
         ));
     }
