@@ -126,6 +126,7 @@ Route::middleware(['auth', 'liberado'])->group(function () {
     Route::middleware('can:equipe-ti')->prefix('painel')->group(function () {
         Route::view('/', 'painel.dashboard')->name('painel');
         Route::view('/fila', 'painel.fila')->name('painel.fila');
+        Route::view('/meus-atendimentos', 'painel.meus-atendimentos')->name('painel.meus');
         Route::view('/respostas-prontas', 'painel.respostas')->name('painel.respostas');
         Route::view('/base-de-conhecimento', 'painel.base')->name('painel.base');
         Route::view('/cadastros', 'painel.cadastros')->name('painel.cadastros');

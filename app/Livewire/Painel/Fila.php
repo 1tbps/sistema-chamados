@@ -10,6 +10,7 @@ use App\Models\EventoChamado;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -55,14 +56,38 @@ class Fila extends Component
     #[Url(except: 'prazo')]
     public string $ordem = 'prazo';
 
+    /** Tela "Meus atendimentos": só os chamados em que a pessoa é a atendente. */
+    #[Locked]
+    public bool $soMeus = false;
+
     /** Aviso depois de clicar em Assumir. */
     public ?string $aviso = null;
 
     public bool $avisoErro = false;
 
+    public function mount(bool $soMeus = false): void
+    {
+        $this->soMeus = $soMeus;
+        if ($soMeus) {
+            // Os atendimentos da pessoa costumam estar já resolvidos: mostra todos.
+            if (! request()->has('situacao')) {
+                $this->situacao = 'todos';
+            }
+            if (! array_key_exists($this->aba, $this->abas())) {
+                $this->aba = 'todos';
+            }
+        }
+    }
+
+    /** Abas da tela: em "Meus atendimentos" não há "Todos" nem "Sem atendente". */
+    public function abas(): array
+    {
+        return $this->soMeus ? ['todos' => 'Meus', 'estourados' => 'Prazo estourado'] : self::ABAS;
+    }
+
     public function updated($propriedade): void
     {
-        if (! array_key_exists($this->aba, self::ABAS)) {
+        if (! array_key_exists($this->aba, $this->abas())) {
             $this->aba = 'todos';
         }
         if (! array_key_exists($this->ordem, self::ORDENS)) {
@@ -122,10 +147,12 @@ class Fila extends Component
 
     private function base(): Builder
     {
+        $q = Chamado::query()->when($this->soMeus, fn ($q) => $q->where('atendente_id', Auth::id()));
+
         return match ($this->situacao) {
-            'encerrados' => Chamado::query()->whereIn('status', [StatusChamado::Resolvido, StatusChamado::Fechado]),
-            'todos' => Chamado::query(),
-            default => Chamado::query()->whereIn('status', self::statusEmAberto()),
+            'encerrados' => $q->whereIn('status', [StatusChamado::Resolvido, StatusChamado::Fechado]),
+            'todos' => $q,
+            default => $q->whereIn('status', self::statusEmAberto()),
         };
     }
 
@@ -142,7 +169,7 @@ class Fila extends Component
 
     public function render()
     {
-        $contagens = collect(array_keys(self::ABAS))
+        $contagens = collect(array_keys($this->abas()))
             ->mapWithKeys(fn ($aba) => [$aba => $this->aplicarAba($this->base(), $aba)->count()]);
 
         $busca = trim(ltrim($this->busca, '#'));
@@ -170,6 +197,7 @@ class Fila extends Component
         return view('livewire.painel.fila', [
             'chamados' => $consulta->paginate(25),
             'contagens' => $contagens,
+            'abas' => $this->abas(),
         ]);
     }
 

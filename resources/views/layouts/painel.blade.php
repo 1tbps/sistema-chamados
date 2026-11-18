@@ -13,7 +13,7 @@
         .($ativo ? 'bg-blue-700 font-semibold text-white' : 'text-slate-200 hover:bg-white/10');
     $naFilaRota = request()->routeIs('painel.fila');
     $nosTodos = $naFilaRota && request()->query('situacao') === 'todos' && request()->query('aba') !== 'meus';
-    $nosMeus = $naFilaRota && request()->query('aba') === 'meus';
+    $nosMeus = request()->routeIs('painel.meus') || ($naFilaRota && request()->query('aba') === 'meus');
     $naFila = $naFilaRota && ! $nosMeus && ! $nosTodos;
 @endphp
 <div class="lg:flex lg:min-h-screen">
@@ -37,7 +37,7 @@
                 <span class="flex-1">Fila de chamados</span>
                 @if ($totalFila) <span class="rounded-full bg-orange-500 px-2 py-0.5 text-xs font-bold text-white">{{ $totalFila }}</span> @endif
             </a>
-            <a href="{{ route('painel.fila', ['aba' => 'meus']) }}" class="{{ $item($nosMeus) }} shrink-0">
+            <a href="{{ route('painel.meus') }}" class="{{ $item($nosMeus) }} shrink-0">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
                 <span class="flex-1">Meus atendimentos</span>
                 @if ($totalMeus) <span class="text-xs text-slate-300">{{ $totalMeus }}</span> @endif

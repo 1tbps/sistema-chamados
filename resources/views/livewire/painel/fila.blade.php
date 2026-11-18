@@ -2,7 +2,7 @@
     {{-- Abas, busca e ordenação --}}
     <div class="flex flex-col gap-3 xl:flex-row xl:items-center">
         <div class="flex shrink-0 gap-1 overflow-x-auto rounded-xl bg-slate-200/60 p-1 dark:bg-grafite-900" role="tablist" aria-label="Filtrar a fila">
-            @foreach (\App\Livewire\Painel\Fila::ABAS as $chave => $rotulo)
+            @foreach ($abas as $chave => $rotulo)
                 <button type="button" role="tab" wire:click="$set('aba', '{{ $chave }}')" aria-selected="{{ $aba === $chave ? 'true' : 'false' }}"
                     class="rounded-lg px-3.5 py-2 text-sm font-semibold whitespace-nowrap {{ $aba === $chave ? 'bg-white shadow-sm dark:bg-grafite-800' : 'text-slate-700 hover:bg-white/60 dark:text-zinc-300 dark:hover:bg-grafite-850' }}">
                     {{ $rotulo }} ({{ $contagens[$chave] }})
@@ -86,8 +86,8 @@
                 @empty
                     <tr>
                         <td colspan="7" class="px-5 py-12 text-center">
-                            <p class="font-semibold">{{ $busca !== '' || $aba !== 'todos' || $situacao !== 'abertos' ? 'Nenhum chamado encontrado' : 'Fila vazia' }}</p>
-                            <p class="mt-1 text-slate-500 dark:text-zinc-400">{{ $busca !== '' || $aba !== 'todos' || $situacao !== 'abertos' ? 'Tente outra aba, situação ou busca.' : 'Nenhum chamado em aberto. Bom trabalho!' }}</p>
+                            <p class="font-semibold">{{ $soMeus ? 'Nenhum atendimento seu aqui' : ($busca !== '' || $aba !== 'todos' || $situacao !== 'abertos' ? 'Nenhum chamado encontrado' : 'Fila vazia') }}</p>
+                            <p class="mt-1 text-slate-500 dark:text-zinc-400">{{ $soMeus ? 'Os chamados que você assumir ou receber aparecem aqui. Tente outra situação ou busca.' : ($busca !== '' || $aba !== 'todos' || $situacao !== 'abertos' ? 'Tente outra aba, situação ou busca.' : 'Nenhum chamado em aberto. Bom trabalho!') }}</p>
                         </td>
                     </tr>
                 @endforelse

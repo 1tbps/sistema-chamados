@@ -139,4 +139,23 @@ class PainelFilaTest extends TestCase
 
         $this->actingAs($this->carlos)->get('/painel/fila?situacao=todos')->assertOk()->assertSee('Todos os chamados');
     }
+
+    public function test_meus_atendimentos_mostra_so_os_meus_inclusive_resolvidos(): void
+    {
+        $this->chamado(['assunto' => 'Sem ninguém atendendo']);
+        $this->chamado(['assunto' => 'Atendido pela Paula', 'status' => 'em_atendimento', 'atendente_id' => $this->paula->id]);
+        $this->chamado(['assunto' => 'Meu em andamento', 'status' => 'em_atendimento', 'atendente_id' => $this->carlos->id]);
+        $this->chamado(['assunto' => 'Meu já resolvido', 'status' => 'resolvido', 'atendente_id' => $this->carlos->id, 'resolvido_em' => now()]);
+
+        $this->actingAs($this->carlos)->get('/painel/meus-atendimentos')->assertOk()->assertSee('Meus atendimentos');
+
+        Livewire::actingAs($this->carlos)->test(Fila::class, ['soMeus' => true])
+            ->assertSet('situacao', 'todos')
+            ->assertSee('Meus (2)')->assertSee('Prazo estourado (0)')
+            ->assertDontSee('Todos (')->assertDontSee('Sem atendente (')
+            ->assertSee('Meu em andamento')->assertSee('Meu já resolvido')
+            ->assertDontSee('Sem ninguém atendendo')->assertDontSee('Atendido pela Paula')
+            ->set('situacao', 'abertos')->assertSee('Meu em andamento')->assertDontSee('Meu já resolvido')
+            ->set('aba', 'sem_atendente')->assertSet('aba', 'todos');
+    }
 }
