@@ -175,4 +175,43 @@ class PortalAbrirChamadoTest extends TestCase
             ->call('escolherImpede', 'sim')->assertSee('prioridade <strong>urgente</strong>', false)->assertSee('atendidos primeiro')
             ->call('escolherImpede', 'nao')->assertSee('prioridade <strong>normal</strong>', false);
     }
+
+    public function test_administrador_escolhe_o_tecnico_pelo_portal(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $admin = User::factory()->administrador()->create(['setor_id' => $this->maria->setor_id]);
+        $carlos = User::factory()->tecnico()->create(['nome' => 'Carlos Teixeira']);
+
+        Livewire::actingAs($this->maria)->test(AbrirChamado::class)->assertDontSee('Quem vai atender');
+
+        Livewire::actingAs($admin)->test(AbrirChamado::class)
+            ->assertSee('Quem vai atender')->assertSee('Carlos Teixeira')->assertSet('atendenteId', '')
+            ->call('escolherTipo', $this->impressora->id)
+            ->set('assunto', 'Impressora não imprime')
+            ->set('descricao', 'Desde hoje cedo a impressora do 2º andar não imprime nada.')
+            ->call('escolherImpede', 'nao')
+            ->set('atendenteId', (string) $this->maria->id)->call('enviar')->assertHasErrors('atendenteId')
+            ->set('atendenteId', (string) $carlos->id)->call('enviar')->assertHasNoErrors();
+
+        $chamado = Chamado::firstOrFail();
+        $this->assertSame($carlos->id, $chamado->atendente_id);
+        $this->assertSame(StatusChamado::EmAtendimento, $chamado->status);
+        $this->assertSame(1, $chamado->eventos()->where('acao', AcaoEvento::Transferido)->count());
+        \Illuminate\Support\Facades\Notification::assertSentTo($carlos, \App\Notifications\Aviso::class, fn ($a) => $a->tipo === 'atribuido');
+    }
+
+    public function test_funcionario_nao_consegue_escolher_tecnico(): void
+    {
+        $carlos = User::factory()->tecnico()->create();
+        Livewire::actingAs($this->maria)->test(AbrirChamado::class)
+            ->call('escolherTipo', $this->impressora->id)
+            ->set('assunto', 'Impressora não imprime')
+            ->set('descricao', 'Desde hoje cedo a impressora do 2º andar não imprime nada.')
+            ->call('escolherImpede', 'nao')
+            ->set('atendenteId', (string) $carlos->id)->call('enviar')->assertHasNoErrors();
+
+        $chamado = Chamado::firstOrFail();
+        $this->assertNull($chamado->atendente_id);
+        $this->assertSame(StatusChamado::Aberto, $chamado->status);
+    }
 }

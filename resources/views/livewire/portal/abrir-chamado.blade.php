@@ -156,6 +156,22 @@
             @error('impede') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
         </fieldset>
 
+        {{-- Só coordenador e administrador: já mandar para um técnico --}}
+        @if ($this->podeAtribuir)
+            <div class="mt-6 sm:w-1/2">
+                <label for="atendenteId" class="text-sm font-semibold">Quem vai atender</label>
+                <select id="atendenteId" wire:model="atendenteId" class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-grafite-800 dark:bg-grafite-950">
+                    <option value="">Ninguém ainda (vai para a fila)</option>
+                    <option value="{{ auth()->id() }}">Eu mesmo</option>
+                    @foreach ($this->tecnicos as $t)
+                        @continue($t->id === auth()->id())
+                        <option value="{{ $t->id }}">{{ $t->nome }} ({{ mb_strtolower($t->perfil->rotulo()) }})</option>
+                    @endforeach
+                </select>
+                @error('atendenteId') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
+            </div>
+        @endif
+
         @if ($this->pedeAnexos)
             <div class="mt-6">@include('partials.campo-anexos')</div>
         @endif

@@ -5,6 +5,8 @@ namespace App\Livewire\Portal;
 use App\Enums\AcaoEvento;
 use App\Enums\ImpedeTrabalho;
 use App\Enums\Origem;
+use App\Enums\Perfil;
+use App\Enums\SituacaoCadastro;
 use App\Enums\StatusChamado;
 use App\Livewire\Painel\Configuracoes\TiposECampos;
 use App\Models\Artigo;
@@ -13,10 +15,12 @@ use App\Models\Chamado;
 use App\Models\EventoChamado;
 use App\Models\Setor;
 use App\Models\TipoChamado;
+use App\Models\User;
 use App\Models\ValorCampo;
 use App\Support\BuscaArtigos;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -55,11 +59,28 @@ class AbrirChamado extends Component
     /** A pessoa resolveu sozinha com a sugestão da base. */
     public bool $resolvidoPelaBase = false;
 
+    /** Coordenador e administrador escolhem quem atende ('' = fica na fila). */
+    public string $atendenteId = '';
+
     public function mount(): void
     {
         $user = Auth::user();
         $this->setorId = $user->setor_id;
         $this->ramal = (string) $user->ramal;
+    }
+
+    /** Coordenador e administrador podem escolher o técnico já na abertura. */
+    #[Computed]
+    public function podeAtribuir(): bool
+    {
+        return Gate::allows('coordenar');
+    }
+
+    #[Computed]
+    public function tecnicos()
+    {
+        return User::whereIn('perfil', [Perfil::Tecnico, Perfil::Coordenador, Perfil::Administrador])
+            ->where('situacao', SituacaoCadastro::Ativo)->orderBy('nome')->get();
     }
 
     #[Computed]
@@ -142,7 +163,12 @@ class AbrirChamado extends Component
             'equipamento' => ['nullable', 'string', 'max:150'],
             'impede' => ['required', Rule::enum(ImpedeTrabalho::class)],
         ];
-        $nomes = [];
+        $nomes = ['atendenteId' => 'técnico'];
+        if ($this->podeAtribuir) {
+            $regras['atendenteId'] = ['nullable', Rule::exists('users', 'id')
+                ->whereIn('perfil', [Perfil::Tecnico->value, Perfil::Coordenador->value, Perfil::Administrador->value])
+                ->where('situacao', SituacaoCadastro::Ativo->value)];
+        }
         foreach ($this->campos as $campo) {
             $regras["valores.{$campo->id}"] = $campo->regras();
             $nomes["valores.{$campo->id}"] = mb_strtolower($campo->rotulo);
@@ -157,8 +183,9 @@ class AbrirChamado extends Component
 
         $user = Auth::user();
         $impede = ImpedeTrabalho::from($dados['impede']);
+        $atendente = $this->podeAtribuir && $this->atendenteId !== '' ? User::findOrFail((int) $this->atendenteId) : null;
 
-        $chamado = DB::transaction(function () use ($dados, $user, $impede, $campos) {
+        $chamado = DB::transaction(function () use ($dados, $user, $impede, $campos, $atendente) {
             $chamado = Chamado::criarNumerado([
                 'assunto' => trim($dados['assunto']),
                 'descricao' => trim($dados['descricao']),
@@ -172,7 +199,9 @@ class AbrirChamado extends Component
                 'impede_trabalho' => $impede,
                 'prioridade_sugerida' => $impede->prioridadeSugerida(),
                 'prioridade' => $impede->prioridadeSugerida(),
-                'status' => StatusChamado::Aberto,
+                'status' => $atendente ? StatusChamado::EmAtendimento : StatusChamado::Aberto,
+                'atendente_id' => $atendente?->id,
+                'atribuido_em' => $atendente ? now() : null,
                 'origem' => Origem::Portal,
             ]);
 
@@ -181,6 +210,11 @@ class AbrirChamado extends Component
                 'usuario_id' => $user->id,
                 'acao' => AcaoEvento::Aberto,
             ]);
+            if ($atendente?->id === $user->id) {
+                EventoChamado::create(['chamado_id' => $chamado->id, 'usuario_id' => $user->id, 'acao' => AcaoEvento::Assumido, 'para' => (string) $user->id]);
+            } elseif ($atendente) {
+                EventoChamado::create(['chamado_id' => $chamado->id, 'usuario_id' => $user->id, 'acao' => AcaoEvento::Transferido, 'para' => $atendente->nome]);
+            }
 
             foreach ($campos as $campo) {
                 $valor = trim((string) ($this->valores[$campo->id] ?? ''));
@@ -201,7 +235,12 @@ class AbrirChamado extends Component
             \App\Support\Anexos::guardar($this->arquivos, $chamado, $user);
         }
         \App\Jobs\DescobrirNomeDaMaquina::dispatch($chamado->id);
-        \App\Support\Avisos::chamadoAberto($chamado);
+        // Com técnico escolhido, só ele é avisado; sem, a equipe toda.
+        if (! $atendente) {
+            \App\Support\Avisos::chamadoAberto($chamado);
+        } elseif ($atendente->id !== $user->id) {
+            \App\Support\Avisos::atribuido($chamado, $atendente);
+        }
 
         $this->limpar();
         $this->abertoNumero = $chamado->numero;
@@ -217,7 +256,7 @@ class AbrirChamado extends Component
 
     private function limpar(): void
     {
-        $this->reset(['tipoId', 'assunto', 'descricao', 'impede', 'equipamento', 'valores', 'arquivos', 'novos', 'dispensados', 'abertoNumero', 'resolvidoPelaBase']);
+        $this->reset(['tipoId', 'assunto', 'descricao', 'impede', 'equipamento', 'valores', 'arquivos', 'novos', 'dispensados', 'abertoNumero', 'resolvidoPelaBase', 'atendenteId']);
         $this->resetValidation();
         $this->mount();
     }
