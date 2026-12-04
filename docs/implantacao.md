@@ -114,6 +114,21 @@ Automático todo dia às 2h em `backups/`. Copie essa pasta para fora da máquin
 Rode na pasta do projeto. No SMSPMPC002 ela é **`/root/sistema-chamados`**; em outra
 máquina, descubra com `docker compose ls` (coluna CONFIG FILES).
 
+O jeito mais simples é o script, que faz tudo em ordem e para sem mexer no sistema
+se algo der errado:
+
+```bash
+cd /root/sistema-chamados
+./atualizar.sh
+```
+
+Ele confere a internet (e abre o portal da rede se ela estiver bloqueada, quando
+`PORTAL_INTERNET=<endereço do portal>` estiver no `.env`), faz o backup, baixa o
+código novo com `git pull --rebase`, envia ao GitHub os commits feitos no servidor,
+monta a nova versão e mostra a situação dos serviços.
+
+Os mesmos passos, à mão:
+
 ```bash
 cd /root/sistema-chamados
 docker compose exec -u www-data agendador php artisan chamados:backup   # antes de tudo

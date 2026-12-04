@@ -11,7 +11,8 @@ SLA estão no documento do plano, linkado no `README.md`.
 
 Tudo roda em Docker; não é preciso PHP, Composer ou Node instalados na máquina.
 
-- Subir ou atualizar após mudanças: `docker compose up -d --build`
+- Subir ou atualizar após mudanças: `docker compose up -d --build`. No servidor, para
+  trazer código do GitHub e atualizar com backup, use `./atualizar.sh`.
 - **Neste servidor (produção, com Caddy e usuários reais, pasta `/root/sistema-chamados`)** o `.env` tem
   `COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`, então `docker compose` já usa
   os dois arquivos. Sem isso, passe `-f docker-compose.yml -f docker-compose.prod.yml`:
