@@ -116,6 +116,10 @@
           "s": "feito"
         },
         {
+          "t": "Alertas no navegador: toast, som e título piscando quando chega aviso novo no sininho",
+          "s": "feito"
+        },
+        {
           "t": "Avisos em tempo real: atualizar as telas por evento, sem tempo, com som, notificação e título piscando (docs/tempo-real.md)",
           "s": "a_fazer"
         },

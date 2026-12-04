@@ -92,6 +92,24 @@ class AvisosTest extends TestCase
         $this->actingAs($this->paula)->get(route('avisos.abrir', $aviso->id))->assertNotFound();
     }
 
+    public function test_sininho_dispara_alerta_so_para_aviso_novo_e_uma_vez(): void
+    {
+        // Ao abrir a tela não alerta o que já estava lá.
+        $this->carlos->notify(new Aviso('Antigo', 'Já estava lá', '/painel'));
+        $this->actingAs($this->carlos);
+        $sininho = Livewire::test(Sininho::class)->assertNotDispatched('avisos-novos');
+
+        $this->travel(2)->seconds();
+        $this->carlos->notify(new Aviso('Novo chamado #2026-9999', 'Maria: impressora', '/painel', tipo: 'chamado_aberto', prioridade: 'urgente'));
+        $sininho->call('$refresh')->assertDispatched('avisos-novos', fn ($nome, $params) => count($params['avisos']) === 1
+            && $params['avisos'][0]['titulo'] === 'Novo chamado #2026-9999'
+            && $params['avisos'][0]['prioridade'] === 'urgente');
+
+        // Na próxima conferência (ou em outra página) não repete.
+        $sininho->call('$refresh')->assertNotDispatched('avisos-novos');
+        Livewire::test(Sininho::class)->assertNotDispatched('avisos-novos');
+    }
+
     public function test_cadastro_pendente_e_aprovado(): void
     {
         Notification::fake();

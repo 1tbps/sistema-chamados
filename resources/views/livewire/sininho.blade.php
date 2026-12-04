@@ -1,4 +1,4 @@
-<div class="relative" x-data="{ aberto: false }" @click.outside="aberto = false" @keydown.escape.window="aberto = false" wire:poll.30s.visible>
+<div class="relative" x-data="{ aberto: false }" @click.outside="aberto = false" @keydown.escape.window="aberto = false" wire:poll.15s>
     <button type="button" @click="aberto = ! aberto" :aria-expanded="aberto"
         class="relative flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-grafite-800 dark:bg-grafite-850 dark:text-zinc-200 dark:hover:bg-grafite-800"
         aria-label="Avisos{{ $naoLidos ? ' ('.$naoLidos.' não lidos)' : '' }}">
@@ -11,7 +11,18 @@
     <div x-show="aberto" x-cloak x-transition.opacity
         class="absolute right-0 z-30 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-xl dark:border-grafite-800 dark:bg-grafite-850 dark:text-zinc-100">
         <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-grafite-800">
-            <span class="font-semibold">Avisos</span>
+            <span class="flex items-center gap-2">
+                <span class="font-semibold">Avisos</span>
+                {{-- Som dos alertas: preferência deste navegador (resources/js/alertas.js) --}}
+                <button type="button" x-data="{ som: (() => { try { return localStorage.getItem('avisos-som') !== 'nao' } catch (e) { return true } })() }"
+                    @click="som = ! som; window.alertas?.ligarSom(som)"
+                    :aria-pressed="som" :title="som ? 'Som dos avisos ligado (clique para desligar)' : 'Som dos avisos desligado (clique para ligar)'"
+                    class="flex size-7 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-grafite-800">
+                    <svg x-show="som" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+                    <svg x-show="! som" x-cloak width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+                    <span class="sr-only" x-text="som ? 'Desligar som dos avisos' : 'Ligar som dos avisos'"></span>
+                </button>
+            </span>
             @if ($naoLidos)
                 <button type="button" wire:click="marcarTodas" class="text-sm text-blue-700 hover:underline dark:text-blue-400">Marcar todos como lidos</button>
             @endif

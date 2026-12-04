@@ -50,7 +50,7 @@ class Avisos
         self::enviar(self::equipe(), new Aviso(
             "Novo chamado #{$chamado->numero}",
             "{$chamado->solicitante?->nome} ({$chamado->setor?->sigla}): {$chamado->assunto} · prioridade ".mb_strtolower($chamado->prioridade->rotulo()),
-            route('painel.chamado', $chamado), tipo: 'chamado_aberto',
+            route('painel.chamado', $chamado), tipo: 'chamado_aberto', prioridade: $chamado->prioridade->value,
         ));
     }
 

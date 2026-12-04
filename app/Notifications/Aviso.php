@@ -22,6 +22,7 @@ class Aviso extends Notification implements ShouldQueue
         public string $url,
         public bool $email = false,
         public string $tipo = 'geral',
+        public ?string $prioridade = null,
     ) {}
 
     public function via(object $notifiable): array
@@ -32,7 +33,9 @@ class Aviso extends Notification implements ShouldQueue
 
     public function toArray(object $notifiable): array
     {
-        return ['titulo' => $this->titulo, 'texto' => $this->texto, 'url' => $this->url, 'tipo' => $this->tipo];
+        // A prioridade (só em chamado novo) escolhe o toque do alerta: urgente insiste.
+        return ['titulo' => $this->titulo, 'texto' => $this->texto, 'url' => $this->url, 'tipo' => $this->tipo]
+            + ($this->prioridade ? ['prioridade' => $this->prioridade] : []);
     }
 
     public function toMail(object $notifiable): MailMessage

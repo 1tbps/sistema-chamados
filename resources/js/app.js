@@ -1,3 +1,5 @@
+import './alertas';
+
 // Botão "Claro / Escuro": troca o tema e lembra a escolha (no navegador e, se
 // a pessoa estiver logada, na conta dela).
 document.addEventListener('click', (evento) => {
