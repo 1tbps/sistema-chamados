@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # Central de Chamados — imagem da aplicação (PHP + Apache)
 # © 2026 Fernando José Ardezzoni. Software proprietário, ver LICENSE.
 
