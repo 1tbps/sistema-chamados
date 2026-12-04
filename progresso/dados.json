@@ -192,6 +192,10 @@
         {
           "t": "Novo chamado: coordenador e administrador escolhem o técnico já na abertura",
           "s": "feito"
+        },
+        {
+          "t": "Portal: cartão \"Meu resumo\" com números, chamados por mês e assuntos mais usados",
+          "s": "feito"
         }
       ]
     },

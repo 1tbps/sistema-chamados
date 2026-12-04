@@ -10,6 +10,7 @@
 
         <aside class="space-y-6">
             <livewire:portal.meus-chamados-recentes />
+            <livewire:portal.meu-resumo />
 
             @if ($perguntas->isNotEmpty())
                 <section class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-grafite-800 dark:bg-grafite-900">
