@@ -111,8 +111,11 @@ Automático todo dia às 2h em `backups/`. Copie essa pasta para fora da máquin
 
 ### Atualizar para uma versão nova
 
+Rode na pasta do projeto. No SMSPMPC002 ela é **`/root/sistema-chamados`**; em outra
+máquina, descubra com `docker compose ls` (coluna CONFIG FILES).
+
 ```bash
-cd /opt/central-chamados
+cd /root/sistema-chamados
 docker compose exec -u www-data agendador php artisan chamados:backup   # antes de tudo
 git pull
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
