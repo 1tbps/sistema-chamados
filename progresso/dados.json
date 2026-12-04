@@ -120,6 +120,10 @@
           "s": "a_fazer"
         },
         {
+          "t": "Funcionário escolhe o técnico ao abrir o chamado, com volta à fila sem resposta no prazo e ausência (docs/escolha-do-tecnico.md)",
+          "s": "a_fazer"
+        },
+        {
           "t": "Mesclar chamados repetidos",
           "s": "feito"
         },
