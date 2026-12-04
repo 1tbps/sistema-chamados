@@ -1,7 +1,7 @@
 {{-- Cartão "Meu resumo" do portal, entre a saudação e o formulário (só aparece depois do primeiro chamado). --}}
 <div>
 @if ($total > 0)
-    <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-5 dark:border-grafite-800 dark:bg-grafite-900">
+    <section class="viz mt-8 rounded-2xl border border-slate-200 bg-white p-5 dark:border-grafite-800 dark:bg-grafite-900">
         <h2 class="font-display text-lg font-semibold">Meu resumo</h2>
 
         <div class="mt-3 grid gap-6 md:grid-cols-2 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.2fr)] xl:divide-x xl:divide-slate-200 xl:dark:divide-grafite-800">

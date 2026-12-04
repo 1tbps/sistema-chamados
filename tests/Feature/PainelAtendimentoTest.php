@@ -158,6 +158,8 @@ class PainelAtendimentoTest extends TestCase
         $this->assertSame(StatusChamado::Resolvido, $chamado->status);
         $this->assertSame('Driver reinstalado no servidor de impressão.', $chamado->solucao);
         $this->assertNotNull($chamado->resolvido_em);
+        // A solução só vai para a base pelo botão "Salvar esta solução na base", nunca sozinha.
+        $this->assertSame(0, \App\Models\Artigo::count());
 
         $this->actingAs($this->maria)->get('/meus-chamados/'.$chamado->numero)->assertSee('A TI marcou como resolvido');
     }
