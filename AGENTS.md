@@ -64,7 +64,9 @@ a fase atual ou ele pedir para parar:
 2. Marque-a como `fazendo` em `dados.json` e rode `python3 progresso/gerar.py`.
 3. Implemente a tarefa por completo e, quando der, teste.
 4. Só então marque-a como `feito` em `dados.json` e rode `python3 progresso/gerar.py` de novo.
-5. Faça um commit com mensagem curta descrevendo o que foi feito.
+5. Faça um commit com mensagem curta descrevendo o que foi feito e envie para o
+   GitHub (`git pull --rebase` e depois `git push`), para o repositório não divergir
+   do que o Fernando ou outros agentes enviam de fora.
 6. Volte ao passo 1.
 
 Regras:
