@@ -226,3 +226,18 @@ Artisan::command('chamados:ad-teste {usuario : Usuário da rede}', function (\Ap
     return 0;
 })->purpose('Testa usuário e senha da rede no AD');
 
+// Simula um aviso para conferir sininho, toast, som e título piscando na tela da pessoa
+// (aparece em até ~15 s). Ex.: php artisan chamados:testar-aviso fulano@gmail.com --urgente
+Artisan::command('chamados:testar-aviso {email : E-mail ou usuário da rede} {--urgente : Simula um chamado urgente (toque insistente)}', function (string $email) {
+    $email = Str::lower(trim($email));
+    $user = User::where('email', $email)->orWhere('usuario_ad', $email)->orWhere('usuario_ad', 'like', $email.'@%')->first();
+    if (! $user) {
+        $this->error("Ninguém encontrado com \"$email\".");
+
+        return 1;
+    }
+    $user->notifyNow(\App\Notifications\Aviso::teste((bool) $this->option('urgente')));
+    $this->info("Aviso de teste enviado para {$user->nome}. Aparece na tela em até 15 segundos.");
+
+    return 0;
+})->purpose('Envia um aviso de teste (sininho, toast e som)');

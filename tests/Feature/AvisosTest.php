@@ -110,6 +110,26 @@ class AvisosTest extends TestCase
         Livewire::test(Sininho::class)->assertNotDispatched('avisos-novos');
     }
 
+    public function test_testar_alerta_so_para_administrador(): void
+    {
+        $admin = User::factory()->create(['perfil' => 'administrador', 'setor_id' => $this->carlos->setor_id]);
+        $this->actingAs($admin);
+        Livewire::test(Sininho::class)->assertSee('Testar alerta')
+            ->call('testarAlerta', true)
+            ->assertDispatched('avisos-novos', fn ($nome, $params) => $params['avisos'][0]['prioridade'] === 'urgente')
+            ->assertSee('Novo chamado #TESTE (urgente)');
+
+        $this->actingAs($this->carlos);
+        Livewire::test(Sininho::class)->assertDontSee('Testar alerta')->call('testarAlerta')->assertForbidden();
+    }
+
+    public function test_comando_testar_aviso(): void
+    {
+        $this->artisan('chamados:testar-aviso', ['email' => $this->maria->email])->assertSuccessful();
+        $this->assertSame('Aviso de teste', $this->maria->notifications()->first()->data['titulo']);
+        $this->artisan('chamados:testar-aviso', ['email' => 'ninguem@exemplo.com'])->assertFailed();
+    }
+
     public function test_cadastro_pendente_e_aprovado(): void
     {
         Notification::fake();

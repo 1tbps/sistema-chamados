@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 
+use App\Enums\Perfil;
+use App\Notifications\Aviso;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -22,6 +24,14 @@ class Sininho extends Component
     public function marcarTodas(): void
     {
         Auth::user()->unreadNotifications->markAsRead();
+    }
+
+    /** Só administradores: manda um aviso de teste para si mesmo e já alerta na tela. */
+    public function testarAlerta(bool $urgente = false): void
+    {
+        $user = Auth::user();
+        abort_unless($user->perfil === Perfil::Administrador, 403);
+        $user->notifyNow(Aviso::teste($urgente));
     }
 
     public function render()

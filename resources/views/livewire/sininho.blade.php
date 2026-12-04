@@ -45,5 +45,15 @@
                 <li class="px-4 py-8 text-center text-sm text-slate-500 dark:text-zinc-400">Nenhum aviso por enquanto.</li>
             @endforelse
         </ul>
+        @if (auth()->user()->perfil === \App\Enums\Perfil::Administrador)
+            {{-- Simulação para conferir sininho, toast, som e título (só administradores) --}}
+            <div class="flex items-center justify-between gap-2 border-t border-slate-200 px-4 py-2.5 text-sm dark:border-grafite-800">
+                <span class="text-slate-500 dark:text-zinc-400">Testar alerta:</span>
+                <span class="flex gap-2">
+                    <button type="button" wire:click="testarAlerta" class="rounded-lg border border-slate-200 px-2.5 py-1 font-semibold hover:bg-slate-50 dark:border-grafite-800 dark:hover:bg-grafite-800">Comum</button>
+                    <button type="button" wire:click="testarAlerta(true)" class="rounded-lg border border-orange-300 px-2.5 py-1 font-semibold text-orange-800 hover:bg-orange-50 dark:border-orange-900 dark:text-orange-300 dark:hover:bg-orange-950/40">Urgente</button>
+                </span>
+            </div>
+        @endif
     </div>
 </div>

@@ -25,6 +25,14 @@ class Aviso extends Notification implements ShouldQueue
         public ?string $prioridade = null,
     ) {}
 
+    /** Aviso de teste (botão do sininho e comando chamados:testar-aviso). Nunca vai por e-mail. */
+    public static function teste(bool $urgente = false): self
+    {
+        return $urgente
+            ? new self('Novo chamado #TESTE (urgente)', 'Aviso de teste: assim aparece um chamado urgente. Pode ignorar.', route('inicio'), tipo: 'chamado_aberto', prioridade: 'urgente')
+            : new self('Aviso de teste', 'Assim aparecem os avisos novos: no sininho, neste quadro e com som. Pode ignorar.', route('inicio'), tipo: 'teste');
+    }
+
     public function via(object $notifiable): array
     {
         // Conta criada só com usuário (sem e-mail) recebe apenas o aviso no sininho.
