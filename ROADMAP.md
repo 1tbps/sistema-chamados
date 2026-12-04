@@ -1,6 +1,6 @@
 # Roteiro e progresso
 
-Atualizado em 2026-11-17. **39 de 45 tarefas concluidas (87%).**
+Atualizado em 2026-12-04. **39 de 46 tarefas concluidas (85%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
 
@@ -30,12 +30,13 @@ Em andamento agora: Login pelo Active Directory (rede.sp) com StartTLS, junto do
 - [x] Sugerir prioridade pela pergunta 'impede seu trabalho?'
 - [ ] Corrigir teste 'campos obrigatórios em português' do portal (mensagem não aparece)
 
-## Fase 3 — Gestão  ·  9/9 (100%)
+## Fase 3 — Gestão  ·  9/10 (90%)
 - [x] Painel administrativo: aparência (nome, logo, cores, tema)
 - [x] Tipos de chamado e campos personalizados
 - [x] SLA: prazos por prioridade e cronômetro em horário comercial
 - [x] Atendentes e permissões (promover técnico, aprovar cadastros)
 - [x] Notificações (sininho no sistema + e-mail)
+- [ ] Avisos em tempo real: atualizar as telas por evento, sem tempo, com som, notificação e título piscando (docs/tempo-real.md)
 - [x] Mesclar chamados repetidos
 - [x] TI abrir chamado em nome de alguém (botão Novo chamado)
 - [x] Guardar IP e nome da máquina de quem abre o chamado (só a TI vê)

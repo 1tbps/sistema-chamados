@@ -1,6 +1,6 @@
 {
   "titulo": "Sistema de Chamados",
-  "atualizado": "2026-11-17",
+  "atualizado": "2026-12-04",
   "fases": [
     {
       "nome": "Fase 1 — Planejamento",
@@ -114,6 +114,10 @@
         {
           "t": "Notificações (sininho no sistema + e-mail)",
           "s": "feito"
+        },
+        {
+          "t": "Avisos em tempo real: atualizar as telas por evento, sem tempo, com som, notificação e título piscando (docs/tempo-real.md)",
+          "s": "a_fazer"
         },
         {
           "t": "Mesclar chamados repetidos",
