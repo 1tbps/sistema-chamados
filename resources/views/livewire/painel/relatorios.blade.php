@@ -41,7 +41,7 @@
         @endforeach
     </div>
 
-    <div class="grid items-start gap-6 xl:grid-cols-[1.5fr_1fr] print:grid-cols-2">
+    <div class="grid gap-6 xl:grid-cols-2 print:grid-cols-2">
         {{-- Abertos por dia/semana: colunas de um só tom, valor em cima --}}
         <section class="{{ $cartao }} p-6">
             <h2 class="font-display text-lg font-semibold">Chamados abertos por {{ $dias <= 7 ? 'dia' : 'semana' }}</h2>
@@ -64,15 +64,17 @@
         {{-- Por setor --}}
         <section class="{{ $cartao }} p-6">
             <h2 class="font-display text-lg font-semibold">Chamados por setor</h2>
+            <div class="viz">
             @forelse ($setores as $s)
                 <div class="mt-3 grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-3 text-sm" title="{{ $s['nome'] }}: {{ $s['total'] }}">
                     <span class="truncate">{{ $s['rotulo'] }}</span>
-                    <span class="h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-grafite-800"><span class="block h-full rounded-full bg-blue-700 dark:bg-blue-400" style="width: {{ round($s['total'] * 100 / $maxSetor) }}%"></span></span>
+                    <span class="h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-grafite-800"><span class="block h-full rounded-full" style="width: {{ round($s['total'] * 100 / $maxSetor) }}%; background: var(--serie-{{ $loop->iteration }})"></span></span>
                     <span class="text-right font-semibold tabular-nums">{{ $s['total'] }}</span>
                 </div>
             @empty
                 <p class="mt-3 text-sm text-slate-500 dark:text-zinc-400">Nenhum chamado no período.</p>
             @endforelse
+            </div>
         </section>
     </div>
 

@@ -10,21 +10,21 @@ use Livewire\Component;
 /** Relatórios da TI por período, com exportação. Ver design/telas (10-relatorios.png). */
 class Relatorios extends Component
 {
-    #[Url(except: 30)]
-    public int $dias = 30;
+    #[Url(except: 7)]
+    public int $dias = 7;
 
     public function mount(): void
     {
         abort_unless(Auth::user()->ehEquipeTi(), 403);
         if (! in_array($this->dias, Relatorio::PERIODOS, true)) {
-            $this->dias = 30;
+            $this->dias = 7;
         }
     }
 
     public function updatedDias(): void
     {
         if (! in_array($this->dias, Relatorio::PERIODOS, true)) {
-            $this->dias = 30;
+            $this->dias = 7;
         }
     }
 

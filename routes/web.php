@@ -133,7 +133,7 @@ Route::middleware(['auth', 'liberado'])->group(function () {
         Route::view('/relatorios', 'painel.relatorios')->name('painel.relatorios');
         // Planilha (CSV para Excel) com os chamados abertos no período.
         Route::get('/relatorios/planilha', function (Request $request) {
-            $dias = in_array((int) $request->query('dias'), \App\Support\Relatorio::PERIODOS, true) ? (int) $request->query('dias') : 30;
+            $dias = in_array((int) $request->query('dias'), \App\Support\Relatorio::PERIODOS, true) ? (int) $request->query('dias') : 7;
             $r = new \App\Support\Relatorio($dias);
             // Evita que o Excel interprete texto como fórmula (=, +, -, @).
             $celula = fn ($v) => is_string($v) && $v !== '' && in_array($v[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'".$v : $v;

@@ -64,7 +64,7 @@ class RelatoriosTest extends TestCase
             ->assertSee('100%')
             ->assertSee('Carlos Teixeira')
             ->set('dias', 7)->assertSee('Chamados abertos por dia')
-            ->set('dias', 999)->assertSet('dias', 30);
+            ->set('dias', 999)->assertSet('dias', 7);
     }
 
     public function test_planilha_csv_para_excel(): void
