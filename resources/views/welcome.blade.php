@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('app.name') }}</title>
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <style>
         :root { --bg:#F4F6F9; --card:#FFFFFF; --line:#E2E8F0; --text:#0F172A; --muted:#5B6576; --ok:#047857; --okbg:#ECFDF5; --err:#B91C1C; --errbg:#FEF2F2; --accent:#1D4ED8; }
         @media (prefers-color-scheme: dark) { :root { --bg:#0E0F11; --card:#17181B; --line:#26282D; --text:#EDEDEF; --muted:#8B8D94; --ok:#86EFAC; --okbg:#10261F; --err:#FCA5A5; --errbg:#2B1416; } }
