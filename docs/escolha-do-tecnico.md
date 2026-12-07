@@ -19,6 +19,9 @@ escolher qual técnico vai atender.
 - Na tela do chamado e nos relatórios, marcar quando o técnico foi escolhido pelo
   funcionário.
 
+Coordenador e administrador, ao abrir pelo portal, continuam com o campo "Quem vai
+atender" (que já assume o chamado); a escolha acima é a do funcionário.
+
 ## Cuidados (para o chamado não ficar parado)
 
 1. **Volta para a fila geral sem resposta no prazo.** Se o técnico escolhido não der
@@ -30,11 +33,13 @@ escolher qual técnico vai atender.
    com data de volta opcional, em "Meus dados"; o administrador também pode marcar.
    Quem está ausente não aparece na lista do portal. A ausência termina sozinha na
    data de volta.
-3. **Quem aparece na lista.** Por padrão, técnicos e coordenadores ativos. Na tela de
-   pessoas, o administrador pode tirar alguém da lista ("Aparece na escolha do
-   portal").
-4. **Liga e desliga.** Em Configurações, o administrador ativa ou desativa o recurso.
-   Desativado, o campo some do portal.
+3. **Quem aparece na lista.** Por padrão, toda a equipe da TI ativa (técnicos,
+   coordenadores e administradores). Em Configurações › Pessoas e acesso › Editar, o
+   administrador pode tirar alguém da lista ("Aparece na lista para o funcionário
+   escolher").
+4. **Liga e desliga.** Em Configurações › Pessoas e acesso › "Escolha do técnico", o
+   administrador ativa ou desativa o recurso (padrão: ligado). Desativado, o campo
+   some do portal.
 5. **Transferência continua livre.** O técnico escolhido pode transferir o chamado
    normalmente.
 

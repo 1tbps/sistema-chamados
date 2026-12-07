@@ -59,6 +59,22 @@
             @error('email_aviso') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
         </div>
 
+        @if ($user->ehEquipeTi())
+            <fieldset class="rounded-xl border border-slate-200 p-4 dark:border-grafite-800">
+                <legend class="px-1 text-sm font-semibold">Ausência</legend>
+                <label class="flex items-start gap-3">
+                    <input type="checkbox" name="ausente" value="1" @checked(old('ausente', $user->estaAusente())) class="mt-1 size-5 accent-blue-700">
+                    <span>Estou ausente (férias, folga, curso)
+                        <span class="block text-sm text-slate-500 dark:text-zinc-400">Enquanto isso, você não aparece para os funcionários escolherem ao abrir chamado.</span></span>
+                </label>
+                <div class="mt-3">
+                    <label for="ausente_ate" class="block text-sm font-semibold">Volto em <span class="font-normal text-slate-500 dark:text-zinc-400">(opcional; depois desse dia a ausência termina sozinha)</span></label>
+                    <input id="ausente_ate" name="ausente_ate" type="date" min="{{ today()->toDateString() }}" value="{{ old('ausente_ate', $user->estaAusente() ? $user->ausente_ate?->toDateString() : '') }}" class="{{ $campo }}">
+                    @error('ausente_ate') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
+                </div>
+            </fieldset>
+        @endif
+
         <button type="submit" class="w-full rounded-xl bg-blue-700 px-5 py-3.5 font-semibold text-white hover:bg-blue-800">Salvar</button>
     </form>
 

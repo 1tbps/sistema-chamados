@@ -85,6 +85,9 @@ usuário (ou e-mail) e senha: as criadas pela TI em Configurações › Pessoas.
 | email_aviso | string, nulo | e-mail para avisos, preenchido pela TI em Pessoas e acesso; vazio = usa `email`, se ele recebe mensagens (na conta da rede, `email` costuma ser só o usuário) |
 | google_id | string, único, nulo | identificador da conta Google (`sub`) |
 | usuario_ad | string, único, nulo | usuário da rede no Active Directory (`userPrincipalName`, ex.: `d692509@rede.sp`) |
+| aparece_na_escolha | booleano, padrão verdadeiro | equipe da TI: aparece na lista do portal para o funcionário escolher quem atende |
+| ausente | booleano, padrão falso | equipe da TI ausente (férias, folga, curso): some da escolha do técnico |
+| ausente_ate | date, nulo | data de volta; depois dela a ausência termina sozinha |
 | foto_url | string, nulo | foto do Google; sem foto, mostram-se as iniciais |
 | password | string, nulo | hash da senha; só nas contas `local` |
 | trocar_senha | boolean | `true` enquanto a senha for a provisória gerada pela TI; obriga a trocar no próximo acesso |
@@ -162,6 +165,7 @@ O centro do sistema.
 | status | string(30) | ver abaixo |
 | atendente_id | FK users, nulo | nulo = "sem atendente" (botão Assumir) |
 | atribuido_em | datetime, nulo | "atendendo desde 09:20" |
+| escolhido_pelo_solicitante | booleano, padrão falso | o funcionário escolheu o técnico ao abrir; sem 1ª resposta no prazo, volta para a fila (`chamados:verificar-sla`) |
 | origem | string(10) | `portal`, `painel`, `email` |
 | primeira_resposta_ate | datetime, nulo | prazo de 1ª resposta (SLA) |
 | solucao_ate | datetime, nulo | prazo de solução (SLA); recalculado ao mudar prioridade ou sair de pausa |
@@ -227,7 +231,7 @@ Teixeira · 09:20", "Prioridade alterada de Normal para Alta").
 | id | bigint | |
 | chamado_id | FK chamados | |
 | usuario_id | FK users, nulo | nulo = ação do sistema (ex.: SLA estourado) |
-| acao | string(30) | `aberto`, `assumido`, `transferido`, `prioridade_alterada`, `status_alterado`, `tipo_alterado`, `mesclado`, `reaberto`, `sla_estourado` |
+| acao | string(30) | `aberto`, `assumido`, `transferido`, `prioridade_alterada`, `status_alterado`, `tipo_alterado`, `mesclado`, `reaberto`, `sla_estourado`, `escolhido` (o funcionário escolheu o técnico; `dados.tecnico_id`), `voltou_para_fila` |
 | de | string, nulo | valor anterior |
 | para | string, nulo | valor novo |
 | dados | json, nulo | detalhes extras |
@@ -317,7 +321,8 @@ Configurações gerais em pares chave/valor, lidas com cache.
 
 Chaves previstas: `aparencia.nome`, `aparencia.logo`, `aparencia.cor_principal`,
 `aparencia.tema_padrao`, `atendimento.horario` (dias e horas: seg–sex, 9h–17h),
-`login.dominios_corporativos` (domínios que entram direto), `contato.ramal_ti`.
+`login.dominios_corporativos` (domínios que entram direto), `contato.ramal_ti`,
+`portal.escolher_tecnico` (funcionário escolhe o técnico; padrão ligado).
 
 ### Tabelas do Laravel
 

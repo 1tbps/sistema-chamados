@@ -62,6 +62,9 @@ class AbrirChamado extends Component
     /** Coordenador e administrador escolhem quem atende ('' = fica na fila). */
     public string $atendenteId = '';
 
+    /** Funcionário: técnico de preferência ('' = qualquer técnico disponível). */
+    public string $preferidoId = '';
+
     public function mount(): void
     {
         $user = Auth::user();
@@ -81,6 +84,24 @@ class AbrirChamado extends Component
     {
         return User::whereIn('perfil', [Perfil::Tecnico, Perfil::Coordenador, Perfil::Administrador])
             ->where('situacao', SituacaoCadastro::Ativo)->orderBy('nome')->get();
+    }
+
+    /** Funcionário escolhe o técnico (quem já pode atribuir usa o campo da equipe). */
+    #[Computed]
+    public function podeEscolher(): bool
+    {
+        return ! $this->podeAtribuir && \App\Support\EscolhaDoTecnico::ligada() && $this->escolhiveis->isNotEmpty();
+    }
+
+    #[Computed]
+    public function escolhiveis()
+    {
+        return User::escolhiveisNoPortal()->whereKeyNot(Auth::id())->orderBy('nome')->get();
+    }
+
+    public function escolherPreferido(string $id): void
+    {
+        $this->preferidoId = $id;
     }
 
     #[Computed]
@@ -169,6 +190,11 @@ class AbrirChamado extends Component
                 ->whereIn('perfil', [Perfil::Tecnico->value, Perfil::Coordenador->value, Perfil::Administrador->value])
                 ->where('situacao', SituacaoCadastro::Ativo->value)];
         }
+        $nomes['preferidoId'] = 'técnico';
+        if ($this->podeEscolher) {
+            // Só quem está na lista (forjar o formulário não adianta).
+            $regras['preferidoId'] = ['nullable', Rule::in($this->escolhiveis->pluck('id')->map(fn ($id) => (string) $id)->all())];
+        }
         foreach ($this->campos as $campo) {
             $regras["valores.{$campo->id}"] = $campo->regras();
             $nomes["valores.{$campo->id}"] = mb_strtolower($campo->rotulo);
@@ -184,8 +210,9 @@ class AbrirChamado extends Component
         $user = Auth::user();
         $impede = ImpedeTrabalho::from($dados['impede']);
         $atendente = $this->podeAtribuir && $this->atendenteId !== '' ? User::findOrFail((int) $this->atendenteId) : null;
+        $escolhido = $this->podeEscolher && $this->preferidoId !== '' ? $this->escolhiveis->firstWhere('id', (int) $this->preferidoId) : null;
 
-        $chamado = DB::transaction(function () use ($dados, $user, $impede, $campos, $atendente) {
+        $chamado = DB::transaction(function () use ($dados, $user, $impede, $campos, $atendente, $escolhido) {
             $chamado = Chamado::criarNumerado([
                 'assunto' => trim($dados['assunto']),
                 'descricao' => trim($dados['descricao']),
@@ -200,8 +227,11 @@ class AbrirChamado extends Component
                 'prioridade_sugerida' => $impede->prioridadeSugerida(),
                 'prioridade' => $impede->prioridadeSugerida(),
                 'status' => $atendente ? StatusChamado::EmAtendimento : StatusChamado::Aberto,
-                'atendente_id' => $atendente?->id,
-                'atribuido_em' => $atendente ? now() : null,
+                // Escolhido pelo funcionário: já nasce com o técnico, mas como Aberto
+                // (ele ainda não pegou); sem resposta no prazo, volta para a fila.
+                'atendente_id' => ($atendente ?? $escolhido)?->id,
+                'atribuido_em' => $atendente || $escolhido ? now() : null,
+                'escolhido_pelo_solicitante' => (bool) $escolhido,
                 'origem' => Origem::Portal,
             ]);
 
@@ -214,6 +244,8 @@ class AbrirChamado extends Component
                 EventoChamado::create(['chamado_id' => $chamado->id, 'usuario_id' => $user->id, 'acao' => AcaoEvento::Assumido, 'para' => (string) $user->id]);
             } elseif ($atendente) {
                 EventoChamado::create(['chamado_id' => $chamado->id, 'usuario_id' => $user->id, 'acao' => AcaoEvento::Transferido, 'para' => $atendente->nome]);
+            } elseif ($escolhido) {
+                EventoChamado::create(['chamado_id' => $chamado->id, 'usuario_id' => $user->id, 'acao' => AcaoEvento::Escolhido, 'para' => $escolhido->nome, 'dados' => ['tecnico_id' => $escolhido->id]]);
             }
 
             foreach ($campos as $campo) {
@@ -235,8 +267,12 @@ class AbrirChamado extends Component
             \App\Support\Anexos::guardar($this->arquivos, $chamado, $user);
         }
         \App\Jobs\DescobrirNomeDaMaquina::dispatch($chamado->id);
-        // Com técnico escolhido, só ele é avisado; sem, a equipe toda.
-        if (! $atendente) {
+        // Coordenador mandou para um técnico: só ele é avisado. Funcionário escolheu:
+        // o escolhido recebe o aviso dele e a equipe o de chamado novo. Sem nada: a equipe.
+        if ($escolhido) {
+            \App\Support\Avisos::escolhido($chamado, $escolhido);
+            \App\Support\Avisos::chamadoAberto($chamado, exceto: $escolhido);
+        } elseif (! $atendente) {
             \App\Support\Avisos::chamadoAberto($chamado);
         } elseif ($atendente->id !== $user->id) {
             \App\Support\Avisos::atribuido($chamado, $atendente);
@@ -256,7 +292,7 @@ class AbrirChamado extends Component
 
     private function limpar(): void
     {
-        $this->reset(['tipoId', 'assunto', 'descricao', 'impede', 'equipamento', 'valores', 'arquivos', 'novos', 'dispensados', 'abertoNumero', 'resolvidoPelaBase', 'atendenteId']);
+        $this->reset(['tipoId', 'assunto', 'descricao', 'impede', 'equipamento', 'valores', 'arquivos', 'novos', 'dispensados', 'abertoNumero', 'resolvidoPelaBase', 'atendenteId', 'preferidoId']);
         $this->resetValidation();
         $this->mount();
     }

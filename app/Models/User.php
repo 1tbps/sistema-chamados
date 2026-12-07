@@ -20,7 +20,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'nome', 'email', 'email_aviso', 'google_id', 'usuario_ad', 'foto_url', 'password', 'trocar_senha', 'tipo_conta', 'perfil',
-        'situacao', 'setor_id', 'ramal', 'aprovado_por_id', 'aprovado_em', 'motivo_recusa',
+        'situacao', 'setor_id', 'ramal', 'aparece_na_escolha', 'ausente', 'ausente_ate', 'aprovado_por_id', 'aprovado_em', 'motivo_recusa',
         'tema', 'cor', 'ultimo_acesso_em',
     ];
 
@@ -36,6 +36,9 @@ class User extends Authenticatable
             'situacao' => SituacaoCadastro::class,
             'aprovado_em' => 'datetime',
             'ultimo_acesso_em' => 'datetime',
+            'aparece_na_escolha' => 'boolean',
+            'ausente' => 'boolean',
+            'ausente_ate' => 'date',
         ];
     }
 
@@ -54,6 +57,25 @@ class User extends Authenticatable
         }
 
         return filter_var($this->email, FILTER_VALIDATE_EMAIL) ? $this->email : null;
+    }
+
+    /** Ausente (férias, folga, curso). A ausência termina sozinha depois da data de volta. */
+    public function estaAusente(): bool
+    {
+        return $this->ausente && (! $this->ausente_ate || $this->ausente_ate->endOfDay()->isFuture());
+    }
+
+    /**
+     * Quem o funcionário pode escolher no portal: equipe da TI ativa, marcada para
+     * aparecer na escolha e que não esteja ausente.
+     */
+    public function scopeEscolhiveisNoPortal($query)
+    {
+        return $query->whereIn('perfil', [Perfil::Tecnico, Perfil::Coordenador, Perfil::Administrador])
+            ->where('situacao', SituacaoCadastro::Ativo)
+            ->where('aparece_na_escolha', true)
+            ->where(fn ($q) => $q->where('ausente', false)
+                ->orWhere(fn ($q) => $q->whereNotNull('ausente_ate')->where('ausente_ate', '<', today()->toDateString())));
     }
 
     /** O Laravel usa este método para saber o endereço dos e-mails de aviso. */

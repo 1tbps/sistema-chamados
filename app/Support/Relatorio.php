@@ -105,6 +105,8 @@ class Relatorio
             ->map(fn ($grupo) => [
                 'nome' => $grupo->first()->atendente->nome,
                 'resolvidos' => $grupo->count(),
+                // Resolvidos que o próprio funcionário escolheu este técnico para atender.
+                'escolhidos' => $grupo->filter(fn ($c) => $c->escolhido_pelo_solicitante)->count(),
                 'primeiraResposta' => self::media($grupo->map(fn ($c) => self::minutosAtePrimeiraResposta($c))),
                 'solucao' => self::media($grupo->map(fn ($c) => self::minutosAteSolucao($c))),
                 'noPrazo' => self::porcentagem($grupo->map(fn ($c) => self::noPrazo($c))),

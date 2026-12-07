@@ -350,6 +350,8 @@ class AtendimentoChamado extends Component
             AcaoEvento::Reaberto => "Reaberto por $quem",
             AcaoEvento::SlaEstourado => 'Prazo de solução estourado',
             AcaoEvento::Mesclado => "#{$evento->de} juntado ao #{$evento->para} por $quem",
+            AcaoEvento::Escolhido => "$quem escolheu {$evento->para} para atender",
+            AcaoEvento::VoltouParaFila => 'Voltou para a fila geral: '.($evento->de ?? 'o técnico escolhido').' não respondeu no prazo',
             default => $evento->acao->rotulo().' · '.$quem,
         };
     }

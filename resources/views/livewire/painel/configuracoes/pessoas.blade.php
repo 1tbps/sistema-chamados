@@ -82,6 +82,27 @@
                         <input type="text" wire:model="editRamal" maxlength="20" inputmode="numeric" class="{{ $campo }} mt-1 w-full">
                         @error('editRamal') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
                 </div>
+                @if ($editando->ehEquipeTi())
+                    <div class="mt-4 rounded-xl border border-slate-200 p-3 dark:border-grafite-800">
+                        <p class="text-sm font-semibold">Escolha do técnico no portal</p>
+                        <label class="mt-2 flex items-center gap-3">
+                            <input type="checkbox" wire:model="editApareceNaEscolha" class="size-5 accent-blue-700">
+                            <span>Aparece na lista para o funcionário escolher</span>
+                        </label>
+                        <div class="mt-2 flex flex-wrap items-center gap-3">
+                            <label class="flex items-center gap-3">
+                                <input type="checkbox" wire:model.live="editAusente" class="size-5 accent-blue-700">
+                                <span>Ausente (férias, folga, curso)</span>
+                            </label>
+                            @if ($editAusente)
+                                <label class="flex items-center gap-2 text-sm">volta em
+                                    <input type="date" wire:model="editAusenteAte" min="{{ today()->toDateString() }}" class="{{ $campo }}" aria-label="Data de volta"></label>
+                                <span class="text-xs text-slate-500 dark:text-zinc-400">opcional; depois desse dia a ausência termina sozinha</span>
+                            @endif
+                        </div>
+                        @error('editAusenteAte') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror
+                    </div>
+                @endif
                 <div class="mt-3 flex gap-2">
                     <button type="submit" class="rounded-xl bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800">Salvar</button>
                     <button type="button" wire:click="cancelarEdicao" class="rounded-xl border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-50 dark:border-grafite-800 dark:hover:bg-grafite-800">Cancelar</button>
@@ -108,7 +129,13 @@
                                     @endforeach
                                 </select>
                             </td>
-                            <td class="py-3 pr-3 text-sm">{{ $p->situacao->rotulo() }}</td>
+                            <td class="py-3 pr-3 text-sm">{{ $p->situacao->rotulo() }}
+                                @if ($p->ehEquipeTi() && $p->estaAusente())
+                                    <span class="mt-1 block text-amber-700 dark:text-amber-400">Ausente{{ $p->ausente_ate ? ' até '.$p->ausente_ate->format('d/m') : '' }}</span>
+                                @elseif ($p->ehEquipeTi() && ! $p->aparece_na_escolha)
+                                    <span class="mt-1 block text-slate-500 dark:text-zinc-400">Fora da escolha</span>
+                                @endif
+                            </td>
                             <td class="space-x-1 py-3 text-right whitespace-nowrap">
                                 <button type="button" wire:click="editar({{ $p->id }})"
                                     class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50 dark:border-grafite-800 dark:hover:bg-grafite-800">Editar</button>
@@ -132,6 +159,15 @@
             </table>
         </div>
         <div class="mt-4">{{ $pessoas->links() }}</div>
+    </section>
+
+    <section class="{{ $cartao }} p-6">
+        <h2 class="font-display text-xl font-semibold">Escolha do técnico</h2>
+        <label class="mt-3 flex items-start gap-3">
+            <input type="checkbox" wire:model.live="escolhaLigada" class="mt-1 size-5 accent-blue-700">
+            <span><span class="font-semibold">O funcionário pode escolher quem atende ao abrir o chamado</span>
+                <span class="block text-sm text-slate-600 dark:text-zinc-400">O chamado já vai para o técnico escolhido. Se ele não der a primeira resposta no prazo, o chamado volta para a fila geral. Quem está ausente ou marcado como fora da escolha (em Editar) não aparece na lista.</span></span>
+        </label>
     </section>
 
     <section class="{{ $cartao }} p-6">

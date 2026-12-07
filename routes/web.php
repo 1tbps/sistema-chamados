@@ -142,12 +142,13 @@ Route::middleware(['auth', 'liberado'])->group(function () {
                 $saida = fopen('php://output', 'w');
                 fwrite($saida, "\xEF\xBB\xBF"); // BOM: acentos corretos no Excel
                 fputcsv($saida, ['Número', 'Aberto em', 'Assunto', 'Tipo', 'Setor', 'Solicitante', 'Prioridade', 'Status', 'Atendente',
-                    '1ª resposta (min úteis)', 'Solução (min úteis)', 'Dentro do prazo', 'Origem'], ';');
+                    'Escolhido por quem abriu', '1ª resposta (min úteis)', 'Solução (min úteis)', 'Dentro do prazo', 'Origem'], ';');
                 foreach ($r->abertos() as $c) {
                     $noPrazo = \App\Support\Relatorio::noPrazo($c);
                     fputcsv($saida, array_map($celula, [
                         $c->numero, $c->created_at->format('d/m/Y H:i'), $c->assunto, $c->tipoChamado?->nome, $c->setor?->sigla,
                         $c->solicitante?->nome, $c->prioridade->rotulo(), $c->status->rotulo(), $c->atendente?->nome,
+                        $c->escolhido_pelo_solicitante ? 'Sim' : 'Não',
                         \App\Support\Relatorio::minutosAtePrimeiraResposta($c), \App\Support\Relatorio::minutosAteSolucao($c),
                         $noPrazo === null ? '' : ($noPrazo ? 'Sim' : 'Não'), $c->origem?->rotulo(),
                     ]), ';');

@@ -14,6 +14,8 @@ enum AcaoEvento: string
     case Mesclado = 'mesclado';
     case Reaberto = 'reaberto';
     case SlaEstourado = 'sla_estourado';
+    case Escolhido = 'escolhido';
+    case VoltouParaFila = 'voltou_para_fila';
 
     /** Texto mostrado nas telas. */
     public function rotulo(): string
@@ -28,6 +30,8 @@ enum AcaoEvento: string
             self::Mesclado => 'Chamado mesclado',
             self::Reaberto => 'Chamado reaberto',
             self::SlaEstourado => 'Prazo estourado',
+            self::Escolhido => 'Técnico escolhido por quem abriu',
+            self::VoltouParaFila => 'Voltou para a fila geral',
         };
     }
 }

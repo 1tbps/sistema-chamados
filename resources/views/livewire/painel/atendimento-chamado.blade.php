@@ -48,6 +48,9 @@
                     @else
                         <strong>{{ $chamado->atendente->nome }}</strong> está atendendo este chamado desde {{ Datas::hora($chamado->atribuido_em) }}.
                     @endif
+                    @if ($chamado->escolhido_pelo_solicitante && ! $chamado->primeira_resposta_em && $chamado->primeira_resposta_ate && ! $concluido)
+                        <span class="mt-1 block text-sm text-amber-800 dark:text-amber-300">Escolhido por quem abriu. Sem resposta até {{ Datas::hora($chamado->primeira_resposta_ate) }}, volta para a fila geral.</span>
+                    @endif
                 </p>
             @else
                 <p class="flex-1"><strong>Ninguém está atendendo.</strong> Ao responder, você assume o chamado.</p>
@@ -222,7 +225,7 @@
                         Sugerida: {{ $chamado->prioridade_sugerida->rotulo() }}, porque a pessoa respondeu “{{ $chamado->impede_trabalho->rotulo() }}” para “Isso impede o seu trabalho?”{{ $chamado->prioridade !== $chamado->prioridade_sugerida ? ' · alterada pela TI' : '' }}
                     </dd>
                 @endif
-                <dt class="text-slate-500 dark:text-zinc-400">Atendente</dt><dd>{{ $chamado->atendente ? $chamado->atendente->nome.($meu ? ' (você)' : '') : '—' }}</dd>
+                <dt class="text-slate-500 dark:text-zinc-400">Atendente</dt><dd>{{ $chamado->atendente ? $chamado->atendente->nome.($meu ? ' (você)' : '') : '—' }}{{ $chamado->escolhido_pelo_solicitante ? ' · escolhido por quem abriu' : '' }}</dd>
                 <dt class="text-slate-500 dark:text-zinc-400">Tipo</dt><dd>{{ $chamado->tipoChamado?->nome }}</dd>
                 @if ($chamado->equipamento)
                     <dt class="text-slate-500 dark:text-zinc-400">Equipamento</dt><dd>{{ $chamado->equipamento }}</dd>

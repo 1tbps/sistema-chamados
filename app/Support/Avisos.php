@@ -44,10 +44,10 @@ class Avisos
 
     // ---- Para a equipe da TI (sininho) ----
 
-    public static function chamadoAberto(Chamado $chamado): void
+    public static function chamadoAberto(Chamado $chamado, ?User $exceto = null): void
     {
         $chamado->loadMissing(['solicitante', 'setor']);
-        self::enviar(self::equipe(), new Aviso(
+        self::enviar(self::equipe()->reject(fn ($u) => $u->id === $exceto?->id), new Aviso(
             "Novo chamado #{$chamado->numero}",
             "{$chamado->solicitante?->nome} ({$chamado->setor?->sigla}): {$chamado->assunto} · prioridade ".mb_strtolower($chamado->prioridade->rotulo()),
             route('painel.chamado', $chamado), tipo: 'chamado_aberto', prioridade: $chamado->prioridade->value,
@@ -73,6 +73,28 @@ class Avisos
             (Auth::user()?->nome ?? 'A equipe')." passou para você: {$chamado->assunto}",
             route('painel.chamado', $chamado), tipo: 'atribuido',
         ));
+    }
+
+    /** O funcionário escolheu este técnico ao abrir o chamado (toca como chamado novo). */
+    public static function escolhido(Chamado $chamado, User $tecnico): void
+    {
+        $chamado->loadMissing(['solicitante', 'setor']);
+        self::enviar($tecnico, new Aviso(
+            "Novo chamado #{$chamado->numero}: você foi escolhido",
+            "{$chamado->solicitante?->nome} ({$chamado->setor?->sigla}) escolheu você para atender: {$chamado->assunto}",
+            route('painel.chamado', $chamado), tipo: 'chamado_aberto', prioridade: $chamado->prioridade->value,
+        ));
+    }
+
+    /** O técnico escolhido não respondeu no prazo: o chamado voltou para a fila geral. */
+    public static function voltouParaFila(Chamado $chamado, User $tecnico): void
+    {
+        $aviso = new Aviso(
+            "Chamado #{$chamado->numero} voltou para a fila",
+            "{$tecnico->nome} foi escolhido, mas não respondeu no prazo: “{$chamado->assunto}” está livre para quem puder atender.",
+            route('painel.chamado', $chamado), tipo: 'voltou_para_fila',
+        );
+        self::enviar(self::equipe()->push($tecnico)->unique('id'), $aviso);
     }
 
     public static function slaEstourado(Chamado $chamado): void

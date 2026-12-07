@@ -9,6 +9,7 @@ use App\Models\Configuracao;
 use App\Models\Setor;
 use App\Models\User;
 use App\Support\DominiosCorporativos;
+use App\Support\EscolhaDoTecnico;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -58,6 +59,15 @@ class Pessoas extends Component
 
     public string $editRamal = '';
 
+    public bool $editApareceNaEscolha = true;
+
+    public bool $editAusente = false;
+
+    public string $editAusenteAte = '';
+
+    /** Funcionário escolhe o técnico ao abrir o chamado (liga/desliga). */
+    public bool $escolhaLigada = true;
+
     public ?string $aviso = null;
 
     public bool $avisoErro = false;
@@ -66,6 +76,7 @@ class Pessoas extends Component
     {
         Gate::authorize('administrar');
         $this->ramalTi = (string) Configuracao::valor('contato.ramal_ti', '');
+        $this->escolhaLigada = EscolhaDoTecnico::ligada();
     }
 
     public function updatedBusca(): void
@@ -185,12 +196,15 @@ class Pessoas extends Component
         $this->editEmailAviso = (string) $user->email_aviso;
         $this->editSetor = (string) $user->setor_id;
         $this->editRamal = (string) $user->ramal;
+        $this->editApareceNaEscolha = $user->aparece_na_escolha;
+        $this->editAusente = $user->estaAusente();
+        $this->editAusenteAte = $user->estaAusente() ? (string) $user->ausente_ate?->toDateString() : '';
         $this->aviso = null;
     }
 
     public function cancelarEdicao(): void
     {
-        $this->reset('editandoId', 'editNome', 'editEmail', 'editEmailAviso', 'editSetor', 'editRamal');
+        $this->reset('editandoId', 'editNome', 'editEmail', 'editEmailAviso', 'editSetor', 'editRamal', 'editApareceNaEscolha', 'editAusente', 'editAusenteAte');
         $this->resetValidation();
     }
 
@@ -209,6 +223,7 @@ class Pessoas extends Component
 
         $regras = [
             'editEmailAviso' => ['nullable', 'email', 'max:255'],
+            'editAusenteAte' => ['nullable', 'date', 'after_or_equal:today'],
             'editSetor' => ['required', Rule::exists('setores', 'id')->where(fn ($q) => $q->where('ativo', true)->orWhere('id', $user->setor_id))],
             'editRamal' => ['nullable', 'string', 'max:20'],
         ];
@@ -218,12 +233,17 @@ class Pessoas extends Component
         if ($local) {
             $regras['editEmail'] = ['required', 'max:255', Rule::unique('users', 'email')->ignore($user->id), self::regraUsuario()];
         }
-        $this->validate($regras, ['editEmail.unique' => 'Já existe uma conta com este e-mail ou usuário.'],
-            ['editNome' => 'nome', 'editEmail' => 'e-mail ou usuário', 'editEmailAviso' => 'e-mail para avisos', 'editSetor' => 'setor', 'editRamal' => 'ramal']);
+        $this->validate($regras, ['editEmail.unique' => 'Já existe uma conta com este e-mail ou usuário.', 'editAusenteAte.after_or_equal' => 'A data de volta não pode ser no passado.'],
+            ['editNome' => 'nome', 'editEmail' => 'e-mail ou usuário', 'editEmailAviso' => 'e-mail para avisos', 'editAusenteAte' => 'data de volta', 'editSetor' => 'setor', 'editRamal' => 'ramal']);
 
         $user->setor_id = (int) $this->editSetor;
         $user->ramal = trim($this->editRamal) ?: null;
         $user->email_aviso = $this->editEmailAviso ?: null;
+        if ($user->ehEquipeTi()) {
+            $user->aparece_na_escolha = $this->editApareceNaEscolha;
+            $user->ausente = $this->editAusente;
+            $user->ausente_ate = $this->editAusente && $this->editAusenteAte !== '' ? $this->editAusenteAte : null;
+        }
         if ($nomeEditavel) {
             $user->nome = trim($this->editNome);
         }
@@ -291,6 +311,15 @@ class Pessoas extends Component
     {
         Gate::authorize('administrar');
         DominiosCorporativos::remover($dominio);
+    }
+
+    public function updatedEscolhaLigada(): void
+    {
+        Gate::authorize('administrar');
+        EscolhaDoTecnico::definir($this->escolhaLigada);
+        $this->avisar($this->escolhaLigada
+            ? 'Escolha do técnico ligada: os funcionários já podem escolher quem atende.'
+            : 'Escolha do técnico desligada: os chamados novos vão para a fila geral.');
     }
 
     public function salvarRamal(): void

@@ -25,7 +25,7 @@ class Chamado extends Model
     protected $fillable = [
         'numero', 'ano', 'sequencial', 'assunto', 'descricao', 'tipo_chamado_id', 'solicitante_id',
         'aberto_por_id', 'setor_id', 'ramal', 'equipamento', 'impede_trabalho', 'prioridade_sugerida',
-        'prioridade', 'status', 'atendente_id', 'atribuido_em', 'origem', 'primeira_resposta_ate',
+        'prioridade', 'status', 'atendente_id', 'atribuido_em', 'escolhido_pelo_solicitante', 'origem', 'primeira_resposta_ate',
         'solucao_ate', 'primeira_resposta_em', 'sla_pausado_desde', 'resolvido_em', 'fechado_em',
         'solucao', 'mesclado_em_id', 'sla_pausa_min', 'ip_origem', 'maquina',
     ];
@@ -45,6 +45,7 @@ class Chamado extends Model
             'status' => StatusChamado::class,
             'origem' => Origem::class,
             'atribuido_em' => 'datetime',
+            'escolhido_pelo_solicitante' => 'boolean',
             'primeira_resposta_ate' => 'datetime',
             'solucao_ate' => 'datetime',
             'primeira_resposta_em' => 'datetime',

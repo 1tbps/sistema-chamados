@@ -155,6 +155,8 @@ class AcompanharChamado extends Component
             AcaoEvento::PrioridadeAlterada => 'Prioridade alterada para '.(\App\Enums\Prioridade::tryFrom((string) $evento->para)?->rotulo() ?? $evento->para),
             AcaoEvento::TipoAlterado => 'Tipo do problema alterado',
             AcaoEvento::Mesclado => 'Chamado juntado a outro sobre o mesmo problema',
+            AcaoEvento::Escolhido => "$quem escolheu {$evento->para} para atender",
+            AcaoEvento::VoltouParaFila => 'O chamado passou para a equipe toda, para ser atendido mais rápido',
             default => $evento->acao->rotulo(),
         };
     }

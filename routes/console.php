@@ -72,7 +72,33 @@ Artisan::command('chamados:verificar-sla', function () {
     }
 
     $this->info(count($estourados).' chamado(s) com prazo estourado registrados.');
-})->purpose('Marca no histórico os chamados com prazo de solução estourado');
+
+    // Técnico escolhido pelo funcionário sem primeira resposta no prazo: o chamado
+    // volta para a fila geral (docs/escolha-do-tecnico.md). Só enquanto continua com
+    // quem foi escolhido: se o chamado foi transferido, a escolha já não vale.
+    $parados = Chamado::where('escolhido_pelo_solicitante', true)
+        ->whereNotNull('atendente_id')->whereNull('primeira_resposta_em')
+        ->whereNotNull('primeira_resposta_ate')->where('primeira_resposta_ate', '<', now())
+        ->whereIn('status', [Status::Aberto, Status::EmAtendimento])
+        ->whereDoesntHave('eventos', fn ($q) => $q->whereIn('acao', [AcaoEvento::Transferido, AcaoEvento::VoltouParaFila]))
+        ->with(['atendente', 'eventos' => fn ($q) => $q->where('acao', AcaoEvento::Escolhido)])->get()
+        ->filter(fn ($c) => (int) ($c->eventos->first()?->dados['tecnico_id'] ?? 0) === $c->atendente_id);
+
+    foreach ($parados as $chamado) {
+        $tecnico = $chamado->atendente;
+        $chamado->update(['atendente_id' => null, 'atribuido_em' => null, 'status' => Status::Aberto]);
+        EventoChamado::create([
+            'chamado_id' => $chamado->id, 'usuario_id' => null, 'acao' => AcaoEvento::VoltouParaFila,
+            'de' => $tecnico?->nome,
+        ]);
+        if ($tecnico) {
+            \App\Support\Avisos::voltouParaFila($chamado, $tecnico);
+        }
+    }
+    if ($parados->isNotEmpty()) {
+        $this->info($parados->count().' chamado(s) sem resposta do técnico escolhido voltaram para a fila.');
+    }
+})->purpose('Marca os prazos estourados e devolve à fila os chamados sem resposta do técnico escolhido');
 
 Schedule::command('chamados:verificar-sla')->everyMinute()->withoutOverlapping();
 

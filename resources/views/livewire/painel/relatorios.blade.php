@@ -82,21 +82,22 @@
             <h2 class="font-display text-lg font-semibold">Desempenho por técnico</h2>
             <p class="text-sm text-slate-500 dark:text-zinc-400">Chamados resolvidos no período.</p>
             <div class="mt-3 overflow-x-auto print:overflow-visible">
-                <table class="w-full min-w-[34rem] text-left text-[15px] print:min-w-0">
+                <table class="w-full min-w-[40rem] text-left text-[15px] print:min-w-0">
                     <thead class="text-sm text-slate-500 dark:text-zinc-400"><tr class="border-b border-slate-200 dark:border-grafite-800">
-                        <th class="py-2 font-medium">Técnico</th><th class="py-2 font-medium">Resolvidos</th><th class="py-2 font-medium">1ª resposta</th><th class="py-2 font-medium">Tempo de solução</th><th class="py-2 font-medium">Dentro do prazo</th>
+                        <th class="py-2 font-medium">Técnico</th><th class="py-2 font-medium">Resolvidos</th><th class="py-2 font-medium">Escolhido por quem abriu</th><th class="py-2 font-medium">1ª resposta</th><th class="py-2 font-medium">Tempo de solução</th><th class="py-2 font-medium">Dentro do prazo</th>
                     </tr></thead>
                     <tbody class="divide-y divide-slate-100 dark:divide-grafite-800">
                         @forelse ($tecnicos as $t)
                             <tr>
                                 <td class="py-2.5 font-semibold">{{ $t['nome'] }}</td>
                                 <td class="py-2.5 tabular-nums">{{ $t['resolvidos'] }}</td>
+                                <td class="py-2.5 tabular-nums">{{ $t['escolhidos'] }}</td>
                                 <td class="py-2.5">{{ $T($t['primeiraResposta']) }}</td>
                                 <td class="py-2.5">{{ $T($t['solucao']) }}</td>
                                 <td class="py-2.5">{{ $t['noPrazo'] === null ? '—' : $t['noPrazo'].'%' }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="py-6 text-center text-slate-500 dark:text-zinc-400">Nenhum chamado resolvido no período.</td></tr>
+                            <tr><td colspan="6" class="py-6 text-center text-slate-500 dark:text-zinc-400">Nenhum chamado resolvido no período.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

@@ -172,6 +172,36 @@
             </div>
         @endif
 
+        {{-- Funcionário: técnico de preferência (opcional) --}}
+        @if ($this->podeEscolher)
+            <fieldset class="mt-6">
+                <legend class="text-sm font-semibold">Quem você prefere que atenda? <span class="font-normal text-slate-500 dark:text-zinc-400">(opcional)</span></legend>
+                <div class="mt-2 flex flex-wrap gap-2">
+                    <button type="button" wire:click="escolherPreferido('')" aria-pressed="{{ $preferidoId === '' ? 'true' : 'false' }}"
+                        class="rounded-full border px-4 py-2 text-[15px] font-medium transition {{ $preferidoId === '' ? 'border-blue-700 bg-blue-700 text-white' : 'border-slate-300 hover:bg-slate-50 dark:border-grafite-800 dark:hover:bg-grafite-800' }}">
+                        Qualquer técnico disponível
+                    </button>
+                    @foreach ($this->escolhiveis as $t)
+                        @php($marcado = $preferidoId === (string) $t->id)
+                        <button type="button" wire:click="escolherPreferido('{{ $t->id }}')" aria-pressed="{{ $marcado ? 'true' : 'false' }}" wire:key="preferido-{{ $t->id }}"
+                            class="flex items-center gap-2 rounded-full border py-1 pr-4 pl-1 text-[15px] font-medium transition {{ $marcado ? 'border-blue-700 bg-blue-700 text-white' : 'border-slate-300 hover:bg-slate-50 dark:border-grafite-800 dark:hover:bg-grafite-800' }}">
+                            @if ($t->foto_url)
+                                <img src="{{ $t->foto_url }}" alt="" class="size-8 rounded-full" referrerpolicy="no-referrer">
+                            @else
+                                <span @if ($t->cor) style="background-color: {{ $t->cor }}" @endif
+                                    class="flex size-8 items-center justify-center rounded-full text-xs font-bold {{ $t->cor ? 'text-white' : 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300' }}">{{ $t->iniciais() }}</span>
+                            @endif
+                            {{ $t->nome }}
+                        </button>
+                    @endforeach
+                </div>
+                @if ($preferidoId !== '')
+                    <p class="mt-2 text-sm text-slate-600 dark:text-zinc-400" role="status">O chamado vai direto para essa pessoa. Se ela não responder a tempo, volta para a equipe toda.</p>
+                @endif
+                @error('preferidoId') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
+            </fieldset>
+        @endif
+
         @if ($this->pedeAnexos)
             <div class="mt-6">@include('partials.campo-anexos')</div>
         @endif
