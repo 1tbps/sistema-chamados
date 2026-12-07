@@ -16,7 +16,8 @@
         </label>
     </div>
 
-    <div class="mt-5 space-y-3">
+    {{-- 8 por página, com rolagem dentro da lista --}}
+    <div class="mt-5 max-h-[max(20rem,calc(100vh-18rem))] space-y-3 overflow-y-auto pr-1">
         @forelse ($chamados as $chamado)
             <a wire:key="chamado-{{ $chamado->id }}" href="{{ route('portal.chamado', $chamado) }}"
                 class="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 hover:border-slate-300 hover:shadow-sm dark:border-grafite-800 dark:bg-grafite-900 dark:hover:border-zinc-700">
@@ -38,5 +39,5 @@
         @endforelse
     </div>
 
-    <div class="mt-6">{{ $chamados->links() }}</div>
+    <div class="mt-4">{{ $chamados->links(data: ['scrollTo' => false]) }}</div>
 </div>

@@ -39,10 +39,11 @@
         </div>
     @endif
 
-    {{-- Tabela --}}
-    <div class="mt-5 overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-grafite-800 dark:bg-grafite-900">
+    {{-- Tabela: 8 por página, com rolagem dentro dela (cabeçalho fixo) --}}
+    <div class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-grafite-800 dark:bg-grafite-900">
+        <div class="max-h-[max(20rem,calc(100vh-18rem))] overflow-auto">
         <table class="w-full min-w-[60rem] text-left text-[15px]">
-            <thead class="text-sm text-slate-500 dark:text-zinc-400">
+            <thead class="sticky top-0 z-10 bg-white shadow-[inset_0_-1px_0_var(--color-slate-200)] dark:shadow-[inset_0_-1px_0_var(--color-grafite-800)] text-sm text-slate-500 dark:bg-grafite-900 dark:text-zinc-400">
                 <tr class="border-b border-slate-200 dark:border-grafite-800">
                     <th class="px-5 py-3 font-medium">Nº</th>
                     <th class="px-3 py-3 font-medium">Assunto</th>
@@ -93,12 +94,15 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
         @if ($chamados->total())
-            <p class="border-t border-slate-200 px-5 py-3 text-sm text-slate-500 dark:border-grafite-800 dark:text-zinc-400">
-                Mostrando {{ $chamados->count() }} de {{ $chamados->total() }} {{ $chamados->total() === 1 ? 'chamado' : 'chamados' }}
-            </p>
+            <div class="border-t border-slate-200 px-5 py-3 text-sm text-slate-500 dark:border-grafite-800 dark:text-zinc-400">
+                @if ($chamados->hasPages())
+                    {{ $chamados->links(data: ['scrollTo' => false]) }}
+                @else
+                    Mostrando {{ $chamados->count() }} {{ $chamados->total() === 1 ? 'chamado' : 'chamados' }}
+                @endif
+            </div>
         @endif
     </div>
-
-    <div class="mt-4">{{ $chamados->links() }}</div>
 </div>

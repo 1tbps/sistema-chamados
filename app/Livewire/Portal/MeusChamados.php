@@ -58,7 +58,7 @@ class MeusChamados extends Component
                 ->orWhere('numero', 'like', '%'.$busca.'%')))
             ->with(['tipoChamado', 'atendente', 'ultimaResposta.autor'])
             ->latest('updated_at')
-            ->paginate(20);
+            ->paginate(8);
 
         return view('livewire.portal.meus-chamados', compact('chamados'));
     }

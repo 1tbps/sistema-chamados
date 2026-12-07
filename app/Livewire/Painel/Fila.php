@@ -195,7 +195,7 @@ class Fila extends Component
         };
 
         return view('livewire.painel.fila', [
-            'chamados' => $consulta->paginate(25),
+            'chamados' => $consulta->paginate(8),
             'contagens' => $contagens,
             'abas' => $this->abas(),
         ]);
