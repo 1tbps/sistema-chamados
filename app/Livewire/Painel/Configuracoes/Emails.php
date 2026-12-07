@@ -114,8 +114,15 @@ class Emails extends Component
             return;
         }
 
+        $destino = Auth::user()->emailParaAvisos();
+        if (! $destino) {
+            $this->resultado = 'A sua conta não tem um e-mail que receba mensagens (o login da rede não recebe). Preencha o "E-mail para avisos" em Meus dados e teste de novo.';
+            $this->resultadoErro = true;
+
+            return;
+        }
+
         Email::aplicar();
-        $destino = Auth::user()->email;
         try {
             Mail::raw("Este é um e-mail de teste da ".Aparencia::nome().".\n\nSe você recebeu, o envio pela conta da TI está funcionando.", function ($m) use ($destino) {
                 $m->to($destino)->subject('Teste de e-mail · '.Aparencia::nome());

@@ -66,6 +66,19 @@ class ConfiguracoesEmailsTest extends TestCase
             ->assertSee('Não foi possível enviar');
     }
 
+    public function test_teste_vai_para_o_email_para_avisos(): void
+    {
+        $ad = User::factory()->administrador()->create(['email' => 'd5@rede.sp', 'usuario_ad' => 'd5@rede.sp', 'tipo_conta' => \App\Enums\TipoConta::Ad]);
+        Livewire::actingAs($ad)->test(Emails::class)
+            ->set('ligado', true)->set('host', 'smtp.gmail.com')->set('deEmail', 'ti@exemplo.sp.gov.br')
+            ->call('testar')->assertSee('não tem um e-mail que receba mensagens');
+
+        $ad->update(['email_aviso' => 'd5@smsub.prefeitura.sp.gov.br']);
+        // Com o e-mail preenchido ele tenta enviar (sem rede no teste, o envio falha).
+        Livewire::actingAs($ad->fresh())->test(Emails::class)->set('host', 'servidor-que-nao-existe.invalid')->call('testar')
+            ->assertDontSee('não tem um e-mail que receba mensagens')->assertSee('Não foi possível enviar');
+    }
+
     public function test_desligado_nao_muda_o_envio(): void
     {
         Configuracao::definir(Email::CHAVE, ['ligado' => false, 'host' => 'smtp.gmail.com', 'de_email' => 'ti@x.com']);
