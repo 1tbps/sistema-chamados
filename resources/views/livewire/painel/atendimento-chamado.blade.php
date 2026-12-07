@@ -163,9 +163,9 @@
         </div>
     @endif
 
-    {{-- Prazo, detalhes e solicitante: logo acima da conversa --}}
+    {{-- Prazo e solicitante empilhados à esquerda; detalhes ocupando o resto da largura --}}
     <aside class="mt-5 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
-        <section class="{{ $cartao }} p-5">
+        <section class="{{ $cartao }} p-5 md:col-start-1 md:row-start-1">
             @php($prazoSla = \App\Models\PrazoSla::para($chamado->prioridade))
             @php($consumido = \App\Support\Sla::consumido($chamado))
             <div class="flex items-baseline justify-between gap-2">
@@ -204,7 +204,7 @@
             @endif
         </section>
 
-        <section class="{{ $cartao }} p-5">
+        <section class="{{ $cartao }} p-5 md:col-start-2 md:row-span-2 md:row-start-1 xl:col-span-2">
             <h2 class="font-semibold">Detalhes</h2>
             <dl class="mt-3 grid grid-cols-[6.5rem_minmax(0,1fr)] [&>dd]:min-w-0 [&>dd]:[overflow-wrap:anywhere] [&>dt]:[overflow-wrap:anywhere] items-center gap-x-3 gap-y-2 text-sm">
                 <dt class="text-slate-500 dark:text-zinc-400">Status</dt><dd>{{ $status->rotulo() }}</dd>
@@ -247,7 +247,7 @@
             </dl>
         </section>
 
-        <section class="{{ $cartao }} p-5">
+        <section class="{{ $cartao }} p-5 md:col-start-1 md:row-start-2">
             <h2 class="font-semibold">Solicitante</h2>
             <div class="mt-3 flex items-center gap-3">
                 {!! $avatar($chamado->solicitante) !!}
