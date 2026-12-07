@@ -19,7 +19,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
-        'nome', 'email', 'google_id', 'usuario_ad', 'foto_url', 'password', 'trocar_senha', 'tipo_conta', 'perfil',
+        'nome', 'email', 'email_aviso', 'google_id', 'usuario_ad', 'foto_url', 'password', 'trocar_senha', 'tipo_conta', 'perfil',
         'situacao', 'setor_id', 'ramal', 'aprovado_por_id', 'aprovado_em', 'motivo_recusa',
         'tema', 'cor', 'ultimo_acesso_em',
     ];
@@ -37,6 +37,29 @@ class User extends Authenticatable
             'aprovado_em' => 'datetime',
             'ultimo_acesso_em' => 'datetime',
         ];
+    }
+
+    /**
+     * Para onde vão os avisos por e-mail: o e-mail para avisos, se a TI preencheu;
+     * senão o e-mail da conta, menos quando ele é só o usuário da rede (não recebe
+     * mensagens) ou um usuário sem @. Null = só o aviso no sininho.
+     */
+    public function emailParaAvisos(): ?string
+    {
+        if ($this->email_aviso) {
+            return $this->email_aviso;
+        }
+        if ($this->usuario_ad && strcasecmp($this->email, $this->usuario_ad) === 0) {
+            return null;
+        }
+
+        return filter_var($this->email, FILTER_VALIDATE_EMAIL) ? $this->email : null;
+    }
+
+    /** O Laravel usa este método para saber o endereço dos e-mails de aviso. */
+    public function routeNotificationForMail(): ?string
+    {
+        return $this->emailParaAvisos();
     }
 
     public function setor(): BelongsTo

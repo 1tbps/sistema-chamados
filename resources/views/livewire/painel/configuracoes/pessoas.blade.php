@@ -65,6 +65,10 @@
                         <input type="text" wire:model="editEmail" @disabled(! $ehLocal) autocapitalize="none" spellcheck="false" class="{{ $campo }} mt-1 w-full disabled:opacity-70">
                         @unless ($ehLocal) <span class="mt-1 block text-xs text-slate-500 dark:text-zinc-400">É a identidade da conta; não muda por aqui.</span> @endunless
                         @error('editEmail') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
+                    <label class="block"><span class="text-sm font-semibold">E-mail para avisos</span>
+                        <input type="email" wire:model="editEmailAviso" maxlength="255" autocapitalize="none" spellcheck="false" placeholder="nome@smsub.prefeitura.sp.gov.br" class="{{ $campo }} mt-1 w-full">
+                        <span class="mt-1 block text-xs text-slate-500 dark:text-zinc-400">Para onde vão as respostas da TI e o aviso de chamado resolvido.{{ $ehAd ? ' O login da rede não recebe e-mails.' : ' Em branco, usa o e-mail acima.' }}</span>
+                        @error('editEmailAviso') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
                     <label class="block"><span class="text-sm font-semibold">Setor</span>
                         <select wire:model="editSetor" class="{{ $campo }} mt-1 w-full">
                             <option value="">Escolha</option>
@@ -94,7 +98,7 @@
                     @forelse ($pessoas as $p)
                         @php($souEu = $p->id === auth()->id())
                         <tr wire:key="pessoa-{{ $p->id }}">
-                            <td class="py-3 pr-3"><p class="font-semibold">{{ $p->nome }}{{ $souEu ? ' (você)' : '' }}</p><p class="text-sm text-slate-500 dark:text-zinc-400">{{ $p->email }} · {{ $p->tipo_conta->rotulo() }}</p></td>
+                            <td class="py-3 pr-3"><p class="font-semibold">{{ $p->nome }}{{ $souEu ? ' (você)' : '' }}</p><p class="text-sm text-slate-500 dark:text-zinc-400">{{ $p->email }} · {{ $p->tipo_conta->rotulo() }}</p>@if ($p->emailParaAvisos())<p class="text-sm text-slate-500 dark:text-zinc-400">Avisos: {{ $p->emailParaAvisos() }}</p>@else<p class="text-sm text-amber-700 dark:text-amber-400">Sem e-mail para avisos</p>@endif</td>
                             <td class="py-3 pr-3 text-sm">{{ $p->setor?->sigla ?? '—' }}</td>
                             <td class="py-3 pr-3">
                                 <select wire:change="mudarPerfil({{ $p->id }}, $event.target.value)" @disabled($souEu) aria-label="Perfil de {{ $p->nome }}"

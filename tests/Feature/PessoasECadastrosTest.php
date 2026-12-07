@@ -110,6 +110,16 @@ class PessoasECadastrosTest extends TestCase
         $ad->refresh();
         $this->assertSame(['Do AD', 'd1@rede.sp', 'CAF'], [$ad->nome, $ad->email, $ad->setor->sigla]);
 
+        // E-mail para avisos: a TI preenche o e-mail real de quem entra pela rede.
+        $ad->update(['usuario_ad' => 'd1@rede.sp']);
+        $this->assertNull($ad->fresh()->emailParaAvisos());
+        Livewire::actingAs($this->admin)->test(Pessoas::class)->set('busca', 'Do AD')->assertSee('Sem e-mail para avisos')->call('editar', $ad->id)
+            ->set('editEmailAviso', 'nao-e-email')->call('salvarEdicao')->assertHasErrors('editEmailAviso')
+            ->set('editEmailAviso', ' Do.AD@SMSUB.prefeitura.sp.gov.br ')->call('salvarEdicao')->assertHasNoErrors();
+        $ad->refresh();
+        $this->assertSame(['d1@rede.sp', 'do.ad@smsub.prefeitura.sp.gov.br'], [$ad->email, $ad->emailParaAvisos()]);
+        $this->assertSame('do.ad@smsub.prefeitura.sp.gov.br', $ad->routeNotificationForMail());
+
         Livewire::actingAs($this->tecnico)->test(Pessoas::class)->assertForbidden();
     }
 
@@ -128,6 +138,14 @@ class PessoasECadastrosTest extends TestCase
         $this->actingAs($ad)->post('/meus-dados', ['nome' => 'Outro', 'setor_id' => $caf])->assertSessionHasErrors('nome');
         $this->actingAs($ad)->post('/meus-dados', ['setor_id' => $caf, 'ramal' => '99'])->assertSessionHasNoErrors();
         $this->assertSame(['Do AD', '99'], [$ad->fresh()->nome, $ad->fresh()->ramal]);
+
+        // A própria pessoa informa (ou apaga) o e-mail para avisos.
+        $this->actingAs($ad)->post('/meus-dados', ['setor_id' => $caf, 'email_aviso' => 'errado'])->assertSessionHasErrors('email_aviso');
+        $this->actingAs($ad)->post('/meus-dados', ['setor_id' => $caf, 'email_aviso' => ' Eu@SMSUB.prefeitura.sp.gov.br '])->assertSessionHasNoErrors();
+        $this->assertSame('eu@smsub.prefeitura.sp.gov.br', $ad->fresh()->email_aviso);
+        $this->actingAs($ad)->get('/meus-dados')->assertSee('vão para eu@smsub.prefeitura.sp.gov.br');
+        $this->actingAs($ad)->post('/meus-dados', ['setor_id' => $caf, 'email_aviso' => ''])->assertSessionHasNoErrors();
+        $this->assertNull($ad->fresh()->email_aviso);
     }
 
     public function test_desativar_e_reativar(): void

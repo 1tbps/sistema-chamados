@@ -82,6 +82,7 @@ usuário (ou e-mail) e senha: as criadas pela TI em Configurações › Pessoas.
 | id | bigint | |
 | nome | string(150) | vem do Google |
 | email | string, único | vem do Google; é o que liga a pessoa ao perfil |
+| email_aviso | string, nulo | e-mail para avisos, preenchido pela TI em Pessoas e acesso; vazio = usa `email`, se ele recebe mensagens (na conta da rede, `email` costuma ser só o usuário) |
 | google_id | string, único, nulo | identificador da conta Google (`sub`) |
 | usuario_ad | string, único, nulo | usuário da rede no Active Directory (`userPrincipalName`, ex.: `d692509@rede.sp`) |
 | foto_url | string, nulo | foto do Google; sem foto, mostram-se as iniciais |

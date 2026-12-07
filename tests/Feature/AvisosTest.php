@@ -75,6 +75,23 @@ class AvisosTest extends TestCase
         Notification::assertSentTo($this->maria, Aviso::class, fn ($a, $canais) => $a->tipo === 'resolvido' && in_array('mail', $canais));
     }
 
+    public function test_email_do_aviso_vai_para_o_email_para_avisos(): void
+    {
+        Notification::fake();
+        // Conta da rede sem e-mail real: o login (d…@rede.sp) não recebe mensagens.
+        $ad = User::factory()->create(['email' => 'd9@rede.sp', 'usuario_ad' => 'd9@rede.sp', 'tipo_conta' => \App\Enums\TipoConta::Ad]);
+        $ad->notify(new Aviso('Oi', 'Texto', '/portal', email: true));
+        Notification::assertSentTo($ad, Aviso::class, fn ($a, $canais) => $canais === ['database']);
+
+        $ad->update(['email_aviso' => 'd9@smsub.prefeitura.sp.gov.br']);
+        $ad->notify(new Aviso('Oi', 'Texto', '/portal', email: true));
+        Notification::assertSentTo($ad, Aviso::class, fn ($a, $canais) => in_array('mail', $canais));
+        $this->assertSame('d9@smsub.prefeitura.sp.gov.br', $ad->routeNotificationForMail());
+
+        // Conta com e-mail de verdade continua recebendo nele.
+        $this->assertSame($this->maria->email, $this->maria->emailParaAvisos());
+    }
+
     public function test_sininho_mostra_e_marca_como_lido(): void
     {
         $chamado = $this->abrirChamado();

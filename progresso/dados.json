@@ -1,6 +1,6 @@
 {
   "titulo": "Sistema de Chamados",
-  "atualizado": "2026-12-04",
+  "atualizado": "2026-12-07",
   "fases": [
     {
       "nome": "Fase 1 — Planejamento",
@@ -122,6 +122,10 @@
         {
           "t": "Avisos em tempo real: atualizar as telas por evento, sem tempo, com som, notificação e título piscando (docs/tempo-real.md)",
           "s": "a_fazer"
+        },
+        {
+          "t": "E-mail para avisos: campo no cadastro (TI) e em Meus dados, para quem entra pela rede (o login d…@rede.sp não recebe e-mails)",
+          "s": "feito"
         },
         {
           "t": "Funcionário escolhe o técnico ao abrir o chamado, com volta à fila sem resposta no prazo e ausência (docs/escolha-do-tecnico.md)",

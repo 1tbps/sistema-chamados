@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * "Meus dados": a própria pessoa corrige nome, setor e ramal. O nome de conta da
+ * "Meus dados": a própria pessoa corrige nome, setor, ramal e o e-mail para avisos. O nome de conta da
  * rede (AD) vem do AD a cada login, então ali ele só aparece, sem edição.
  */
 class MeusDadosController extends Controller
@@ -33,12 +33,14 @@ class MeusDadosController extends Controller
             // Aceita o setor atual mesmo que a TI o tenha desativado depois.
             'setor_id' => ['required', Rule::exists('setores', 'id')->where(fn ($q) => $q->where('ativo', true)->orWhere('id', $user->setor_id))],
             'ramal' => ['nullable', 'string', 'max:20'],
-        ], [], ['nome' => 'nome', 'setor_id' => 'setor', 'ramal' => 'ramal']);
+            'email_aviso' => ['nullable', 'email', 'max:255'],
+        ], [], ['nome' => 'nome', 'setor_id' => 'setor', 'ramal' => 'ramal', 'email_aviso' => 'e-mail para avisos']);
 
         if ($nomeEditavel) {
             $dados['nome'] = trim($dados['nome']);
         }
         $dados['ramal'] = trim((string) ($dados['ramal'] ?? '')) ?: null;
+        $dados['email_aviso'] = strtolower(trim((string) ($dados['email_aviso'] ?? ''))) ?: null;
         $user->update($dados);
 
         return redirect()->route('meus-dados')->with('aviso', 'Dados salvos.');

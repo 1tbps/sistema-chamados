@@ -1,6 +1,6 @@
 # Roteiro e progresso
 
-Atualizado em 2026-12-04. **42 de 50 tarefas concluidas (84%).**
+Atualizado em 2026-12-07. **43 de 51 tarefas concluidas (84%).**
 
 > Arquivo gerado por `progresso/gerar.py` a partir de `progresso/dados.json`. Nao edite a mao.
 
@@ -30,7 +30,7 @@ Em andamento agora: Login pelo Active Directory (rede.sp) com StartTLS, junto do
 - [x] Sugerir prioridade pela pergunta 'impede seu trabalho?'
 - [ ] Corrigir teste 'campos obrigatórios em português' do portal (mensagem não aparece)
 
-## Fase 3 — Gestão  ·  10/12 (83%)
+## Fase 3 — Gestão  ·  11/13 (85%)
 - [x] Painel administrativo: aparência (nome, logo, cores, tema)
 - [x] Tipos de chamado e campos personalizados
 - [x] SLA: prazos por prioridade e cronômetro em horário comercial
@@ -38,6 +38,7 @@ Em andamento agora: Login pelo Active Directory (rede.sp) com StartTLS, junto do
 - [x] Notificações (sininho no sistema + e-mail)
 - [x] Alertas no navegador: toast, som e título piscando quando chega aviso novo no sininho
 - [ ] Avisos em tempo real: atualizar as telas por evento, sem tempo, com som, notificação e título piscando (docs/tempo-real.md)
+- [x] E-mail para avisos: campo no cadastro (TI) e em Meus dados, para quem entra pela rede (o login d…@rede.sp não recebe e-mails)
 - [ ] Funcionário escolhe o técnico ao abrir o chamado, com volta à fila sem resposta no prazo e ausência (docs/escolha-do-tecnico.md)
 - [x] Mesclar chamados repetidos
 - [x] TI abrir chamado em nome de alguém (botão Novo chamado)

@@ -52,6 +52,8 @@ class Pessoas extends Component
 
     public string $editEmail = '';
 
+    public string $editEmailAviso = '';
+
     public string $editSetor = '';
 
     public string $editRamal = '';
@@ -180,6 +182,7 @@ class Pessoas extends Component
         $this->editandoId = $user->id;
         $this->editNome = $user->nome;
         $this->editEmail = $user->email;
+        $this->editEmailAviso = (string) $user->email_aviso;
         $this->editSetor = (string) $user->setor_id;
         $this->editRamal = (string) $user->ramal;
         $this->aviso = null;
@@ -187,7 +190,7 @@ class Pessoas extends Component
 
     public function cancelarEdicao(): void
     {
-        $this->reset('editandoId', 'editNome', 'editEmail', 'editSetor', 'editRamal');
+        $this->reset('editandoId', 'editNome', 'editEmail', 'editEmailAviso', 'editSetor', 'editRamal');
         $this->resetValidation();
     }
 
@@ -202,8 +205,10 @@ class Pessoas extends Component
         $local = $user->tipo_conta === TipoConta::Local;
         $nomeEditavel = $user->tipo_conta !== TipoConta::Ad;
         $this->editEmail = Str::lower(trim($this->editEmail));
+        $this->editEmailAviso = Str::lower(trim($this->editEmailAviso));
 
         $regras = [
+            'editEmailAviso' => ['nullable', 'email', 'max:255'],
             'editSetor' => ['required', Rule::exists('setores', 'id')->where(fn ($q) => $q->where('ativo', true)->orWhere('id', $user->setor_id))],
             'editRamal' => ['nullable', 'string', 'max:20'],
         ];
@@ -214,10 +219,11 @@ class Pessoas extends Component
             $regras['editEmail'] = ['required', 'max:255', Rule::unique('users', 'email')->ignore($user->id), self::regraUsuario()];
         }
         $this->validate($regras, ['editEmail.unique' => 'Já existe uma conta com este e-mail ou usuário.'],
-            ['editNome' => 'nome', 'editEmail' => 'e-mail ou usuário', 'editSetor' => 'setor', 'editRamal' => 'ramal']);
+            ['editNome' => 'nome', 'editEmail' => 'e-mail ou usuário', 'editEmailAviso' => 'e-mail para avisos', 'editSetor' => 'setor', 'editRamal' => 'ramal']);
 
         $user->setor_id = (int) $this->editSetor;
         $user->ramal = trim($this->editRamal) ?: null;
+        $user->email_aviso = $this->editEmailAviso ?: null;
         if ($nomeEditavel) {
             $user->nome = trim($this->editNome);
         }
@@ -304,7 +310,7 @@ class Pessoas extends Component
             // filtro padrão (equipe da TI) o esconderia.
             ->when($this->filtro === 'equipe' && $busca === '', fn ($q) => $q->where('perfil', '!=', Perfil::Funcionario))
             ->when($this->filtro === 'desativados', fn ($q) => $q->whereIn('situacao', [SituacaoCadastro::Desativado, SituacaoCadastro::Recusado]))
-            ->when($busca !== '', fn ($q) => $q->where(fn ($q) => $q->where('nome', 'like', "%$busca%")->orWhere('email', 'like', "%$busca%")->orWhere('usuario_ad', 'like', "%$busca%")))
+            ->when($busca !== '', fn ($q) => $q->where(fn ($q) => $q->where('nome', 'like', "%$busca%")->orWhere('email', 'like', "%$busca%")->orWhere('email_aviso', 'like', "%$busca%")->orWhere('usuario_ad', 'like', "%$busca%")))
             ->orderBy('nome')
             ->paginate(25);
 

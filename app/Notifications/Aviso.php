@@ -35,8 +35,11 @@ class Aviso extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        // Conta criada só com usuário (sem e-mail) recebe apenas o aviso no sininho.
-        return $this->email && filter_var($notifiable->email, FILTER_VALIDATE_EMAIL) ? ['database', 'mail'] : ['database'];
+        // Sem um e-mail que receba mensagens (conta só com usuário, ou da rede sem o
+        // e-mail para avisos preenchido), vai apenas o aviso no sininho.
+        $destino = method_exists($notifiable, 'emailParaAvisos') ? $notifiable->emailParaAvisos() : null;
+
+        return $this->email && $destino ? ['database', 'mail'] : ['database'];
     }
 
     public function toArray(object $notifiable): array

@@ -46,6 +46,19 @@
             @error('ramal') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
         </div>
 
+        <div>
+            <label for="email_aviso" class="block text-sm font-semibold">E-mail para avisos</label>
+            <input id="email_aviso" name="email_aviso" type="email" value="{{ old('email_aviso', $user->email_aviso) }}" maxlength="255" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="nome@smsub.prefeitura.sp.gov.br" class="{{ $campo }}">
+            <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+                @if ($user->emailParaAvisos())
+                    As respostas da TI e o aviso de chamado resolvido vão para {{ $user->emailParaAvisos() }}.
+                @else
+                    Preencha para receber por e-mail as respostas da TI e o aviso de chamado resolvido. Sem ele, os avisos aparecem só no sininho.
+                @endif
+            </p>
+            @error('email_aviso') <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p> @enderror
+        </div>
+
         <button type="submit" class="w-full rounded-xl bg-blue-700 px-5 py-3.5 font-semibold text-white hover:bg-blue-800">Salvar</button>
     </form>
 
