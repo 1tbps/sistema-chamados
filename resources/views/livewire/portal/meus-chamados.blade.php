@@ -39,5 +39,5 @@
         @endforelse
     </div>
 
-    <div class="mt-4">{{ $chamados->links(data: ['scrollTo' => false]) }}</div>
+    <div class="mt-4">{{ $chamados->links('partials.paginacao', ['scrollTo' => false]) }}</div>
 </div>

@@ -98,7 +98,7 @@
         @if ($chamados->total())
             <div class="border-t border-slate-200 px-5 py-3 text-sm text-slate-500 dark:border-grafite-800 dark:text-zinc-400">
                 @if ($chamados->hasPages())
-                    {{ $chamados->links(data: ['scrollTo' => false]) }}
+                    {{ $chamados->links('partials.paginacao', ['scrollTo' => false]) }}
                 @else
                     Mostrando {{ $chamados->count() }} {{ $chamados->total() === 1 ? 'chamado' : 'chamados' }}
                 @endif

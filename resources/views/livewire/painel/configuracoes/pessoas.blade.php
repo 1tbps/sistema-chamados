@@ -158,7 +158,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="mt-4">{{ $pessoas->links() }}</div>
+        <div class="mt-4">{{ $pessoas->links('partials.paginacao', ['scrollTo' => false]) }}</div>
     </section>
 
     <section class="{{ $cartao }} p-6">
