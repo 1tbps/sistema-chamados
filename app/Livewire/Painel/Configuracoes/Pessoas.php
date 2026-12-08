@@ -341,7 +341,7 @@ class Pessoas extends Component
             ->when($this->filtro === 'desativados', fn ($q) => $q->whereIn('situacao', [SituacaoCadastro::Desativado, SituacaoCadastro::Recusado]))
             ->when($busca !== '', fn ($q) => $q->where(fn ($q) => $q->where('nome', 'like', "%$busca%")->orWhere('email', 'like', "%$busca%")->orWhere('email_aviso', 'like', "%$busca%")->orWhere('usuario_ad', 'like', "%$busca%")))
             ->orderBy('nome')
-            ->paginate(25);
+            ->paginate(8);
 
         return view('livewire.painel.configuracoes.pessoas', [
             'pessoas' => $pessoas,

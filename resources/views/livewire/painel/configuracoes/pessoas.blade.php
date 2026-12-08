@@ -21,13 +21,13 @@
         </div>
     @endif
 
-    {{-- Em telas largas a lista de pessoas fica à esquerda e os quadros menores ao lado --}}
-    <div class="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_24rem] 2xl:items-start">
+    {{-- Em telas largas a lista de pessoas ocupa metade da largura e os quadros menores a outra metade --}}
+    <div class="grid gap-6 2xl:grid-cols-2 2xl:items-start">
         <div class="space-y-6 2xl:order-last">
             <section class="{{ $cartao }} p-6">
                 <h2 class="font-display text-xl font-semibold">Criar acesso com usuário e senha</h2>
                 <p class="text-slate-600 dark:text-zinc-400">Para quem não usa o Google. O sistema gera uma senha provisória, que a pessoa troca no primeiro acesso. Se ela esquecer, use “Nova senha” na lista de pessoas.</p>
-                <form wire:submit="criarAcesso" class="mt-4 grid gap-3 sm:grid-cols-3 2xl:grid-cols-1">
+                <form wire:submit="criarAcesso" class="mt-4 grid gap-3 sm:grid-cols-3 2xl:grid-cols-2">
                     <label class="block"><span class="text-sm font-semibold">Nome</span>
                         <input type="text" wire:model="novoNome" maxlength="150" class="{{ $campo }} mt-1 w-full">
                         @error('novoNome') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
@@ -40,7 +40,7 @@
                             @foreach ($setores as $s)<option value="{{ $s->id }}">{{ $s->sigla }} — {{ $s->nome }}</option>@endforeach
                         </select>
                         @error('novoSetor') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
-                    <div class="sm:col-span-3 2xl:col-span-1"><button type="submit" class="rounded-xl bg-blue-700 px-4 py-2.5 font-semibold text-white hover:bg-blue-800">Criar acesso</button></div>
+                    <div class="sm:col-span-3 2xl:col-span-2"><button type="submit" class="rounded-xl bg-blue-700 px-4 py-2.5 font-semibold text-white hover:bg-blue-800">Criar acesso</button></div>
                 </form>
             </section>
 
@@ -153,7 +153,7 @@
             @endif
 
             <div class="mt-4 overflow-x-auto">
-                <table class="w-full min-w-[44rem] text-left text-[15px]">
+                <table class="w-full min-w-[44rem] text-left 2xl:min-w-0 text-[15px]">
                     <thead class="text-sm text-slate-500 dark:text-zinc-400"><tr class="border-b border-slate-200 dark:border-grafite-800">
                         <th class="py-2 font-medium">Pessoa</th><th class="py-2 font-medium">Setor</th><th class="py-2 font-medium">Perfil</th><th class="py-2 font-medium">Situação</th><th></th>
                     </tr></thead>
@@ -161,7 +161,7 @@
                         @forelse ($pessoas as $p)
                             @php($souEu = $p->id === auth()->id())
                             <tr wire:key="pessoa-{{ $p->id }}">
-                                <td class="py-3 pr-3"><p class="font-semibold">{{ $p->nome }}{{ $souEu ? ' (você)' : '' }}</p><p class="text-sm text-slate-500 dark:text-zinc-400">{{ $p->email }} · {{ $p->tipo_conta->rotulo() }}</p>@if ($p->emailParaAvisos())<p class="text-sm text-slate-500 dark:text-zinc-400">Avisos: {{ $p->emailParaAvisos() }}</p>@else<p class="text-sm text-amber-700 dark:text-amber-400">Sem e-mail para avisos</p>@endif</td>
+                                <td class="py-3 pr-3"><p class="font-semibold">{{ $p->nome }}{{ $souEu ? ' (você)' : '' }}</p><p class="text-sm break-all text-slate-500 dark:text-zinc-400">{{ $p->email }} · {{ $p->tipo_conta->rotulo() }}</p>@if ($p->emailParaAvisos())<p class="text-sm text-slate-500 dark:text-zinc-400">Avisos: {{ $p->emailParaAvisos() }}</p>@else<p class="text-sm text-amber-700 dark:text-amber-400">Sem e-mail para avisos</p>@endif</td>
                                 <td class="py-3 pr-3 text-sm">{{ $p->setor?->sigla ?? '—' }}</td>
                                 <td class="py-3 pr-3">
                                     <select wire:change="mudarPerfil({{ $p->id }}, $event.target.value)" @disabled($souEu) aria-label="Perfil de {{ $p->nome }}"
@@ -178,7 +178,7 @@
                                         <span class="mt-1 block text-slate-500 dark:text-zinc-400">Fora da escolha</span>
                                     @endif
                                 </td>
-                                <td class="space-x-1 py-3 text-right whitespace-nowrap">
+                                <td class="space-x-1 space-y-1 py-3 text-right whitespace-nowrap 2xl:whitespace-normal">
                                     <button type="button" wire:click="editar({{ $p->id }})"
                                         class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50 dark:border-grafite-800 dark:hover:bg-grafite-800">Editar</button>
                                     @if (! $souEu && $p->tipo_conta === \App\Enums\TipoConta::Local && $p->situacao === \App\Enums\SituacaoCadastro::Ativo)
