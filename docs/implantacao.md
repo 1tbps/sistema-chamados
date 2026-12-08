@@ -75,6 +75,21 @@ nano .env   # preencha: APP_URL, DOMINIO, senhas do banco, Google
    sem criptografia pela rede; prefira o `https://` com a raiz instalada. Para aceitar
    o login pelo `http://`, o `.env` precisa de `SESSION_SECURE_COOKIE=false`.
 
+**C) Só na rede interna, com a CA própria da TI** (a mesma do Proxmox e do PBS; é o que
+está em uso no SMSPMPC002). Assim os computadores instalam uma única raiz para tudo:
+1. No servidor onde fica a CA, emita o certificado com o IP e **todos** os nomes usados
+   (`DOMINIO` e `OUTROS_NOMES`) em `subjectAltName`, por exemplo
+   `IP:10.21.176.8,DNS:SMSPMPC002,DNS:SMSPMPC002.rede.sp`.
+2. Copie para a pasta `certs/` do projeto (fora do Git) com os nomes `chamados.crt` e
+   `chamados.key`, e proteja a chave: `chmod 600 certs/chamados.key`.
+3. No `.env`: `CADDYFILE=Caddyfile.ca-propria` e `docker compose up -d caddy`.
+4. Nos computadores, instale só a raiz da CA (`certutil -addstore -f Root raiz.crt`).
+5. Ao renovar o certificado, troque os dois arquivos e rode `docker compose restart caddy`.
+   O Caddy não lê o arquivo novo sozinho.
+6. Como no B, responde em `http://` e `https://`. Quando a raiz estiver em todos os
+   computadores, tire o `auto_https disable_redirects` e o bloco `http://` do
+   `Caddyfile.ca-propria` para levar todos ao HTTPS (e use `SESSION_SECURE_COOKIE=true`).
+
 **Atenção ao IP e ao nome da máquina** dos chamados: só funcionam se os computadores acessarem o
 sistema **pela rede interna**. Pela internet, todos aparecem com o IP público da rede.
 

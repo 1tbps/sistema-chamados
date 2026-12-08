@@ -1,0 +1,42 @@
+# Rede interna com certificado emitido pela CA própria da TI (ex.: "CA Interna SMSP").
+# Igual ao Caddyfile.interno, mas em vez do certificado gerado pelo Caddy usa os arquivos
+# da pasta certs/ do projeto (montada em /certs, fora do Git):
+#   certs/chamados.crt  certificado do servidor (com o IP e os nomes em subjectAltName)
+#   certs/chamados.key  chave privada
+# Basta instalar nos computadores a raiz da CA (a mesma usada no Proxmox e no PBS).
+# Responde em http:// e https://, sem redirecionar (ver docs/implantacao.md, opção C).
+# Acesso pelo IP: o navegador não envia o nome (SNI); sem default_sni o Caddy recusa o HTTPS.
+{
+	default_sni {$DOMINIO}
+	# Não redireciona http:// para https:// (os dois endereços funcionam).
+	# Quando a raiz estiver instalada em todos os computadores, apague esta linha e o
+	# bloco http:// abaixo para levar todo mundo ao HTTPS.
+	auto_https disable_redirects
+}
+
+(comum) {
+	encode zstd gzip
+	reverse_proxy app:80
+	request_body {
+		max_size 25MB
+	}
+	header {
+		# Sem Strict-Transport-Security: ele obrigaria o navegador a usar só HTTPS.
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+# Bloco http:// explícito: o Caddy deixa de redirecionar para o HTTPS.
+http:// {
+	import comum
+}
+
+# OUTROS_NOMES (no .env): nomes do servidor além do DOMINIO. Todos precisam constar
+# no certificado (subjectAltName), senão o navegador avisa ao acessar por eles.
+{$DOMINIO} {$OUTROS_NOMES} {
+	tls /certs/chamados.crt /certs/chamados.key
+	import comum
+}

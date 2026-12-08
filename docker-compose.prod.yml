@@ -36,8 +36,10 @@ services:
       # Outros nomes do servidor (separados por espaço), ex.: "SMSPMPC002 SMSPMPC002.rede.sp"
       OUTROS_NOMES: "${OUTROS_NOMES:-}"
     volumes:
-      # Caddyfile = certificado público (Let's Encrypt); Caddyfile.interno = rede interna
+      # Caddyfile = certificado público (Let's Encrypt); Caddyfile.interno = rede interna;
+      # Caddyfile.ca-propria = rede interna com certificado da CA da TI (pasta certs/)
       - ./docker/${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
       - caddy_dados:/data
       - caddy_config:/config
     depends_on:
