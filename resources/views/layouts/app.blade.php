@@ -13,7 +13,7 @@
         $menu[] = ['rota' => 'painel', 'rotulo' => 'Painel da TI', 'ativo' => ['painel']];
     }
 @endphp
-<header class="border-b border-slate-200 bg-white dark:border-grafite-800 dark:bg-grafite-900">
+<header class="sticky top-0 z-40 border-b border-slate-200 bg-white dark:border-grafite-800 dark:bg-grafite-900">
     <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
         <a href="{{ route('inicio') }}" class="order-1 flex min-w-0 flex-1 items-center gap-3 md:flex-none">
             @include('partials.logo', ['tamanho' => 'size-10'])

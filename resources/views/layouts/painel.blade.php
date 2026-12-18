@@ -17,8 +17,9 @@
     $naFila = $naFilaRota && ! $nosMeus && ! $nosTodos;
 @endphp
 <div class="lg:flex lg:min-h-screen">
-    {{-- No celular o menu fica fechado atrás do botão "Menu" (antes era uma faixa que rolava de lado e escondia os itens). --}}
-    <aside x-data="{ menu: false }" class="flex flex-col bg-marinho print:hidden text-white lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 dark:border-r dark:border-grafite-800 dark:bg-marinho-escuro">
+    {{-- No celular o menu fica fechado atrás do botão "Menu" (antes era uma faixa que rolava de lado e escondia os itens)
+         e a barra fica fixa no topo ao rolar a página. --}}
+    <aside x-data="{ menu: false }" x-on:keydown.escape.window="menu = false" class="sticky top-0 z-40 flex flex-col bg-marinho print:hidden text-white max-lg:shadow-md lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 dark:border-r dark:border-grafite-800 dark:bg-marinho-escuro">
         <div class="flex items-center justify-between gap-3 px-4 py-3 lg:px-5 lg:py-5">
             <a href="{{ route('painel') }}" class="flex min-w-0 items-center gap-3">
                 @include('partials.logo', ['tamanho' => 'size-10'])
@@ -36,7 +37,7 @@
             </button>
         </div>
 
-        <nav id="menu-painel" x-bind:class="{ 'max-lg:hidden': ! menu }" class="flex flex-col gap-1 px-3 pb-3 max-lg:hidden lg:flex-1 lg:overflow-y-auto" aria-label="Menu do painel">
+        <nav id="menu-painel" x-bind:class="{ 'max-lg:hidden': ! menu }" class="flex flex-col gap-1 px-3 pb-3 max-lg:hidden max-lg:max-h-[calc(100dvh-4.5rem)] max-lg:overflow-y-auto lg:flex-1 lg:overflow-y-auto" aria-label="Menu do painel">
             <p class="hidden px-3 pt-2 pb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase lg:block">Atendimento</p>
             <a href="{{ route('painel') }}" class="{{ $item(request()->routeIs('painel')) }} shrink-0">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
