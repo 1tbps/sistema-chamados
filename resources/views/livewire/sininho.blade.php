@@ -54,6 +54,9 @@
                 <button type="button" x-show="estado === 'ligado'" x-cloak x-on:click="desativar" x-bind:disabled="ocupado"
                     class="rounded-lg border border-slate-200 px-3 py-1 font-semibold hover:bg-slate-50 disabled:opacity-60 dark:border-grafite-800 dark:hover:bg-grafite-800">Desativar</button>
             </div>
+            <p x-show="estado === 'carregando'" class="mt-1 text-xs text-slate-500 dark:text-zinc-400">Verificando este aparelho…</p>
+            <p x-show="estado === 'sem-https'" x-cloak class="mt-1 text-xs text-orange-700 dark:text-orange-400">Só funciona pelo endereço seguro: abra <a class="font-semibold underline" x-bind:href="'https://' + location.host + '/inicio'" x-text="'https://' + location.host"></a> (no iPhone, instale o app a partir dele).</p>
+            <p x-show="estado === 'sem-app'" x-cloak class="mt-1 text-xs text-orange-700 dark:text-orange-400">O app não conseguiu se ligar neste aparelho. Confira se o certificado da TI está instalado e confiável e recarregue a página.</p>
             <p x-show="estado === 'ligado' && ! mensagem" x-cloak class="mt-1 text-xs text-emerald-700 dark:text-emerald-400">Ativadas: os avisos chegam aqui mesmo com o app fechado.</p>
             <p x-show="estado === 'instalar'" x-cloak class="mt-1 text-xs text-slate-500 dark:text-zinc-400">No iPhone, primeiro instale o app: Compartilhar → Adicionar à Tela de Início, e abra por ele.</p>
             <p x-show="estado === 'bloqueado'" x-cloak class="mt-1 text-xs text-orange-700 dark:text-orange-400">Bloqueadas neste navegador. Libere em Configurações do site → Notificações.</p>

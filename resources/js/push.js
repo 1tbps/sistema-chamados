@@ -25,25 +25,31 @@ const instalado = () => window.matchMedia('(display-mode: standalone)').matches 
 
 function pushCelular() {
     return {
-        // carregando | sem-suporte | instalar | bloqueado | desligado | ligado
+        // carregando | sem-https | sem-app | sem-suporte | instalar | bloqueado | desligado | ligado
         estado: 'carregando',
         ocupado: false,
         mensagem: '',
 
         async init() {
+            // Aberto por http://: o navegador não liga notificações nem o app
+            if (!window.isSecureContext) { this.estado = 'sem-https'; return; }
             if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
                 this.estado = ehIphone() && !instalado() ? 'instalar' : 'sem-suporte';
                 return;
             }
             if (Notification.permission === 'denied') { this.estado = 'bloqueado'; return; }
             try {
-                const registro = await navigator.serviceWorker.ready;
+                // Se o service worker não registrar (ex.: certificado não confiável), "ready" nunca termina
+                const registro = await Promise.race([
+                    navigator.serviceWorker.ready,
+                    new Promise((_, falha) => setTimeout(() => falha(new Error('sem service worker')), 8000)),
+                ]);
                 const inscricao = await registro.pushManager.getSubscription();
                 this.estado = inscricao ? 'ligado' : 'desligado';
                 // Reenvia ao servidor (o aparelho pode ter sido apagado lá, ou trocado de conta)
                 if (inscricao) enviar('POST', '/push/inscricao', inscricao.toJSON()).catch(() => {});
             } catch (e) {
-                this.estado = 'sem-suporte';
+                this.estado = 'sem-app';
             }
         },
 
