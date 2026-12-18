@@ -3,6 +3,7 @@
 # da pasta certs/ do projeto (montada em /certs, fora do Git):
 #   certs/chamados.crt  certificado do servidor (com o IP e os nomes em subjectAltName)
 #   certs/chamados.key  chave privada
+#   certs/ca-interna.crt  raiz da CA (só o certificado), baixada em /ca-interna.crt para os celulares
 # Basta instalar nos computadores a raiz da CA (a mesma usada no Proxmox e no PBS).
 # Responde em http:// e https://, sem redirecionar (ver docs/implantacao.md, opção C).
 # Acesso pelo IP: o navegador não envia o nome (SNI); sem default_sni o Caddy recusa o HTTPS.
@@ -16,7 +17,16 @@
 
 (comum) {
 	encode zstd gzip
-	reverse_proxy app:80
+	# Raiz da CA (só o certificado público, certs/ca-interna.crt, fora do Git) para instalar
+	# nos celulares: no iPhone abre como perfil. Funciona também por http://.
+	handle /ca-interna.crt {
+		root * /certs
+		header Content-Type application/x-x509-ca-cert
+		file_server
+	}
+	handle {
+		reverse_proxy app:80
+	}
 	request_body {
 		max_size 25MB
 	}
