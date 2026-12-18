@@ -54,6 +54,7 @@
                         <span class="shrink-0 text-right text-xs whitespace-nowrap {{ $prazoClasse }}">{{ $prazoTexto }}</span>
                     </div>
                     <p class="mt-1 text-sm text-slate-600 dark:text-zinc-400">{{ $chamado->solicitante?->nome }}{{ $chamado->setor ? ' · '.$chamado->setor->sigla : '' }}</p>
+                    <p class="text-xs text-slate-500 dark:text-zinc-400" title="{{ $chamado->created_at->format('d/m/Y H:i') }}">Aberto {{ Str::lcfirst(\App\Livewire\Painel\Fila::aberto($chamado)) }}</p>
                     <div class="mt-2 flex flex-wrap items-center gap-2">
                         @include('partials.selo-prioridade', ['prioridade' => $chamado->prioridade])
                         @include('partials.selo-status', ['status' => $chamado->status])
@@ -79,12 +80,13 @@
             @endforelse
         </ul>
         <div class="max-h-[max(20rem,calc(100vh-18rem))] overflow-auto max-md:hidden">
-        <table class="w-full min-w-[60rem] text-left text-[15px]">
+        <table class="w-full min-w-[66rem] text-left text-[15px]">
             <thead class="sticky top-0 z-10 bg-white shadow-[inset_0_-1px_0_var(--color-slate-200)] dark:shadow-[inset_0_-1px_0_var(--color-grafite-800)] text-sm text-slate-500 dark:bg-grafite-900 dark:text-zinc-400">
                 <tr class="border-b border-slate-200 dark:border-grafite-800">
                     <th class="px-5 py-3 font-medium">Nº</th>
                     <th class="px-3 py-3 font-medium">Assunto</th>
                     <th class="px-3 py-3 font-medium">Solicitante</th>
+                    <th class="px-3 py-3 font-medium">Aberto em</th>
                     <th class="px-3 py-3 font-medium">Prioridade</th>
                     <th class="px-3 py-3 font-medium">Status</th>
                     <th class="px-3 py-3 font-medium">Atendente</th>
@@ -101,6 +103,7 @@
                             <p class="text-xs text-slate-500 dark:text-zinc-400">{{ $chamado->tipoChamado?->nome }}</p>
                         </td>
                         <td class="px-3 py-3.5">{{ $chamado->solicitante?->nome }}{{ $chamado->setor ? ' · '.$chamado->setor->sigla : '' }}</td>
+                        <td class="px-3 py-3.5 whitespace-nowrap text-slate-600 dark:text-zinc-400" title="{{ $chamado->created_at->format('d/m/Y H:i') }}">{{ \App\Livewire\Painel\Fila::aberto($chamado) }}</td>
                         <td class="px-3 py-3.5">@include('partials.selo-prioridade', ['prioridade' => $chamado->prioridade])</td>
                         <td class="px-3 py-3.5">@include('partials.selo-status', ['status' => $chamado->status])</td>
                         <td class="px-3 py-3.5">
@@ -123,7 +126,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="px-5 py-12 text-center">
+                        <td colspan="8" class="px-5 py-12 text-center">
                             <p class="font-semibold">{{ $soMeus ? 'Nenhum atendimento seu aqui' : ($busca !== '' || $aba !== 'todos' || $situacao !== 'abertos' ? 'Nenhum chamado encontrado' : 'Fila vazia') }}</p>
                             <p class="mt-1 text-slate-500 dark:text-zinc-400">{{ $soMeus ? 'Os chamados que você assumir ou receber aparecem aqui. Tente outra situação ou busca.' : ($busca !== '' || $aba !== 'todos' || $situacao !== 'abertos' ? 'Tente outra aba, situação ou busca.' : 'Nenhum chamado em aberto. Bom trabalho!') }}</p>
                         </td>

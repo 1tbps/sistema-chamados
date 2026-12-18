@@ -70,6 +70,26 @@ class PainelFilaTest extends TestCase
             ->assertDontSee('Troca de mouse');
     }
 
+    public function test_fila_mostra_quando_o_chamado_foi_aberto(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 18)->setTime(15, 0));
+        $chamado = $this->chamado();
+        $chamado->forceFill(['created_at' => now()->setTime(10, 50)])->save();
+
+        Livewire::actingAs($this->carlos)->test(Fila::class)
+            ->assertSee('Aberto em')->assertSee('Hoje, 10h50')->assertSee('Aberto hoje, 10h50');
+
+        $formatos = [
+            [now()->subDay()->setTime(16, 0), 'Ontem, 16h'],
+            [now()->setDate(2026, 3, 5)->setTime(9, 5), '05/03, 9h05'],
+            [now()->setDate(2025, 11, 20), '20/11/2025'],
+        ];
+        foreach ($formatos as [$data, $texto]) {
+            $chamado->created_at = $data;
+            $this->assertSame($texto, Fila::aberto($chamado));
+        }
+    }
+
     public function test_assumir_chamado(): void
     {
         $chamado = $this->chamado();

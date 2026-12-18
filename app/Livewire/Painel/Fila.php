@@ -202,6 +202,20 @@ class Fila extends Component
     }
 
     /** Texto e cor da coluna Prazo. */
+    /** Quando o chamado foi aberto: "Hoje, 10h50", "Ontem, 16h", "18/12, 9h05" ou "18/12/2025". */
+    public static function aberto(Chamado $chamado): string
+    {
+        $data = $chamado->created_at;
+        $hora = $data->format('G').'h'.($data->minute ? $data->format('i') : '');
+
+        return match (true) {
+            $data->isToday() => 'Hoje, '.$hora,
+            $data->isYesterday() => 'Ontem, '.$hora,
+            $data->isCurrentYear() => $data->format('d/m').', '.$hora,
+            default => $data->format('d/m/Y'),
+        };
+    }
+
     public static function prazo(Chamado $chamado): array
     {
         if ($chamado->status === StatusChamado::Fechado) {
