@@ -13,6 +13,35 @@ use Illuminate\Support\Facades\Route;
 // Endereço principal: quem já entrou vai para o portal ou o painel; os demais, para o login.
 Route::redirect('/', '/inicio');
 
+// App no celular (PWA): descrição do app instalável, com o nome e a cor de Configurações > Aparência.
+// O service worker fica em public/sw.js e a página sem conexão em public/offline.html.
+Route::get('/manifest.webmanifest', function () {
+    $nome = \App\Support\Aparencia::nome();
+
+    return response()->json([
+        'id' => '/inicio',
+        'name' => $nome,
+        'short_name' => \Illuminate\Support\Str::limit($nome, 12, ''),
+        'description' => 'Abra e acompanhe chamados da TI.',
+        'lang' => 'pt-BR',
+        'start_url' => '/inicio',
+        'scope' => '/',
+        'display' => 'standalone',
+        'orientation' => 'portrait',
+        'background_color' => '#f1f5f9',
+        'theme_color' => \App\Support\Aparencia::cor(),
+        'icons' => [
+            ['src' => '/icones/app-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+            ['src' => '/icones/app-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
+            ['src' => '/icones/app-maskable-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+        ],
+        'shortcuts' => [
+            ['name' => 'Abrir chamado', 'url' => '/portal', 'icons' => [['src' => '/icones/app-192.png', 'sizes' => '192x192']]],
+            ['name' => 'Meus chamados', 'url' => '/meus-chamados', 'icons' => [['src' => '/icones/app-192.png', 'sizes' => '192x192']]],
+        ],
+    ], 200, ['Content-Type' => 'application/manifest+json'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+})->name('manifest');
+
 // Verificação do ambiente (versões, banco de dados). Só administradores.
 Route::middleware(['auth', 'can:administrar'])->get('/status', function () {
     try {

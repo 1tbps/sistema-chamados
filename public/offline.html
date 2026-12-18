@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sem conexão · Central de Chamados</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <style>
+        :root { --fundo: #f1f5f9; --cartao: #fff; --texto: #0f172a; --suave: #475569; --borda: #e2e8f0; --azul: #1d4ed8; }
+        @media (prefers-color-scheme: dark) {
+            :root { --fundo: #0b0d10; --cartao: #16191e; --texto: #f4f4f5; --suave: #a1a1aa; --borda: #262a31; --azul: #3b82f6; }
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
+               background: var(--fundo); color: var(--texto); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        main { width: 100%; max-width: 26rem; background: var(--cartao); border: 1px solid var(--borda); border-radius: 1rem; padding: 2rem 1.5rem; text-align: center; }
+        img { width: 56px; height: 56px; }
+        h1 { margin: 1rem 0 .5rem; font-size: 1.35rem; }
+        p { margin: 0 0 .75rem; color: var(--suave); line-height: 1.5; }
+        button { margin-top: .75rem; border: 0; border-radius: .75rem; background: var(--azul); color: #fff; font: inherit; font-weight: 600; padding: .75rem 1.5rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <main>
+        <img src="/icones/app-192.png" alt="">
+        <h1>Sem conexão com a Central de Chamados</h1>
+        <p>O sistema só abre conectado à rede da prefeitura: Wi-Fi interno ou VPN.</p>
+        <p>Confira a conexão do celular e tente de novo.</p>
+        <button type="button" onclick="location.reload()">Tentar de novo</button>
+    </main>
+</body>
+</html>
