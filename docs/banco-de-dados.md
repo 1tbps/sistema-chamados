@@ -324,6 +324,20 @@ Chaves previstas: `aparencia.nome`, `aparencia.logo`, `aparencia.cor_principal`,
 `login.dominios_corporativos` (domínios que entram direto), `contato.ramal_ti`,
 `portal.escolher_tecnico` (funcionário escolhe o técnico; padrão ligado).
 
+### `push_inscricoes`
+Aparelhos que ativaram as notificações no celular (Web Push), um por navegador.
+Expirada no serviço (Apple/Google responde 404/410), a linha é apagada no envio.
+
+| Coluna | Tipo | Observação |
+| --- | --- | --- |
+| user_id | FK → users | apagada junto com a pessoa (cascade) |
+| endpoint | string(500), único | endereço do serviço de push do navegador (`https://`) |
+| chave_p256dh | string | chave pública do aparelho |
+| chave_auth | string | segredo de autenticação do aparelho |
+| aparelho | string, opcional | navegador/sistema, só para identificar |
+
+As chaves VAPID do servidor ficam em `configuracoes`, chave `push.vapid` (a privada criptografada).
+
 ### Tabelas do Laravel
 
 - `notifications` — o sininho (aviso de chamado novo, resposta, cadastro pendente).
