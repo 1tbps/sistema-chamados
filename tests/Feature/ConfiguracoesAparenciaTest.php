@@ -51,6 +51,7 @@ class ConfiguracoesAparenciaTest extends TestCase
             ->assertSee('<title>Abrir chamado · Suporte SMSUB</title>', false)
             ->assertSee('Fale com a TI por aqui.')
             ->assertSee('--color-blue-700:#0F766E', false)
+            ->assertSee('--color-marinho:color-mix(in oklab, #0F766E 38%, #060b16)', false)
             ->assertSee('"dark"', false);
         $this->get('/sair');
     }

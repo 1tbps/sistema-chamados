@@ -115,6 +115,14 @@ class Aparencia
             '900' => $mistura(60, 'black'), '950' => $mistura(35, 'black'),
         ];
 
-        return ':root{'.collect($tons)->map(fn ($v, $k) => "--color-blue-$k:$v")->implode(';').'}';
+        // Barra lateral do painel e painel da tela de login: um tom escuro da mesma cor
+        // (com o azul padrão fica o marinho original, definido no app.css).
+        $marinho = [
+            'marinho' => "color-mix(in oklab, $cor 38%, #060b16)",
+            'marinho-escuro' => "color-mix(in oklab, $cor 30%, #060b16)",
+        ];
+
+        return ':root{'.collect($tons)->map(fn ($v, $k) => "--color-blue-$k:$v")
+            ->merge(collect($marinho)->map(fn ($v, $k) => "--color-$k:$v"))->implode(';').'}';
     }
 }
