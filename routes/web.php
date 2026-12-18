@@ -91,6 +91,34 @@ Route::middleware('auth')->group(function () {
 
         return redirect()->to(str_starts_with($url, url('/')) ? $url : route('inicio'));
     })->name('avisos.abrir');
+    // Notificações no celular (Web Push): chave pública, ativar/desativar neste aparelho e teste.
+    Route::get('/push/chave', fn () => response()->json(['chave' => \App\Support\WebPushChaves::publica()]))->name('push.chave');
+    Route::post('/push/inscricao', function (Request $request) {
+        $dados = $request->validate([
+            'endpoint' => ['required', 'string', 'max:500', 'starts_with:https://'],
+            'keys.p256dh' => ['required', 'string', 'max:255'],
+            'keys.auth' => ['required', 'string', 'max:255'],
+        ]);
+        \App\Models\PushInscricao::updateOrCreate(['endpoint' => $dados['endpoint']], [
+            'user_id' => $request->user()->id,
+            'chave_p256dh' => $dados['keys']['p256dh'],
+            'chave_auth' => $dados['keys']['auth'],
+            'aparelho' => \Illuminate\Support\Str::limit((string) $request->userAgent(), 250, ''),
+        ]);
+
+        return response()->noContent();
+    })->name('push.ativar');
+    Route::delete('/push/inscricao', function (Request $request) {
+        $endpoint = $request->validate(['endpoint' => ['required', 'string', 'max:500']])['endpoint'];
+        $request->user()->pushInscricoes()->where('endpoint', $endpoint)->delete();
+
+        return response()->noContent();
+    })->name('push.desativar');
+    Route::post('/push/teste', function (Request $request) {
+        $request->user()->notify(new \App\Notifications\Aviso('Notificações no celular ativadas', 'Assim chegam os avisos da TI neste aparelho. Pode ignorar.', route('inicio'), tipo: 'teste'));
+
+        return response()->noContent();
+    })->middleware('throttle:5,1')->name('push.teste');
     // Guarda o tema escolhido no botão Claro/Escuro.
     Route::post('/tema', function (Request $request) {
         $tema = $request->validate(['tema' => ['required', 'in:claro,escuro']])['tema'];

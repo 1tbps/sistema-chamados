@@ -1,7 +1,8 @@
 // App no celular (PWA): deixa o sistema instalável e mostra uma página amigável sem conexão.
 // Não guarda telas nem dados dos chamados: tudo vem sempre do servidor.
+// Também recebe as notificações no celular (Web Push, ver resources/js/push.js).
 // Ao mudar este arquivo, troque a VERSAO para o navegador apagar o cache antigo.
-const VERSAO = 'chamados-v1';
+const VERSAO = 'chamados-v2';
 const OFFLINE = '/offline.html';
 const PRECARREGAR = [OFFLINE, '/icones/app-192.png', '/favicon.svg'];
 
@@ -41,4 +42,36 @@ self.addEventListener('fetch', (evento) => {
             })),
         );
     }
+});
+
+// Notificação no celular: o servidor manda {titulo, texto, url, tag, urgente} (App\Notifications\Aviso::toPush).
+self.addEventListener('push', (evento) => {
+    let dados = {};
+    try { dados = evento.data ? evento.data.json() : {}; } catch (e) { dados = { texto: evento.data?.text() }; }
+    evento.waitUntil(self.registration.showNotification(dados.titulo || 'Central de Chamados', {
+        body: dados.texto || '',
+        icon: '/icones/app-192.png',
+        badge: '/icones/app-192.png',
+        tag: dados.tag || undefined,
+        renotify: Boolean(dados.tag),
+        requireInteraction: Boolean(dados.urgente),
+        vibrate: dados.urgente ? [300, 120, 300, 120, 300] : [200],
+        data: { url: dados.url || '/inicio' },
+    }));
+});
+
+// Tocar na notificação: abre o aviso no app (reaproveita a janela aberta, se houver).
+self.addEventListener('notificationclick', (evento) => {
+    evento.notification.close();
+    const url = new URL(evento.notification.data?.url || '/inicio', self.location.origin).href;
+    evento.waitUntil((async () => {
+        const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        for (const janela of janelas) {
+            if (new URL(janela.url).origin === self.location.origin && 'navigate' in janela) {
+                await janela.focus();
+                return janela.navigate(url);
+            }
+        }
+        return self.clients.openWindow(url);
+    })());
 });

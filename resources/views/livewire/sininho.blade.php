@@ -45,6 +45,21 @@
                 <li class="px-4 py-8 text-center text-sm text-slate-500 dark:text-zinc-400">Nenhum aviso por enquanto.</li>
             @endforelse
         </ul>
+        {{-- Notificações no celular (Web Push) neste aparelho: resources/js/push.js --}}
+        <div x-data="pushCelular" wire:ignore class="border-t border-slate-200 px-4 py-2.5 text-sm dark:border-grafite-800">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-600 dark:text-zinc-300">Notificações neste aparelho</span>
+                <button type="button" x-show="estado === 'desligado'" x-cloak x-on:click="ativar" x-bind:disabled="ocupado"
+                    class="rounded-lg bg-blue-700 px-3 py-1 font-semibold text-white hover:bg-blue-800 disabled:opacity-60">Ativar</button>
+                <button type="button" x-show="estado === 'ligado'" x-cloak x-on:click="desativar" x-bind:disabled="ocupado"
+                    class="rounded-lg border border-slate-200 px-3 py-1 font-semibold hover:bg-slate-50 disabled:opacity-60 dark:border-grafite-800 dark:hover:bg-grafite-800">Desativar</button>
+            </div>
+            <p x-show="estado === 'ligado' && ! mensagem" x-cloak class="mt-1 text-xs text-emerald-700 dark:text-emerald-400">Ativadas: os avisos chegam aqui mesmo com o app fechado.</p>
+            <p x-show="estado === 'instalar'" x-cloak class="mt-1 text-xs text-slate-500 dark:text-zinc-400">No iPhone, primeiro instale o app: Compartilhar → Adicionar à Tela de Início, e abra por ele.</p>
+            <p x-show="estado === 'bloqueado'" x-cloak class="mt-1 text-xs text-orange-700 dark:text-orange-400">Bloqueadas neste navegador. Libere em Configurações do site → Notificações.</p>
+            <p x-show="estado === 'sem-suporte'" x-cloak class="mt-1 text-xs text-slate-500 dark:text-zinc-400">Este navegador não recebe notificações (precisa de HTTPS e de um navegador atual).</p>
+            <p x-show="mensagem" x-cloak x-text="mensagem" class="mt-1 text-xs text-slate-600 dark:text-zinc-300"></p>
+        </div>
         @if (auth()->user()->perfil === \App\Enums\Perfil::Administrador)
             {{-- Simulação para conferir sininho, toast, som e título (só administradores) --}}
             <div class="flex items-center justify-between gap-2 border-t border-slate-200 px-4 py-2.5 text-sm dark:border-grafite-800">

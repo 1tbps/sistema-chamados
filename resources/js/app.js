@@ -1,4 +1,5 @@
 import './alertas';
+import './push';
 
 // App no celular (PWA): o service worker deixa o sistema instalável na tela inicial
 // e mostra a página "sem conexão" fora da rede. Só funciona em HTTPS (ou localhost).

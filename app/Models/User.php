@@ -47,6 +47,12 @@ class User extends Authenticatable
      * senão o e-mail da conta, menos quando ele é só o usuário da rede (não recebe
      * mensagens) ou um usuário sem @. Null = só o aviso no sininho.
      */
+    /** Aparelhos com as notificações no celular ativadas. */
+    public function pushInscricoes(): HasMany
+    {
+        return $this->hasMany(PushInscricao::class);
+    }
+
     public function emailParaAvisos(): ?string
     {
         if ($this->email_aviso) {

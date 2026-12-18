@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Support\Aparencia;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use App\Notifications\Canais\PushCanal;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -39,7 +40,13 @@ class Aviso extends Notification implements ShouldQueue
         // e-mail para avisos preenchido), vai apenas o aviso no sininho.
         $destino = method_exists($notifiable, 'emailParaAvisos') ? $notifiable->emailParaAvisos() : null;
 
-        return $this->email && $destino ? ['database', 'mail'] : ['database'];
+        $canais = $this->email && $destino ? ['database', 'mail'] : ['database'];
+        // Celular: só para quem ativou as notificações em algum aparelho.
+        if (method_exists($notifiable, 'pushInscricoes') && $notifiable->pushInscricoes()->exists()) {
+            $canais[] = PushCanal::class;
+        }
+
+        return $canais;
     }
 
     public function toArray(object $notifiable): array
@@ -47,6 +54,18 @@ class Aviso extends Notification implements ShouldQueue
         // A prioridade (só em chamado novo) escolhe o toque do alerta: urgente insiste.
         return ['titulo' => $this->titulo, 'texto' => $this->texto, 'url' => $this->url, 'tipo' => $this->tipo]
             + ($this->prioridade ? ['prioridade' => $this->prioridade] : []);
+    }
+
+    /** Notificação no celular: tocar abre o aviso (e o marca como lido, como no sininho). */
+    public function toPush(object $notifiable): array
+    {
+        return [
+            'titulo' => $this->titulo,
+            'texto' => $this->texto,
+            'url' => $this->id ? route('avisos.abrir', $this->id) : $this->url,
+            'tag' => $this->id ?? $this->tipo,
+            'urgente' => $this->prioridade === 'urgente',
+        ];
     }
 
     public function toMail(object $notifiable): MailMessage

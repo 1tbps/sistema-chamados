@@ -118,7 +118,33 @@
             <h2 class="font-display text-lg font-semibold">Fila: mais urgentes</h2>
             <a href="{{ route('painel.fila') }}" class="text-sm text-blue-700 underline dark:text-blue-400">Ver fila completa</a>
         </div>
-        <div class="mt-3 overflow-x-auto">
+        {{-- Celular: um cartão por chamado (a tabela não cabe) --}}
+        <ul class="mt-3 divide-y divide-slate-100 border-t border-slate-200 md:hidden dark:divide-grafite-800 dark:border-grafite-800">
+            @forelse ($urgentes as $c)
+                @php([$prazoTexto, $prazoClasse] = \App\Livewire\Painel\Fila::prazo($c))
+                <li class="px-5 py-3.5">
+                    <div class="flex items-start justify-between gap-3">
+                        <a href="{{ route('painel.chamado', $c) }}" class="min-w-0">
+                            <span class="block text-xs text-slate-500 dark:text-zinc-400">#{{ $c->numero }}</span>
+                            <span class="block font-semibold leading-snug">{{ $c->assunto }}</span>
+                        </a>
+                        <span class="shrink-0 text-right text-xs whitespace-nowrap {{ $prazoClasse }}">{{ $prazoTexto }}</span>
+                    </div>
+                    <p class="mt-1 text-sm text-slate-600 dark:text-zinc-400">{{ $c->solicitante?->nome }}{{ $c->setor ? ' · '.$c->setor->sigla : '' }}</p>
+                    <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                        @include('partials.selo-prioridade', ['prioridade' => $c->prioridade])
+                        @if ($c->atendente)
+                            <span class="text-slate-600 dark:text-zinc-400">{{ $c->atendente_id === auth()->id() ? 'Você' : Str::before($c->atendente->nome, ' ') }}</span>
+                        @else
+                            <a href="{{ route('painel.chamado', $c) }}" class="ml-auto rounded-lg border border-dashed border-orange-400 bg-orange-50 px-2.5 py-1 font-semibold whitespace-nowrap text-orange-800 dark:border-orange-700 dark:bg-orange-950/30 dark:text-orange-300">Sem atendente</a>
+                        @endif
+                    </div>
+                </li>
+            @empty
+                <li class="px-6 py-8 text-center text-slate-500 dark:text-zinc-400">Nenhum chamado em aberto.</li>
+            @endforelse
+        </ul>
+        <div class="mt-3 overflow-x-auto max-md:hidden">
             <table class="w-full min-w-[46rem] text-left text-[15px]">
                 <thead class="text-sm text-slate-500 dark:text-zinc-400">
                     <tr class="border-b border-slate-200 dark:border-grafite-800">
