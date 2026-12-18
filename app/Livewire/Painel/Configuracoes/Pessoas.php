@@ -8,6 +8,7 @@ use App\Enums\TipoConta;
 use App\Models\Configuracao;
 use App\Models\Setor;
 use App\Models\User;
+use App\Support\ActiveDirectory;
 use App\Support\DominiosCorporativos;
 use App\Support\EscolhaDoTecnico;
 use Illuminate\Support\Facades\Auth;
@@ -54,6 +55,9 @@ class Pessoas extends Component
     public string $editEmail = '';
 
     public string $editEmailAviso = '';
+
+    /** Usuário da rede (AD) da conta; muda quando a prefeitura troca o login da pessoa. */
+    public string $editUsuarioAd = '';
 
     public string $editSetor = '';
 
@@ -194,6 +198,7 @@ class Pessoas extends Component
         $this->editNome = $user->nome;
         $this->editEmail = $user->email;
         $this->editEmailAviso = (string) $user->email_aviso;
+        $this->editUsuarioAd = (string) $user->usuario_ad;
         $this->editSetor = (string) $user->setor_id;
         $this->editRamal = (string) $user->ramal;
         $this->editApareceNaEscolha = $user->aparece_na_escolha;
@@ -204,13 +209,15 @@ class Pessoas extends Component
 
     public function cancelarEdicao(): void
     {
-        $this->reset('editandoId', 'editNome', 'editEmail', 'editEmailAviso', 'editSetor', 'editRamal', 'editApareceNaEscolha', 'editAusente', 'editAusenteAte');
+        $this->reset('editandoId', 'editNome', 'editEmail', 'editEmailAviso', 'editUsuarioAd', 'editSetor', 'editRamal', 'editApareceNaEscolha', 'editAusente', 'editAusenteAte');
         $this->resetValidation();
     }
 
     /**
      * Salva o cadastro. O nome de conta da rede vem do AD a cada login, e o e-mail
      * só muda em conta com usuário e senha (nas outras é a identidade da conta).
+     * Na conta da rede, o usuário da rede pode ser trocado (a prefeitura troca os
+     * logins, ex.: x562757 → d959888): sem isso, o login novo criaria outra conta.
      */
     public function salvarEdicao(): void
     {
@@ -233,8 +240,20 @@ class Pessoas extends Component
         if ($local) {
             $regras['editEmail'] = ['required', 'max:255', Rule::unique('users', 'email')->ignore($user->id), self::regraUsuario()];
         }
-        $this->validate($regras, ['editEmail.unique' => 'Já existe uma conta com este e-mail ou usuário.', 'editAusenteAte.after_or_equal' => 'A data de volta não pode ser no passado.'],
-            ['editNome' => 'nome', 'editEmail' => 'e-mail ou usuário', 'editEmailAviso' => 'e-mail para avisos', 'editAusenteAte' => 'data de volta', 'editSetor' => 'setor', 'editRamal' => 'ramal']);
+        $usuarioAd = null;
+        // (conta da rede ainda sem usuário gravado e campo em branco: fica como está)
+        if ($user->tipo_conta === TipoConta::Ad && ($user->usuario_ad !== null || trim($this->editUsuarioAd) !== '')) {
+            // "d959888", "REDE\d959888" ou "d959888@rede.sp" → "d959888@rede.sp"
+            $usuarioAd = app(ActiveDirectory::class)->nomeCompleto($this->editUsuarioAd)
+                ?? Str::lower(trim($this->editUsuarioAd));
+            $this->editUsuarioAd = $usuarioAd;
+            $regras['editUsuarioAd'] = ['required', 'max:255', 'regex:/^[a-z0-9._-]+(@[a-z0-9.-]+)?$/',
+                Rule::unique('users', 'usuario_ad')->ignore($user->id),
+                // o e-mail da conta acompanha o usuário quando era o próprio login
+                Rule::unique('users', 'email')->ignore($user->id)];
+        }
+        $this->validate($regras, ['editEmail.unique' => 'Já existe uma conta com este e-mail ou usuário.', 'editUsuarioAd.unique' => 'Já existe uma conta com este usuário da rede.', 'editUsuarioAd.regex' => 'Digite o usuário da rede, como d959888 ou d959888@rede.sp.', 'editAusenteAte.after_or_equal' => 'A data de volta não pode ser no passado.'],
+            ['editNome' => 'nome', 'editEmail' => 'e-mail ou usuário', 'editEmailAviso' => 'e-mail para avisos', 'editAusenteAte' => 'data de volta', 'editSetor' => 'setor', 'editRamal' => 'ramal', 'editUsuarioAd' => 'usuário da rede']);
 
         $user->setor_id = (int) $this->editSetor;
         $user->ramal = trim($this->editRamal) ?: null;
@@ -249,6 +268,12 @@ class Pessoas extends Component
         }
         if ($local) {
             $user->email = $this->editEmail;
+        }
+        if ($usuarioAd !== null && $usuarioAd !== $user->usuario_ad) {
+            if ($user->email === null || $user->email === $user->usuario_ad) {
+                $user->email = $usuarioAd;
+            }
+            $user->usuario_ad = $usuarioAd;
         }
         $user->save();
 

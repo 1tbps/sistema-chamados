@@ -107,6 +107,12 @@
                             <input type="text" wire:model="editEmail" @disabled(! $ehLocal) autocapitalize="none" spellcheck="false" class="{{ $campo }} mt-1 w-full disabled:opacity-70">
                             @unless ($ehLocal) <span class="mt-1 block text-xs text-slate-500 dark:text-zinc-400">É a identidade da conta; não muda por aqui.</span> @endunless
                             @error('editEmail') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
+                        @if ($ehAd)
+                        <label class="block"><span class="text-sm font-semibold">Usuário da rede</span>
+                            <input type="text" wire:model="editUsuarioAd" maxlength="255" autocapitalize="none" spellcheck="false" placeholder="d959888" class="{{ $campo }} mt-1 w-full">
+                            <span class="mt-1 block text-xs text-slate-500 dark:text-zinc-400">O login da rede. Se a prefeitura trocar o login da pessoa, troque aqui antes de ela entrar, ou o sistema cria outra conta.</span>
+                            @error('editUsuarioAd') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
+                        @endif
                         <label class="block"><span class="text-sm font-semibold">E-mail para avisos</span>
                             <input type="email" wire:model="editEmailAviso" maxlength="255" autocapitalize="none" spellcheck="false" placeholder="nome@smsub.prefeitura.sp.gov.br" class="{{ $campo }} mt-1 w-full">
                             <span class="mt-1 block text-xs text-slate-500 dark:text-zinc-400">Para onde vão as respostas da TI e o aviso de chamado resolvido.{{ $ehAd ? ' O login da rede não recebe e-mails.' : ' Em branco, usa o e-mail acima.' }}</span>

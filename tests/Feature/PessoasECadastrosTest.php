@@ -123,6 +123,33 @@ class PessoasECadastrosTest extends TestCase
         Livewire::actingAs($this->tecnico)->test(Pessoas::class)->assertForbidden();
     }
 
+    public function test_admin_troca_o_usuario_da_rede(): void
+    {
+        config(['chamados.ad.dominio' => 'rede.sp']);
+        $caf = Setor::where('sigla', 'CAF')->value('id');
+        $pedro = User::factory()->tecnico()->create(['nome' => 'Pedro', 'email' => 'x562757@rede.sp', 'usuario_ad' => 'x562757@rede.sp', 'setor_id' => $caf, 'tipo_conta' => \App\Enums\TipoConta::Ad]);
+        $outro = User::factory()->create(['email' => 'd111111@rede.sp', 'usuario_ad' => 'd111111@rede.sp', 'tipo_conta' => \App\Enums\TipoConta::Ad]);
+
+        $tela = Livewire::actingAs($this->admin)->test(Pessoas::class)->call('editar', $pedro->id)
+            ->assertSet('editUsuarioAd', 'x562757@rede.sp')->assertSee('Usuário da rede')
+            ->set('editUsuarioAd', 'D111111')->call('salvarEdicao')->assertHasErrors('editUsuarioAd')
+            ->set('editUsuarioAd', 'tem espaço')->call('salvarEdicao')->assertHasErrors('editUsuarioAd')
+            ->set('editUsuarioAd', ' REDE\\D959888 ')->call('salvarEdicao')->assertHasNoErrors();
+        $pedro->refresh();
+        // o e-mail era o próprio login: acompanha a troca; perfil e histórico ficam na mesma conta
+        $this->assertSame(['d959888@rede.sp', 'd959888@rede.sp', Perfil::Tecnico], [$pedro->usuario_ad, $pedro->email, $pedro->perfil]);
+
+        // e-mail real do AD não é trocado junto com o login
+        $ana = User::factory()->create(['email' => 'ana@smsub.prefeitura.sp.gov.br', 'usuario_ad' => 'x1@rede.sp', 'setor_id' => $caf, 'tipo_conta' => \App\Enums\TipoConta::Ad]);
+        Livewire::actingAs($this->admin)->test(Pessoas::class)->call('editar', $ana->id)
+            ->set('editUsuarioAd', 'd2')->call('salvarEdicao')->assertHasNoErrors();
+        $this->assertSame(['d2@rede.sp', 'ana@smsub.prefeitura.sp.gov.br'], [$ana->fresh()->usuario_ad, $ana->fresh()->email]);
+
+        // conta local não tem o campo
+        $local = User::factory()->create(['email' => 'bia', 'tipo_conta' => \App\Enums\TipoConta::Local]);
+        Livewire::actingAs($this->admin)->test(Pessoas::class)->call('editar', $local->id)->assertDontSee('Usuário da rede');
+    }
+
     public function test_pessoa_edita_os_proprios_dados(): void
     {
         $caf = Setor::where('sigla', 'CAF')->value('id');
