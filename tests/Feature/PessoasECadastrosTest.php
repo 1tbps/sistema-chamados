@@ -131,7 +131,7 @@ class PessoasECadastrosTest extends TestCase
         $outro = User::factory()->create(['email' => 'd111111@rede.sp', 'usuario_ad' => 'd111111@rede.sp', 'tipo_conta' => \App\Enums\TipoConta::Ad]);
 
         $tela = Livewire::actingAs($this->admin)->test(Pessoas::class)->call('editar', $pedro->id)
-            ->assertSet('editUsuarioAd', 'x562757@rede.sp')->assertSee('Usuário da rede')
+            ->assertSet('editUsuarioAd', 'x562757@rede.sp')->assertSee('Usuário da rede')->assertDontSee('É a identidade da conta')
             ->set('editUsuarioAd', 'D111111')->call('salvarEdicao')->assertHasErrors('editUsuarioAd')
             ->set('editUsuarioAd', 'tem espaço')->call('salvarEdicao')->assertHasErrors('editUsuarioAd')
             ->set('editUsuarioAd', ' REDE\\D959888 ')->call('salvarEdicao')->assertHasNoErrors();

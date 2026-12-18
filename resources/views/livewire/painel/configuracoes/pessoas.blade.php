@@ -103,10 +103,13 @@
                             <input type="text" wire:model="editNome" maxlength="150" @disabled($ehAd) class="{{ $campo }} mt-1 w-full disabled:opacity-70">
                             @if ($ehAd) <span class="mt-1 block text-xs text-slate-500 dark:text-zinc-400">Vem do AD a cada login.</span> @endif
                             @error('editNome') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
+                        {{-- conta da rede: o e-mail é o próprio login, já mostrado em "Usuário da rede" --}}
+                        @unless ($ehAd)
                         <label class="block"><span class="text-sm font-semibold">{{ $ehLocal ? 'E-mail ou usuário (para entrar)' : 'E-mail' }}</span>
                             <input type="text" wire:model="editEmail" @disabled(! $ehLocal) autocapitalize="none" spellcheck="false" class="{{ $campo }} mt-1 w-full disabled:opacity-70">
                             @unless ($ehLocal) <span class="mt-1 block text-xs text-slate-500 dark:text-zinc-400">É a identidade da conta; não muda por aqui.</span> @endunless
                             @error('editEmail') <span class="mt-1 block text-sm text-red-700 dark:text-red-400">{{ $message }}</span> @enderror</label>
+                        @endunless
                         @if ($ehAd)
                         <label class="block"><span class="text-sm font-semibold">Usuário da rede</span>
                             <input type="text" wire:model="editUsuarioAd" maxlength="255" autocapitalize="none" spellcheck="false" placeholder="d959888" class="{{ $campo }} mt-1 w-full">
