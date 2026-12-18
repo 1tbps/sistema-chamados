@@ -25,7 +25,7 @@
     <p class="hidden text-sm text-slate-600 print:block">Período: {{ $r->inicio->format('d/m/Y') }} a {{ $r->fim->format('d/m/Y') }} · gerado em {{ now()->format('d/m/Y H:i') }}</p>
 
     {{-- Resumo --}}
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5 print:grid-cols-5">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5 print:grid-cols-5">
         @foreach ([
             ['Chamados abertos', $resumo['abertos'], 'no período'],
             ['Resolvidos', $resumo['resolvidos'], 'no período'],
@@ -41,7 +41,7 @@
         @endforeach
     </div>
 
-    <div class="grid gap-6 xl:grid-cols-2 print:grid-cols-2">
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-2 print:grid-cols-2">
         {{-- Abertos por dia/semana: colunas de um só tom, valor em cima --}}
         <section class="{{ $cartao }} p-6">
             <h2 class="font-display text-lg font-semibold">Chamados abertos por {{ $dias <= 7 ? 'dia' : 'semana' }}</h2>
@@ -78,7 +78,7 @@
         </section>
     </div>
 
-    <div class="grid items-start gap-6 xl:grid-cols-[1.5fr_1fr] print:grid-cols-1">
+    <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1.5fr_1fr] print:grid-cols-1">
         {{-- Por técnico --}}
         <section class="{{ $cartao }} p-6">
             <h2 class="font-display text-lg font-semibold">Desempenho por técnico</h2>

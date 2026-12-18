@@ -41,7 +41,44 @@
 
     {{-- Tabela: 8 por página, com rolagem dentro dela (cabeçalho fixo) --}}
     <div class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-grafite-800 dark:bg-grafite-900">
-        <div class="max-h-[max(20rem,calc(100vh-18rem))] overflow-auto">
+        {{-- Celular: um cartão por chamado (a tabela de 7 colunas não cabe) --}}
+        <ul class="divide-y divide-slate-100 md:hidden dark:divide-grafite-800">
+            @forelse ($chamados as $chamado)
+                @php([$prazoTexto, $prazoClasse] = \App\Livewire\Painel\Fila::prazo($chamado))
+                <li wire:key="fila-cel-{{ $chamado->id }}" class="px-4 py-3.5">
+                    <div class="flex items-start justify-between gap-3">
+                        <a href="{{ route('painel.chamado', $chamado) }}" class="min-w-0">
+                            <span class="block text-xs text-slate-500 dark:text-zinc-400">#{{ $chamado->numero }}{{ $chamado->tipoChamado ? ' · '.$chamado->tipoChamado->nome : '' }}</span>
+                            <span class="block font-semibold leading-snug">{{ $chamado->assunto }}</span>
+                        </a>
+                        <span class="shrink-0 text-right text-xs whitespace-nowrap {{ $prazoClasse }}">{{ $prazoTexto }}</span>
+                    </div>
+                    <p class="mt-1 text-sm text-slate-600 dark:text-zinc-400">{{ $chamado->solicitante?->nome }}{{ $chamado->setor ? ' · '.$chamado->setor->sigla : '' }}</p>
+                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                        @include('partials.selo-prioridade', ['prioridade' => $chamado->prioridade])
+                        @include('partials.selo-status', ['status' => $chamado->status])
+                        @if ($chamado->atendente)
+                            @php($souEu = $chamado->atendente_id === auth()->id())
+                            <span class="flex items-center gap-1.5 text-sm">
+                                <span class="flex size-6 items-center justify-center rounded-full text-[11px] font-bold {{ $souEu ? 'bg-blue-700 text-white' : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300' }}">{{ $chamado->atendente->iniciais() }}</span>
+                                {{ $souEu ? 'Você' : Str::before($chamado->atendente->nome, ' ') }}
+                            </span>
+                        @elseif ($chamado->status->emAberto())
+                            <button type="button" wire:click="assumir({{ $chamado->id }})" wire:loading.attr="disabled" wire:target="assumir({{ $chamado->id }})"
+                                class="ml-auto rounded-lg border border-dashed border-orange-400 bg-orange-50 px-3 py-1.5 text-sm font-semibold text-orange-800 hover:bg-orange-100 dark:border-orange-700 dark:bg-orange-950/30 dark:text-orange-300 dark:hover:bg-orange-950/60">
+                                Assumir
+                            </button>
+                        @endif
+                    </div>
+                </li>
+            @empty
+                <li class="px-5 py-12 text-center">
+                    <p class="font-semibold">{{ $soMeus ? 'Nenhum atendimento seu aqui' : ($busca !== '' || $aba !== 'todos' || $situacao !== 'abertos' ? 'Nenhum chamado encontrado' : 'Fila vazia') }}</p>
+                    <p class="mt-1 text-slate-500 dark:text-zinc-400">{{ $soMeus ? 'Os chamados que você assumir ou receber aparecem aqui. Tente outra situação ou busca.' : ($busca !== '' || $aba !== 'todos' || $situacao !== 'abertos' ? 'Tente outra aba, situação ou busca.' : 'Nenhum chamado em aberto. Bom trabalho!') }}</p>
+                </li>
+            @endforelse
+        </ul>
+        <div class="max-h-[max(20rem,calc(100vh-18rem))] overflow-auto max-md:hidden">
         <table class="w-full min-w-[60rem] text-left text-[15px]">
             <thead class="sticky top-0 z-10 bg-white shadow-[inset_0_-1px_0_var(--color-slate-200)] dark:shadow-[inset_0_-1px_0_var(--color-grafite-800)] text-sm text-slate-500 dark:bg-grafite-900 dark:text-zinc-400">
                 <tr class="border-b border-slate-200 dark:border-grafite-800">

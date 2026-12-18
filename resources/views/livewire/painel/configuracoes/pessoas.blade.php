@@ -22,7 +22,7 @@
     @endif
 
     {{-- Em telas largas a lista de pessoas ocupa metade da largura e os quadros menores a outra metade --}}
-    <div class="grid gap-6 2xl:grid-cols-2 2xl:items-start">
+    <div class="grid grid-cols-1 gap-6 2xl:grid-cols-2 2xl:items-start">
         <div class="space-y-6 2xl:order-last">
             <section class="{{ $cartao }} p-6">
                 <h2 class="font-display text-xl font-semibold">Criar acesso com usuário e senha</h2>

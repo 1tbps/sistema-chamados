@@ -17,16 +17,26 @@
     $naFila = $naFilaRota && ! $nosMeus && ! $nosTodos;
 @endphp
 <div class="lg:flex lg:min-h-screen">
-    <aside class="flex flex-col bg-marinho print:hidden text-white lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 dark:border-r dark:border-grafite-800 dark:bg-marinho-escuro">
-        <a href="{{ route('painel') }}" class="flex items-center gap-3 px-5 py-5">
-            @include('partials.logo', ['tamanho' => 'size-10'])
-            <span class="leading-tight">
-                <span class="block font-display font-semibold">{{ \App\Support\Aparencia::nome() }}</span>
-                <span class="block text-xs text-slate-300">Painel da TI</span>
-            </span>
-        </a>
+    {{-- No celular o menu fica fechado atrás do botão "Menu" (antes era uma faixa que rolava de lado e escondia os itens). --}}
+    <aside x-data="{ menu: false }" class="flex flex-col bg-marinho print:hidden text-white lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 dark:border-r dark:border-grafite-800 dark:bg-marinho-escuro">
+        <div class="flex items-center justify-between gap-3 px-4 py-3 lg:px-5 lg:py-5">
+            <a href="{{ route('painel') }}" class="flex min-w-0 items-center gap-3">
+                @include('partials.logo', ['tamanho' => 'size-10'])
+                <span class="min-w-0 leading-tight">
+                    <span class="block truncate font-display font-semibold">{{ \App\Support\Aparencia::nome() }}</span>
+                    <span class="block text-xs text-slate-300">Painel da TI</span>
+                </span>
+            </a>
+            <button type="button" x-on:click="menu = ! menu" x-bind:aria-expanded="menu" aria-controls="menu-painel"
+                class="flex shrink-0 items-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-sm font-semibold hover:bg-white/10 lg:hidden">
+                <svg x-show="! menu" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <svg x-show="menu" x-cloak width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                <span>Menu</span>
+                @if ($totalFila) <span class="rounded-full bg-orange-500 px-2 py-0.5 text-xs font-bold text-white">{{ $totalFila }}</span> @endif
+            </button>
+        </div>
 
-        <nav class="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-visible" aria-label="Menu do painel">
+        <nav id="menu-painel" x-bind:class="{ 'max-lg:hidden': ! menu }" class="flex flex-col gap-1 px-3 pb-3 max-lg:hidden lg:flex-1 lg:overflow-y-auto" aria-label="Menu do painel">
             <p class="hidden px-3 pt-2 pb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase lg:block">Atendimento</p>
             <a href="{{ route('painel') }}" class="{{ $item(request()->routeIs('painel')) }} shrink-0">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
@@ -115,12 +125,12 @@
             <div class="flex flex-wrap items-center gap-2 print:hidden">
                 <livewire:sininho />
                 <button type="button" data-alternar-tema data-salvar-tema="{{ route('tema') }}"
-                    class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-grafite-800 dark:bg-grafite-850 dark:text-zinc-200 dark:hover:bg-grafite-800">
+                    title="Alternar tema claro/escuro" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 sm:px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-grafite-800 dark:bg-grafite-850 dark:text-zinc-200 dark:hover:bg-grafite-800">
                     <svg class="dark:hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
                     <svg class="hidden dark:block" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-                    <span class="dark:hidden">Escuro</span><span class="hidden dark:inline">Claro</span>
+                    <span class="max-sm:sr-only"><span class="dark:hidden">Escuro</span><span class="hidden dark:inline">Claro</span></span>
                 </button>
-                @include('partials.escolher-cor', ['classeBotao' => 'rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-grafite-800 dark:bg-grafite-850 dark:text-zinc-200 dark:hover:bg-grafite-800'])
+                @include('partials.escolher-cor', ['classeBotao' => 'rounded-xl border border-slate-200 bg-white px-3 py-2.5 sm:px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-grafite-800 dark:bg-grafite-850 dark:text-zinc-200 dark:hover:bg-grafite-800'])
                 {{-- No celular o rodapé do menu lateral não aparece: a conta fica num menu aqui. --}}
                 <details class="relative lg:hidden">
                     <summary aria-label="Minha conta" title="{{ $user->nome }}"
@@ -131,7 +141,7 @@
                             <span class="flex size-8 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-800 dark:bg-blue-950 dark:text-blue-300">{{ $user->iniciais() }}</span>
                         @endif
                     </summary>
-                    <div class="absolute right-0 z-30 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-grafite-800 dark:bg-grafite-850">
+                    <div class="absolute right-0 z-30 mt-2 w-52 max-sm:fixed max-sm:inset-x-4 max-sm:top-20 max-sm:mt-0 max-sm:w-auto max-sm:max-w-none rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-grafite-800 dark:bg-grafite-850">
                         <p class="truncate px-3 py-2 text-sm font-semibold">{{ Str::before(trim($user->nome), ' ') }}</p>
                         <a href="{{ route('meus-dados') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-grafite-800">Meus dados</a>
                         @if ($user->tipo_conta === \App\Enums\TipoConta::Local)

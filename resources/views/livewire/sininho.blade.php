@@ -9,7 +9,7 @@
     </button>
 
     <div x-show="aberto" x-cloak x-transition.opacity
-        class="absolute right-0 z-30 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-xl dark:border-grafite-800 dark:bg-grafite-850 dark:text-zinc-100">
+        class="absolute right-0 z-30 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] max-sm:fixed max-sm:inset-x-4 max-sm:top-20 max-sm:mt-0 max-sm:w-auto max-sm:max-w-none overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-xl dark:border-grafite-800 dark:bg-grafite-850 dark:text-zinc-100">
         <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-grafite-800">
             <span class="flex items-center gap-2">
                 <span class="font-semibold">Avisos</span>

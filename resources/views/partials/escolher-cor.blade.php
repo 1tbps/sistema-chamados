@@ -7,10 +7,10 @@
     <summary title="Escolher a cor" aria-label="Escolher a cor"
         class="{{ $classeBotao }} flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
         <span class="size-4 rounded-full ring-1 ring-black/10 dark:ring-white/20" style="background: {{ $corAtual }}" aria-hidden="true"></span>
-        <span>Cor</span>
+        <span class="max-sm:sr-only">Cor</span>
     </summary>
     <form method="POST" action="{{ route('cor') }}"
-        class="absolute right-0 z-30 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-3 shadow-lg dark:border-grafite-800 dark:bg-grafite-900">
+        class="absolute right-0 z-30 mt-2 w-56 max-sm:fixed max-sm:inset-x-4 max-sm:top-20 max-sm:mt-0 max-sm:w-auto max-sm:max-w-none rounded-xl border border-slate-200 bg-white p-3 shadow-lg dark:border-grafite-800 dark:bg-grafite-900">
         @csrf
         <p class="text-xs font-semibold text-slate-500 dark:text-zinc-400">Cor da sua tela</p>
         <div class="mt-2 flex flex-wrap gap-2">
